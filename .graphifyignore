@@ -1,0 +1,11 @@
+# graphify (development aid, docs/decisions/0323-graphify.md): what the code graph skips.
+# Build output, releases and vendored copies would only add noise or duplicates.
+node_modules/
+dist/
+release/
+releases/
+android/
+ios/
+server/src/kit/
+*.min.js
+*.woff2

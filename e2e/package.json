@@ -1,0 +1,6 @@
+{
+  "name": "@ortho-clinic/e2e",
+  "private": true,
+  "description": "Browser scenarios (docs/decisions/0294); not a workspace: it uses the machine's Playwright.",
+  "type": "commonjs"
+}

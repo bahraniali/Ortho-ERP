@@ -1,0 +1,31 @@
+{
+  "name": "@ortho-clinic/client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build && node ../scripts/precompress.mjs dist/assets && node ../scripts/check-bundle-size.mjs dist 230 6",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@inertiajs/react": "^2.3.29",
+    "@ortho-clinic/odontogram": "2.8.0-ortho.1",
+    "@tabler/icons-react": "^3.49.0",
+    "dicom-parser": "^1.8.21",
+    "jsqr": "1.4.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.170.0",
+    "vazirmatn": "^33.0.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.7"
+  },
+  "license": "AGPL-3.0-only"
+}

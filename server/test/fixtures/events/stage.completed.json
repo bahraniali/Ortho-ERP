@@ -1,0 +1,14 @@
+{
+  "type": "stage.completed",
+  "schema_version": 1,
+  "subject_type": "stage",
+  "subject_id": 12,
+  "patient_id": 5,
+  "payload": {
+    "stage_key": "consult_visit",
+    "outcome": "records",
+    "instance_id": 9,
+    "treatment_id": 12,
+    "override": false
+  }
+}

@@ -1,0 +1,165 @@
+# Builds, signs and publishes a release when main carries a version (server/package.json) that has
+# no tag yet: the push that changes it, or a later push when that release failed. The version bump and its notes
+# (docs/releases/<version>.md) come in the last pull request of the release, so merging it releases.
+#
+# Tests do not run twice: if a ci run of this repository (not a fork) passed on exactly the same
+# file tree (`git rev-parse HEAD^{tree}`), the release builds right away; otherwise it runs the
+# full ci workflow first. Signing happens in its own job, after a successful build, and only that
+# job can read RELEASE_SIGNING_KEY (a secret of the "release" environment).
+#
+# Run it by hand (Actions > release > Run workflow) for a test build: tested and built the same
+# way, kept as a short-lived workflow artifact, never signed or published.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+      go: ${{ steps.v.outputs.go }}
+      tested: ${{ steps.t.outputs.tested }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Version
+        id: v
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          V="$(node -p "require('./server/package.json').version")"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          PUBLISH=
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            OLD=
+            if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              OLD="$(git show "$BEFORE:server/package.json" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version' 2>/dev/null || true)"
+            fi
+            # A version is released once: when it first reaches main, or on a later push if that
+            # release failed (no tag yet) and its notes exist.
+            if git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then
+              echo "v$V is already released; nothing to do."
+            elif { [ -z "$OLD" ] || [ "$OLD" = "$V" ]; } && [ ! -s "docs/releases/$V.md" ]; then
+              echo "The version did not change ($V); nothing to release."
+            else
+              PUBLISH=yes
+              [ "$(node -p "require('./package.json').version")" = "$V" ] || { echo "::error::package.json and server/package.json have different versions"; exit 1; }
+              [ -s "docs/releases/$V.md" ] || { echo "::error::docs/releases/$V.md (the release notes) is missing"; exit 1; }
+            fi
+          fi
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
+          if [ -n "$PUBLISH" ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Already tested?
+        id: t
+        if: steps.v.outputs.go == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_ID: ${{ github.repository_id }}
+        run: |
+          TREE="$(git rev-parse 'HEAD^{tree}')"
+          echo "tree $TREE"
+          RUNS="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ci-tree-$TREE&per_page=50" \
+            --jq ".artifacts[] | select(.expired == false and .workflow_run.repository_id == $REPO_ID and .workflow_run.head_repository_id == $REPO_ID) | .workflow_run.id")"
+          for id in $RUNS; do
+            URL="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" \
+              --jq "select(.conclusion == \"success\" and .path == \".github/workflows/ci.yml\" and .repository.id == $REPO_ID and .head_repository.id == $REPO_ID) | .html_url")"
+            if [ -n "$URL" ]; then
+              echo "The same tree already passed ci: $URL"
+              echo "tested=yes" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No green ci run for this tree; running the full ci."
+
+  ci:
+    needs: decide
+    if: needs.decide.outputs.go == 'yes' && needs.decide.outputs.tested != 'yes'
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: [decide, ci]
+    if: >-
+      always() && needs.decide.outputs.go == 'yes' &&
+      (needs.ci.result == 'success' || (needs.ci.result == 'skipped' && needs.decide.outputs.tested == 'yes'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: bash scripts/build-release.sh --version "${{ needs.decide.outputs.version }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.decide.outputs.publish == 'yes' && 'release-unsigned' || 'test-build' }}
+          path: release/ortho-clinic-${{ needs.decide.outputs.version }}.tar.gz*
+          retention-days: 3
+
+  publish:
+    needs: [decide, build]
+    if: always() && needs.build.result == 'success' && needs.decide.outputs.publish == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    env:
+      V: ${{ needs.decide.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-unsigned
+          path: release
+      - name: Check the build
+        run: cd release && sha256sum -c "ortho-clinic-$V.tar.gz.sha256"
+      - name: Sign
+        env:
+          KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          REL="release/ortho-clinic-$V.tar.gz"
+          if ! grep -q -- '-----BEGIN PUBLIC KEY-----' deploy/release-keys.pem; then
+            echo "::warning::deploy/release-keys.pem has no key: v$V is published unsigned (checksum only)."
+            exit 0
+          fi
+          [ -n "$KEY" ] || { echo "::error::RELEASE_SIGNING_KEY is not set in the release environment"; exit 1; }
+          umask 077
+          K="$RUNNER_TEMP/release-key.pem"
+          trap 'rm -f "$K" "$K.pub"' EXIT
+          # The secret is often pasted on one line or without its BEGIN/END lines: keep only the
+          # base64 body and rebuild the PEM (openssl genpkey writes PKCS#8 "PRIVATE KEY").
+          BODY="$(printf '%s' "$KEY" | tr -d '\r' | sed 's/-----[^-]*-----//g' | tr -d ' \n\t')"
+          printf -- '-----BEGIN PRIVATE KEY-----\n%s\n-----END PRIVATE KEY-----\n' "$BODY" > "$K"
+          openssl pkey -in "$K" -pubout -out "$K.pub" 2>/dev/null \
+            || { echo "::error::RELEASE_SIGNING_KEY is not an Ed25519 private key. Paste the whole file made by 'openssl genpkey -algorithm ed25519' (not the public key)."; exit 1; }
+          grep -qxF "$(sed -n 2p "$K.pub")" deploy/release-keys.pem \
+            || { echo "::error::RELEASE_SIGNING_KEY does not match a key in deploy/release-keys.pem"; exit 1; }
+          openssl pkeyutl -sign -inkey "$K" -rawin -in "$REL" -out "$REL.sig"
+          openssl pkeyutl -verify -pubin -inkey "$K.pub" -rawin -in "$REL" -sigfile "$REL.sig"
+      - name: Installer bundle
+        run: bash scripts/build-installer.sh "$V"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$V" release/ortho-clinic-*"$V".tar.gz* \
+            --title "Ortho Clinic $V" --notes-file "docs/releases/$V.md" --target "$GITHUB_SHA"

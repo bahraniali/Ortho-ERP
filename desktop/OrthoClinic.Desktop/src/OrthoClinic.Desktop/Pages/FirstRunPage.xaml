@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First run: is this PC the clinic server or a PC that connects to it? -->
+<Page
+    x:Class="OrthoClinic.Desktop.Pages.FirstRunPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer>
+        <StackPanel MaxWidth="640" Margin="24,48" Spacing="16">
+            <TextBlock Text="راه‌اندازی ارتو کلینیک روی این رایانه" Style="{StaticResource TitleTextBlockStyle}" Foreground="{StaticResource ClinicPrimaryBrush}" />
+            <TextBlock TextWrapping="Wrap" Text="یکی از رایانه‌های مطب «سرور مطب» است و اطلاعات مطب روی آن نگه داشته می‌شود؛ رایانه‌های دیگر از راه شبکهٔ مطب به آن وصل می‌شوند." />
+            <Button x:Name="ServerButton" HorizontalAlignment="Stretch" Padding="16" Click="OnServer">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="این رایانه سرور مطب است" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="ارتو کلینیک با گزینهٔ «سرور مطب» روی همین رایانه نصب شده است." TextWrapping="Wrap" Foreground="{StaticResource ClinicMutedBrush}" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="ClientButton" HorizontalAlignment="Stretch" Padding="16" Click="OnClient">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="این رایانه به سرور مطب وصل می‌شود" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock Text="سرور مطب در شبکه پیدا می‌شود؛ یا نشانی آن یا QR صفحهٔ «سرور مطب» را می‌دهید." TextWrapping="Wrap" Foreground="{StaticResource ClinicMutedBrush}" />
+                </StackPanel>
+            </Button>
+            <ProgressBar x:Name="Busy" IsIndeterminate="True" Visibility="Collapsed" />
+            <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="{StaticResource ClinicErrorBrush}" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

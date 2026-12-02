@@ -1,0 +1,11 @@
+{
+  "type": "ledger.reversed",
+  "schema_version": 1,
+  "subject_type": "ledger",
+  "subject_id": 12,
+  "patient_id": 5,
+  "payload": {
+    "reversed_id": 88,
+    "amount": 500000
+  }
+}

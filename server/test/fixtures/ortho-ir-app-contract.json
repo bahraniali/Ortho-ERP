@@ -1,0 +1,2378 @@
+{
+  "about": "The clinic-app API contract between Ortho Clinic and Ortho.ir (/api/v1/app), as exchanges replayed against the real API. Identical copies: Ortho.ir docs/integrations/clinic-app-contract.json (checked by test/clinicAppContract.test.ts against the real app) and Ortho Clinic server/test/fixtures/ortho-ir-app-contract.json (checked by server/test/orthoIrContract.test.ts against the clinic's client). Regenerate responses in Ortho.ir with CONTRACT_WRITE=1, then copy the file to the clinic. {name} in a path is an id taken from an earlier answer. Exchanges with \"since\" were added by the rewrite (docs/decisions/0025): the clinic's client may skip them until it calls those endpoints; key and secret values are recorded as \"redacted\".",
+  "exchanges": [
+    {
+      "name": "me.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/me",
+      "status": 200,
+      "response": {
+        "role": "professional",
+        "user": {
+          "name": "دکتر مریم صادقی",
+          "phone": "09000000004"
+        },
+        "professional": {
+          "id": "doc-1",
+          "slug": "dr-maryam-sadeghi",
+          "fullName": "دکتر مریم صادقی",
+          "medicalCode": "۸۹۴۲۱",
+          "title": "متخصص ارتودنسی و ناهنجاری‌های فک و صورت",
+          "academicRank": "فلوشیپ فوق‌تخصصی ارتودنسی جراحی و شکاف کام",
+          "bio": "دکتر مریم صادقی با بیش از ۱۴ سال سابقه تخصصی، عضو هیئت علمی دانشگاه علوم پزشکی تهران و عضو انجمن ارتودنتیست‌های ایران است. تمرکز بالینی ایشان بر اصلاح ناهنجاری‌های اسکلتی شدید و سامانه‌های نوین الاینر شفاف دیجیتال می‌باشد.",
+          "photoUrl": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=500&auto=format&fit=crop&q=80",
+          "city": "تهران",
+          "province": "تهران",
+          "district": "جردن - میرداماد",
+          "address": "تهران، بلوار نلسون ماندلا (جردن)، بالاتر از میرداماد، پلاک ۱۲۸، ساختمان پزشکان جردن، طبقه ۳",
+          "phone": "۰۲۱-۸۸۷۹۲۱۴۰",
+          "specialties": [
+            "ارتودنسی بزرگسالان",
+            "الاینر شفاف نامرئی",
+            "ارتوسرجری (جراحی فک)"
+          ],
+          "treatmentIds": [
+            "t-clear-aligners",
+            "t-fixed-metal",
+            "t-surgical-ortho",
+            "t-ceramic-braces"
+          ],
+          "clinicIds": [
+            "clinic-1",
+            "clinic-2",
+            "clinic-kashan"
+          ],
+          "experienceYears": 14,
+          "isVerified": true,
+          "isClaimed": true,
+          "rating": 5,
+          "reviewCount": 1,
+          "workDays": [
+            "شنبه",
+            "یکشنبه",
+            "دوشنبه",
+            "چهارشنبه"
+          ],
+          "scheduleConfig": {
+            "availableDays": [
+              "شنبه",
+              "یکشنبه",
+              "دوشنبه",
+              "چهارشنبه"
+            ],
+            "slotDurationMinutes": 30,
+            "maxDailyPatients": 14,
+            "isAcceptingNewPatients": true,
+            "notes": "ویزیت اولیه شامل ارزیابی رادیوگرافی، فوتوگرافی و شبیه‌سازی دیجیتال فک می‌باشد.",
+            "photoConsultEnabled": true,
+            "depositAmount": 0,
+            "weeklySchedule": [
+              {
+                "day": "شنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-sat-1",
+                    "start": "10:00",
+                    "end": "16:00",
+                    "label": "شیفت پیوسته روزانه"
+                  }
+                ]
+              },
+              {
+                "day": "یکشنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-sun-1",
+                    "start": "10:00",
+                    "end": "13:00",
+                    "label": "شیفت صبح"
+                  },
+                  {
+                    "id": "s-sun-2",
+                    "start": "18:00",
+                    "end": "21:00",
+                    "label": "شیفت عصر"
+                  }
+                ]
+              },
+              {
+                "day": "دوشنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-mon-1",
+                    "start": "16:00",
+                    "end": "20:30",
+                    "label": "شیفت عصر"
+                  }
+                ]
+              },
+              {
+                "day": "سه‌شنبه",
+                "isActive": false,
+                "shifts": []
+              },
+              {
+                "day": "چهارشنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-wed-1",
+                    "start": "10:00",
+                    "end": "13:00",
+                    "label": "شیفت صبح"
+                  },
+                  {
+                    "id": "s-wed-2",
+                    "start": "17:00",
+                    "end": "20:00",
+                    "label": "شیفت عصر"
+                  }
+                ]
+              },
+              {
+                "day": "پنجشنبه",
+                "isActive": false,
+                "shifts": []
+              },
+              {
+                "day": "جمعه",
+                "isActive": false,
+                "shifts": []
+              }
+            ]
+          },
+          "latitude": 35.7538,
+          "longitude": 51.4172,
+          "officeBookingEnabled": true,
+          "allowClinicBookingOnProfile": false,
+          "profileUrl": "http://localhost/doctor/dr-maryam-sadeghi"
+        }
+      }
+    },
+    {
+      "name": "me.clinic_manager",
+      "as": "clinic_manager",
+      "method": "GET",
+      "path": "/me",
+      "status": 200,
+      "response": {
+        "role": "clinic_manager",
+        "user": {
+          "name": "محمدرضا شایسته (مدیر کلینیک آتیه)",
+          "phone": "09000000006"
+        },
+        "clinic": {
+          "id": "clinic-1",
+          "slug": "atiyeh-ortho-center",
+          "name": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+          "logoUrl": "https://images.unsplash.com/photo-1629909615184-74f495363b67?w=120&auto=format&fit=crop&q=80",
+          "imageUrl": "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&auto=format&fit=crop&q=80",
+          "city": "تهران",
+          "province": "تهران",
+          "district": "ونک",
+          "address": "تهران، میدان ونک، ابتدای بزرگراه حقانی، بعد از گاندی، ساختمان پزشکان ۲۴، طبقه همکف",
+          "phone": "۰۲۱-۸۸۶۶۴۳۲۱",
+          "receptionPhone": "۰۲۱-۸۸۶۶۴۳۲۲",
+          "email": "info@atiyehortho.ir",
+          "workingHours": "همه‌روزه از ۹ صبح الی ۲۰:۳۰ شب",
+          "managerName": "دکتر محمدرضا شایسته (مسئول فنی)",
+          "licenseNumber": "م-۱۰۹۲/الف-۱۴۰۱",
+          "description": "مرکز فوق‌تخصصی ارتودنسی آتیه با بیش از ۱۵ سال پیشینه درمانی، مجهز به پیشرفته‌ترین تجهیزات اسکن دیجیتال سه‌بعدی iTero و تصویربرداری CBCT فک و صورت می‌باشد. این مرکز همکاری مستمر با برجسته‌ترین ارتودنتیست‌های دارای بورد تخصصی را تضمین می‌کند.",
+          "orthodontistIds": [
+            "doc-1",
+            "doc-3"
+          ],
+          "roster": [
+            {
+              "doctorId": "doc-1",
+              "doctorName": "دکتر مریم صادقی",
+              "role": "head_orthodontist",
+              "presenceDays": [
+                "شنبه",
+                "یکشنبه",
+                "دوشنبه",
+                "چهارشنبه"
+              ],
+              "notes": "سرپرست تیم درمان و مشاور الاینرهای نامرئی دیجیتال"
+            },
+            {
+              "doctorId": "doc-3",
+              "doctorName": "دکتر سپیده تهرانی",
+              "role": "attending",
+              "presenceDays": [
+                "شنبه",
+                "یکشنبه"
+              ],
+              "notes": "متخصص درمان‌های بریس سرامیکی و متحرک کودکان"
+            }
+          ],
+          "hasParking": true,
+          "isEquipped3D": true,
+          "hasOPG": true,
+          "facilities": [
+            "اسکن دیجیتال سه‌بعدی iTero",
+            "رادیوگرافی دیجیتال OPG و سفالومتری",
+            "پارکینگ اختصاصی مراجعین با نگهبان",
+            "یونیت‌های مجزا و اتاق مشاوره خصوصی",
+            "بخش استریل کلاس B با مانیتورینگ بیولوژیک",
+            "پشتیبانی پرداخت اقساطی بدون کارمزد"
+          ],
+          "insurancePartners": [
+            "بیمه ایران",
+            "بیمه دانا",
+            "بیمه البرز",
+            "بیمه آتیه‌سازان حافظ",
+            "بیمه آسیا"
+          ],
+          "verified": true,
+          "status": "active",
+          "latitude": 35.7592,
+          "longitude": 51.4175,
+          "isBookingActive": true,
+          "consultationDays": [
+            "شنبه",
+            "یکشنبه",
+            "دوشنبه",
+            "چهارشنبه"
+          ],
+          "consultationShiftDescription": "شیفت صبح: ۱۰:۰۰ الی ۱۳:۰۰ | شیفت عصر: ۱۷:۰۰ الی ۲۰:۳۰",
+          "profileUrl": "http://localhost/clinic/atiyeh-ortho-center"
+        }
+      }
+    },
+    {
+      "name": "me.not_linked",
+      "as": "nobody",
+      "method": "GET",
+      "path": "/me",
+      "status": 404,
+      "response": {
+        "error": "not_linked",
+        "message": "This person has no Ortho.ir account yet."
+      }
+    },
+    {
+      "name": "profile.get.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/profile",
+      "status": 200,
+      "response": {
+        "professional": {
+          "id": "doc-1",
+          "slug": "dr-maryam-sadeghi",
+          "fullName": "دکتر مریم صادقی",
+          "medicalCode": "۸۹۴۲۱",
+          "title": "متخصص ارتودنسی و ناهنجاری‌های فک و صورت",
+          "academicRank": "فلوشیپ فوق‌تخصصی ارتودنسی جراحی و شکاف کام",
+          "bio": "دکتر مریم صادقی با بیش از ۱۴ سال سابقه تخصصی، عضو هیئت علمی دانشگاه علوم پزشکی تهران و عضو انجمن ارتودنتیست‌های ایران است. تمرکز بالینی ایشان بر اصلاح ناهنجاری‌های اسکلتی شدید و سامانه‌های نوین الاینر شفاف دیجیتال می‌باشد.",
+          "photoUrl": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=500&auto=format&fit=crop&q=80",
+          "city": "تهران",
+          "province": "تهران",
+          "district": "جردن - میرداماد",
+          "address": "تهران، بلوار نلسون ماندلا (جردن)، بالاتر از میرداماد، پلاک ۱۲۸، ساختمان پزشکان جردن، طبقه ۳",
+          "phone": "۰۲۱-۸۸۷۹۲۱۴۰",
+          "specialties": [
+            "ارتودنسی بزرگسالان",
+            "الاینر شفاف نامرئی",
+            "ارتوسرجری (جراحی فک)"
+          ],
+          "treatmentIds": [
+            "t-clear-aligners",
+            "t-fixed-metal",
+            "t-surgical-ortho",
+            "t-ceramic-braces"
+          ],
+          "clinicIds": [
+            "clinic-1",
+            "clinic-2",
+            "clinic-kashan"
+          ],
+          "experienceYears": 14,
+          "isVerified": true,
+          "isClaimed": true,
+          "rating": 5,
+          "reviewCount": 1,
+          "workDays": [
+            "شنبه",
+            "یکشنبه",
+            "دوشنبه",
+            "چهارشنبه"
+          ],
+          "scheduleConfig": {
+            "availableDays": [
+              "شنبه",
+              "یکشنبه",
+              "دوشنبه",
+              "چهارشنبه"
+            ],
+            "slotDurationMinutes": 30,
+            "maxDailyPatients": 14,
+            "isAcceptingNewPatients": true,
+            "notes": "ویزیت اولیه شامل ارزیابی رادیوگرافی، فوتوگرافی و شبیه‌سازی دیجیتال فک می‌باشد.",
+            "photoConsultEnabled": true,
+            "depositAmount": 0,
+            "weeklySchedule": [
+              {
+                "day": "شنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-sat-1",
+                    "start": "10:00",
+                    "end": "16:00",
+                    "label": "شیفت پیوسته روزانه"
+                  }
+                ]
+              },
+              {
+                "day": "یکشنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-sun-1",
+                    "start": "10:00",
+                    "end": "13:00",
+                    "label": "شیفت صبح"
+                  },
+                  {
+                    "id": "s-sun-2",
+                    "start": "18:00",
+                    "end": "21:00",
+                    "label": "شیفت عصر"
+                  }
+                ]
+              },
+              {
+                "day": "دوشنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-mon-1",
+                    "start": "16:00",
+                    "end": "20:30",
+                    "label": "شیفت عصر"
+                  }
+                ]
+              },
+              {
+                "day": "سه‌شنبه",
+                "isActive": false,
+                "shifts": []
+              },
+              {
+                "day": "چهارشنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-wed-1",
+                    "start": "10:00",
+                    "end": "13:00",
+                    "label": "شیفت صبح"
+                  },
+                  {
+                    "id": "s-wed-2",
+                    "start": "17:00",
+                    "end": "20:00",
+                    "label": "شیفت عصر"
+                  }
+                ]
+              },
+              {
+                "day": "پنجشنبه",
+                "isActive": false,
+                "shifts": []
+              },
+              {
+                "day": "جمعه",
+                "isActive": false,
+                "shifts": []
+              }
+            ]
+          },
+          "latitude": 35.7538,
+          "longitude": 51.4172,
+          "officeBookingEnabled": true,
+          "allowClinicBookingOnProfile": false,
+          "profileUrl": "http://localhost/doctor/dr-maryam-sadeghi"
+        }
+      }
+    },
+    {
+      "name": "profile.get.clinic_manager",
+      "as": "clinic_manager",
+      "method": "GET",
+      "path": "/profile",
+      "status": 200,
+      "response": {
+        "clinic": {
+          "id": "clinic-1",
+          "slug": "atiyeh-ortho-center",
+          "name": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+          "logoUrl": "https://images.unsplash.com/photo-1629909615184-74f495363b67?w=120&auto=format&fit=crop&q=80",
+          "imageUrl": "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&auto=format&fit=crop&q=80",
+          "city": "تهران",
+          "province": "تهران",
+          "district": "ونک",
+          "address": "تهران، میدان ونک، ابتدای بزرگراه حقانی، بعد از گاندی، ساختمان پزشکان ۲۴، طبقه همکف",
+          "phone": "۰۲۱-۸۸۶۶۴۳۲۱",
+          "receptionPhone": "۰۲۱-۸۸۶۶۴۳۲۲",
+          "email": "info@atiyehortho.ir",
+          "workingHours": "همه‌روزه از ۹ صبح الی ۲۰:۳۰ شب",
+          "managerName": "دکتر محمدرضا شایسته (مسئول فنی)",
+          "licenseNumber": "م-۱۰۹۲/الف-۱۴۰۱",
+          "description": "مرکز فوق‌تخصصی ارتودنسی آتیه با بیش از ۱۵ سال پیشینه درمانی، مجهز به پیشرفته‌ترین تجهیزات اسکن دیجیتال سه‌بعدی iTero و تصویربرداری CBCT فک و صورت می‌باشد. این مرکز همکاری مستمر با برجسته‌ترین ارتودنتیست‌های دارای بورد تخصصی را تضمین می‌کند.",
+          "orthodontistIds": [
+            "doc-1",
+            "doc-3"
+          ],
+          "roster": [
+            {
+              "doctorId": "doc-1",
+              "doctorName": "دکتر مریم صادقی",
+              "role": "head_orthodontist",
+              "presenceDays": [
+                "شنبه",
+                "یکشنبه",
+                "دوشنبه",
+                "چهارشنبه"
+              ],
+              "notes": "سرپرست تیم درمان و مشاور الاینرهای نامرئی دیجیتال"
+            },
+            {
+              "doctorId": "doc-3",
+              "doctorName": "دکتر سپیده تهرانی",
+              "role": "attending",
+              "presenceDays": [
+                "شنبه",
+                "یکشنبه"
+              ],
+              "notes": "متخصص درمان‌های بریس سرامیکی و متحرک کودکان"
+            }
+          ],
+          "hasParking": true,
+          "isEquipped3D": true,
+          "hasOPG": true,
+          "facilities": [
+            "اسکن دیجیتال سه‌بعدی iTero",
+            "رادیوگرافی دیجیتال OPG و سفالومتری",
+            "پارکینگ اختصاصی مراجعین با نگهبان",
+            "یونیت‌های مجزا و اتاق مشاوره خصوصی",
+            "بخش استریل کلاس B با مانیتورینگ بیولوژیک",
+            "پشتیبانی پرداخت اقساطی بدون کارمزد"
+          ],
+          "insurancePartners": [
+            "بیمه ایران",
+            "بیمه دانا",
+            "بیمه البرز",
+            "بیمه آتیه‌سازان حافظ",
+            "بیمه آسیا"
+          ],
+          "verified": true,
+          "status": "active",
+          "latitude": 35.7592,
+          "longitude": 51.4175,
+          "isBookingActive": true,
+          "consultationDays": [
+            "شنبه",
+            "یکشنبه",
+            "دوشنبه",
+            "چهارشنبه"
+          ],
+          "consultationShiftDescription": "شیفت صبح: ۱۰:۰۰ الی ۱۳:۰۰ | شیفت عصر: ۱۷:۰۰ الی ۲۰:۳۰",
+          "profileUrl": "http://localhost/clinic/atiyeh-ortho-center"
+        }
+      }
+    },
+    {
+      "name": "profile.put.professional",
+      "as": "professional",
+      "method": "PUT",
+      "path": "/profile",
+      "body": {
+        "title": "متخصص ارتودنسی",
+        "academicRank": "دانشیار",
+        "bio": "ارتودنسی کودکان و بزرگسالان",
+        "province": "تهران",
+        "city": "تهران",
+        "district": "ونک",
+        "officeAddress": "خیابان ملاصدرا",
+        "phone": "02188000000",
+        "specialties": [
+          "ارتودنسی ثابت",
+          "الاینر"
+        ],
+        "experienceYears": 12
+      },
+      "status": 200,
+      "response": {
+        "professional": {
+          "id": "doc-1",
+          "slug": "dr-maryam-sadeghi",
+          "fullName": "دکتر مریم صادقی",
+          "medicalCode": "۸۹۴۲۱",
+          "title": "متخصص ارتودنسی",
+          "academicRank": "دانشیار",
+          "bio": "ارتودنسی کودکان و بزرگسالان",
+          "photoUrl": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=500&auto=format&fit=crop&q=80",
+          "city": "تهران",
+          "province": "تهران",
+          "district": "ونک",
+          "address": "تهران، بلوار نلسون ماندلا (جردن)، بالاتر از میرداماد، پلاک ۱۲۸، ساختمان پزشکان جردن، طبقه ۳",
+          "officeAddress": "خیابان ملاصدرا",
+          "phone": "02188000000",
+          "specialties": [
+            "ارتودنسی ثابت",
+            "الاینر"
+          ],
+          "treatmentIds": [
+            "t-clear-aligners",
+            "t-fixed-metal",
+            "t-surgical-ortho",
+            "t-ceramic-braces"
+          ],
+          "clinicIds": [
+            "clinic-1",
+            "clinic-2",
+            "clinic-kashan"
+          ],
+          "experienceYears": 12,
+          "isVerified": true,
+          "isClaimed": true,
+          "rating": 5,
+          "reviewCount": 1,
+          "workDays": [
+            "شنبه",
+            "یکشنبه",
+            "دوشنبه",
+            "چهارشنبه"
+          ],
+          "scheduleConfig": {
+            "availableDays": [
+              "شنبه",
+              "یکشنبه",
+              "دوشنبه",
+              "چهارشنبه"
+            ],
+            "slotDurationMinutes": 30,
+            "maxDailyPatients": 14,
+            "isAcceptingNewPatients": true,
+            "notes": "ویزیت اولیه شامل ارزیابی رادیوگرافی، فوتوگرافی و شبیه‌سازی دیجیتال فک می‌باشد.",
+            "photoConsultEnabled": true,
+            "depositAmount": 0,
+            "weeklySchedule": [
+              {
+                "day": "شنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-sat-1",
+                    "start": "10:00",
+                    "end": "16:00",
+                    "label": "شیفت پیوسته روزانه"
+                  }
+                ]
+              },
+              {
+                "day": "یکشنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-sun-1",
+                    "start": "10:00",
+                    "end": "13:00",
+                    "label": "شیفت صبح"
+                  },
+                  {
+                    "id": "s-sun-2",
+                    "start": "18:00",
+                    "end": "21:00",
+                    "label": "شیفت عصر"
+                  }
+                ]
+              },
+              {
+                "day": "دوشنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-mon-1",
+                    "start": "16:00",
+                    "end": "20:30",
+                    "label": "شیفت عصر"
+                  }
+                ]
+              },
+              {
+                "day": "سه‌شنبه",
+                "isActive": false,
+                "shifts": []
+              },
+              {
+                "day": "چهارشنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "s-wed-1",
+                    "start": "10:00",
+                    "end": "13:00",
+                    "label": "شیفت صبح"
+                  },
+                  {
+                    "id": "s-wed-2",
+                    "start": "17:00",
+                    "end": "20:00",
+                    "label": "شیفت عصر"
+                  }
+                ]
+              },
+              {
+                "day": "پنجشنبه",
+                "isActive": false,
+                "shifts": []
+              },
+              {
+                "day": "جمعه",
+                "isActive": false,
+                "shifts": []
+              }
+            ]
+          },
+          "latitude": 35.7538,
+          "longitude": 51.4172,
+          "officeBookingEnabled": true,
+          "allowClinicBookingOnProfile": false,
+          "profileUrl": "http://localhost/doctor/dr-maryam-sadeghi"
+        }
+      }
+    },
+    {
+      "name": "profile.put.clinic_manager",
+      "as": "clinic_manager",
+      "method": "PUT",
+      "path": "/profile",
+      "body": {
+        "description": "کلینیک تخصصی",
+        "district": "ونک",
+        "address": "خیابان ملاصدرا",
+        "phone": "02188000001",
+        "receptionPhone": "02188000002",
+        "workingHours": "۹ تا ۲۰",
+        "facilities": [
+          "پارکینگ"
+        ],
+        "hasParking": true,
+        "isEquipped3D": false,
+        "hasOPG": true
+      },
+      "status": 200,
+      "response": {
+        "clinic": {
+          "id": "clinic-1",
+          "slug": "atiyeh-ortho-center",
+          "name": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+          "logoUrl": "https://images.unsplash.com/photo-1629909615184-74f495363b67?w=120&auto=format&fit=crop&q=80",
+          "imageUrl": "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&auto=format&fit=crop&q=80",
+          "city": "تهران",
+          "province": "تهران",
+          "district": "ونک",
+          "address": "خیابان ملاصدرا",
+          "phone": "02188000001",
+          "receptionPhone": "02188000002",
+          "email": "info@atiyehortho.ir",
+          "workingHours": "۹ تا ۲۰",
+          "managerName": "دکتر محمدرضا شایسته (مسئول فنی)",
+          "licenseNumber": "م-۱۰۹۲/الف-۱۴۰۱",
+          "description": "کلینیک تخصصی",
+          "orthodontistIds": [
+            "doc-1",
+            "doc-3"
+          ],
+          "roster": [
+            {
+              "doctorId": "doc-1",
+              "doctorName": "دکتر مریم صادقی",
+              "role": "head_orthodontist",
+              "presenceDays": [
+                "شنبه",
+                "یکشنبه",
+                "دوشنبه",
+                "چهارشنبه"
+              ],
+              "notes": "سرپرست تیم درمان و مشاور الاینرهای نامرئی دیجیتال"
+            },
+            {
+              "doctorId": "doc-3",
+              "doctorName": "دکتر سپیده تهرانی",
+              "role": "attending",
+              "presenceDays": [
+                "شنبه",
+                "یکشنبه"
+              ],
+              "notes": "متخصص درمان‌های بریس سرامیکی و متحرک کودکان"
+            }
+          ],
+          "hasParking": true,
+          "isEquipped3D": false,
+          "hasOPG": true,
+          "facilities": [
+            "پارکینگ"
+          ],
+          "insurancePartners": [
+            "بیمه ایران",
+            "بیمه دانا",
+            "بیمه البرز",
+            "بیمه آتیه‌سازان حافظ",
+            "بیمه آسیا"
+          ],
+          "verified": true,
+          "status": "active",
+          "latitude": 35.7592,
+          "longitude": 51.4175,
+          "isBookingActive": true,
+          "consultationDays": [
+            "شنبه",
+            "یکشنبه",
+            "دوشنبه",
+            "چهارشنبه"
+          ],
+          "consultationShiftDescription": "شیفت صبح: ۱۰:۰۰ الی ۱۳:۰۰ | شیفت عصر: ۱۷:۰۰ الی ۲۰:۳۰",
+          "profileUrl": "http://localhost/clinic/atiyeh-ortho-center"
+        }
+      }
+    },
+    {
+      "name": "profile.put.unknown_field",
+      "as": "professional",
+      "method": "PUT",
+      "path": "/profile",
+      "body": {
+        "fullName": "نام دیگر"
+      },
+      "status": 422,
+      "note": "name, slug, photo, medical code and verification are Ortho.ir's: 422 with an error on path ''",
+      "response": {
+        "error": "invalid",
+        "errors": [
+          {
+            "path": "",
+            "message": "Unrecognized key: \"fullName\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "profile.put.secretary_forbidden",
+      "as": "secretary",
+      "method": "PUT",
+      "path": "/profile",
+      "body": {
+        "bio": "x"
+      },
+      "status": 403,
+      "response": {
+        "error": "forbidden",
+        "message": "A secretary cannot change the doctor profile."
+      }
+    },
+    {
+      "name": "schedule.get.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/schedule",
+      "status": 200,
+      "response": {
+        "scheduleConfig": {
+          "availableDays": [
+            "شنبه",
+            "یکشنبه",
+            "دوشنبه",
+            "چهارشنبه"
+          ],
+          "slotDurationMinutes": 30,
+          "maxDailyPatients": 14,
+          "isAcceptingNewPatients": true,
+          "notes": "ویزیت اولیه شامل ارزیابی رادیوگرافی، فوتوگرافی و شبیه‌سازی دیجیتال فک می‌باشد.",
+          "photoConsultEnabled": true,
+          "depositAmount": 0,
+          "weeklySchedule": [
+            {
+              "day": "شنبه",
+              "isActive": true,
+              "shifts": [
+                {
+                  "id": "s-sat-1",
+                  "start": "10:00",
+                  "end": "16:00",
+                  "label": "شیفت پیوسته روزانه"
+                }
+              ]
+            },
+            {
+              "day": "یکشنبه",
+              "isActive": true,
+              "shifts": [
+                {
+                  "id": "s-sun-1",
+                  "start": "10:00",
+                  "end": "13:00",
+                  "label": "شیفت صبح"
+                },
+                {
+                  "id": "s-sun-2",
+                  "start": "18:00",
+                  "end": "21:00",
+                  "label": "شیفت عصر"
+                }
+              ]
+            },
+            {
+              "day": "دوشنبه",
+              "isActive": true,
+              "shifts": [
+                {
+                  "id": "s-mon-1",
+                  "start": "16:00",
+                  "end": "20:30",
+                  "label": "شیفت عصر"
+                }
+              ]
+            },
+            {
+              "day": "سه‌شنبه",
+              "isActive": false,
+              "shifts": []
+            },
+            {
+              "day": "چهارشنبه",
+              "isActive": true,
+              "shifts": [
+                {
+                  "id": "s-wed-1",
+                  "start": "10:00",
+                  "end": "13:00",
+                  "label": "شیفت صبح"
+                },
+                {
+                  "id": "s-wed-2",
+                  "start": "17:00",
+                  "end": "20:00",
+                  "label": "شیفت عصر"
+                }
+              ]
+            },
+            {
+              "day": "پنجشنبه",
+              "isActive": false,
+              "shifts": []
+            },
+            {
+              "day": "جمعه",
+              "isActive": false,
+              "shifts": []
+            }
+          ]
+        },
+        "workDays": [
+          "شنبه",
+          "یکشنبه",
+          "دوشنبه",
+          "چهارشنبه"
+        ]
+      }
+    },
+    {
+      "name": "schedule.put.professional",
+      "as": "professional",
+      "method": "PUT",
+      "path": "/schedule",
+      "body": {
+        "scheduleConfig": {
+          "weeklySchedule": [
+            {
+              "day": "شنبه",
+              "isActive": true,
+              "shifts": [
+                {
+                  "id": "sat-1",
+                  "start": "16:00",
+                  "end": "20:00"
+                }
+              ]
+            },
+            {
+              "day": "یکشنبه",
+              "isActive": true,
+              "shifts": [
+                {
+                  "id": "sun-1",
+                  "start": "10:00",
+                  "end": "13:00",
+                  "clinicId": "clinic-1",
+                  "clinicName": "کلینیک"
+                }
+              ]
+            },
+            {
+              "day": "دوشنبه",
+              "isActive": false,
+              "shifts": []
+            }
+          ],
+          "slotDurationMinutes": 30,
+          "maxDailyPatients": 12,
+          "isAcceptingNewPatients": true,
+          "notes": "لطفاً ده دقیقه زودتر بیایید",
+          "blockedDates": [
+            "2099-03-20"
+          ],
+          "photoConsultEnabled": true,
+          "depositAmount": 0,
+          "availableDays": [
+            "شنبه",
+            "یکشنبه"
+          ]
+        }
+      },
+      "status": 200,
+      "response": {
+        "scheduleConfig": {
+          "availableDays": [
+            "شنبه",
+            "یکشنبه"
+          ],
+          "slotDurationMinutes": 30,
+          "maxDailyPatients": 12,
+          "isAcceptingNewPatients": true,
+          "notes": "لطفاً ده دقیقه زودتر بیایید",
+          "photoConsultEnabled": true,
+          "depositAmount": 0,
+          "weeklySchedule": [
+            {
+              "day": "شنبه",
+              "isActive": true,
+              "shifts": [
+                {
+                  "id": "sat-1",
+                  "start": "16:00",
+                  "end": "20:00"
+                }
+              ]
+            },
+            {
+              "day": "یکشنبه",
+              "isActive": true,
+              "shifts": [
+                {
+                  "id": "sun-1",
+                  "start": "10:00",
+                  "end": "13:00",
+                  "clinicId": "clinic-1",
+                  "clinicName": "مرکز فوق‌تخصصی ارتودنسی آتیه"
+                }
+              ]
+            },
+            {
+              "day": "دوشنبه",
+              "isActive": false,
+              "shifts": []
+            }
+          ],
+          "blockedDates": [
+            "2099-03-20"
+          ]
+        },
+        "workDays": [
+          "شنبه",
+          "یکشنبه",
+          "دوشنبه",
+          "چهارشنبه"
+        ]
+      }
+    },
+    {
+      "name": "schedule.put.invalid",
+      "as": "professional",
+      "method": "PUT",
+      "path": "/schedule",
+      "body": {
+        "scheduleConfig": {
+          "weeklySchedule": [],
+          "slotDurationMinutes": 3,
+          "maxDailyPatients": 12,
+          "isAcceptingNewPatients": true,
+          "availableDays": []
+        }
+      },
+      "status": 422,
+      "note": "field errors carry the full path, e.g. scheduleConfig.slotDurationMinutes",
+      "response": {
+        "error": "invalid",
+        "errors": [
+          {
+            "path": "scheduleConfig.slotDurationMinutes",
+            "message": "حداقل 5."
+          }
+        ]
+      }
+    },
+    {
+      "name": "booking_settings.get.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/booking-settings",
+      "status": 200,
+      "response": {
+        "officeBookingEnabled": true,
+        "allowClinicBookingOnProfile": false
+      }
+    },
+    {
+      "name": "booking_settings.put.professional",
+      "as": "professional",
+      "method": "PUT",
+      "path": "/booking-settings",
+      "body": {
+        "officeBookingEnabled": true,
+        "allowClinicBookingOnProfile": true
+      },
+      "status": 200,
+      "response": {
+        "officeBookingEnabled": true,
+        "allowClinicBookingOnProfile": true
+      }
+    },
+    {
+      "name": "booking_settings.get.clinic_manager",
+      "as": "clinic_manager",
+      "method": "GET",
+      "path": "/booking-settings",
+      "status": 200,
+      "response": {
+        "isBookingActive": true,
+        "consultationDays": [
+          "شنبه",
+          "یکشنبه",
+          "دوشنبه",
+          "چهارشنبه"
+        ],
+        "consultationShiftDescription": "شیفت صبح: ۱۰:۰۰ الی ۱۳:۰۰ | شیفت عصر: ۱۷:۰۰ الی ۲۰:۳۰"
+      }
+    },
+    {
+      "name": "booking_settings.put.clinic_manager",
+      "as": "clinic_manager",
+      "method": "PUT",
+      "path": "/booking-settings",
+      "body": {
+        "isBookingActive": true,
+        "consultationDays": [
+          "شنبه",
+          "دوشنبه"
+        ],
+        "consultationShiftDescription": "عصرها ۱۶ تا ۲۰"
+      },
+      "status": 200,
+      "response": {
+        "isBookingActive": true,
+        "consultationDays": [
+          "شنبه",
+          "دوشنبه"
+        ],
+        "consultationShiftDescription": "عصرها ۱۶ تا ۲۰"
+      }
+    },
+    {
+      "name": "bookings.list.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/bookings?from=1999-12-31T20%3A30%3A00.000Z&to=2099-12-31T20%3A30%3A00.000Z",
+      "status": 200,
+      "note": "from/to are the start of Tehran days (ISO instants), to exclusive",
+      "response": {
+        "bookings": [
+          {
+            "id": "app-4",
+            "leadCode": "ORT-9405",
+            "patientName": "امیرحسین شمس",
+            "phone": "۰۹۳۰۹۹۸۸۷۷۶",
+            "type": "initial_consultation",
+            "location": {
+              "type": "office",
+              "doctorId": "doc-1",
+              "name": "دکتر مریم صادقی"
+            },
+            "doctorId": "doc-1",
+            "doctorName": "دکتر مریم صادقی",
+            "slotStart": null,
+            "durationMinutes": null,
+            "preferredDate": "۱۴۰۳/۰۷/۲۹",
+            "status": "confirmed",
+            "deposit": null,
+            "notes": "ویزیت و معاینه اولیه مطب شخصی - متقاضی الاینر دیجیتال",
+            "createdAt": "۱۴۰۵/۰۸/۰۴ - ۰۳:۵۴",
+            "updatedAt": "2026-10-26T00:37:03.278Z"
+          },
+          {
+            "id": "app-3",
+            "leadCode": "ORT-9404",
+            "patientName": "سحر محمودی",
+            "phone": "۰۹۱۸۱۱۱۲۲۳۳",
+            "type": "initial_consultation",
+            "location": {
+              "type": "office",
+              "doctorId": "doc-1",
+              "name": "دکتر مریم صادقی"
+            },
+            "doctorId": "doc-1",
+            "doctorName": "دکتر مریم صادقی",
+            "slotStart": null,
+            "durationMinutes": null,
+            "preferredDate": "۱۴۰۳/۰۷/۲۸",
+            "status": "requested",
+            "deposit": null,
+            "notes": "مشاوره حضوری در مطب شخصی دکتر صادقی (بلوار جردن) برای درمان ارتوگناتیک",
+            "createdAt": "۱۴۰۵/۰۸/۰۴ - ۰۳:۵۵",
+            "updatedAt": "2026-10-26T00:37:03.276Z"
+          }
+        ],
+        "hasMore": false
+      }
+    },
+    {
+      "name": "bookings.status.professional",
+      "as": "professional",
+      "method": "POST",
+      "path": "/bookings/{booking}/status",
+      "body": {
+        "status": "confirmed"
+      },
+      "status": 200,
+      "response": {
+        "booking": {
+          "id": "app-3",
+          "leadCode": "ORT-9404",
+          "patientName": "سحر محمودی",
+          "phone": "۰۹۱۸۱۱۱۲۲۳۳",
+          "type": "initial_consultation",
+          "location": {
+            "type": "office",
+            "doctorId": "doc-1",
+            "name": "دکتر مریم صادقی"
+          },
+          "doctorId": "doc-1",
+          "doctorName": "دکتر مریم صادقی",
+          "slotStart": null,
+          "durationMinutes": null,
+          "preferredDate": "۱۴۰۳/۰۷/۲۸",
+          "status": "confirmed",
+          "deposit": null,
+          "notes": "مشاوره حضوری در مطب شخصی دکتر صادقی (بلوار جردن) برای درمان ارتوگناتیک",
+          "createdAt": "۱۴۰۵/۰۸/۰۴ - ۰۳:۵۵",
+          "updatedAt": null
+        }
+      }
+    },
+    {
+      "name": "leads.list.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/leads?since=1999-12-31T20%3A30%3A00.000Z",
+      "status": 200,
+      "response": {
+        "leads": [
+          {
+            "id": "lead-4",
+            "code": "ORT-9404",
+            "patientName": "سحر محمودی",
+            "phone": "۰۹۱۸۱۱۱۲۲۳۳",
+            "city": "تهران",
+            "district": null,
+            "treatmentId": "t-surgical-ortho",
+            "treatmentName": "ارتودنسی جراحی فک (ارتوسرجری)",
+            "doctorId": "doc-1",
+            "clinicId": null,
+            "message": "از طرف دندانپزشکم برای مشکل جلوزدگی فک پایین ارجاع داده شدم.",
+            "source": "article_page",
+            "status": "QUALIFIED",
+            "priority": "high",
+            "hasPhotos": false,
+            "referral": null,
+            "createdAt": "۱۴۰۵/۰۸/۰۴ - ۰۳:۵۴",
+            "updatedAt": "2026-10-26T00:37:03.267Z"
+          }
+        ],
+        "nextSince": "2026-10-26T00:37:03.267Z",
+        "hasMore": false
+      }
+    },
+    {
+      "name": "leads.status.professional",
+      "as": "professional",
+      "method": "POST",
+      "path": "/leads/{lead}/status",
+      "body": {
+        "status": "CONTACTED"
+      },
+      "status": 200,
+      "response": {
+        "lead": {
+          "id": "lead-4",
+          "code": "ORT-9404",
+          "patientName": "سحر محمودی",
+          "phone": "۰۹۱۸۱۱۱۲۲۳۳",
+          "city": "تهران",
+          "district": null,
+          "treatmentId": "t-surgical-ortho",
+          "treatmentName": "ارتودنسی جراحی فک (ارتوسرجری)",
+          "doctorId": "doc-1",
+          "clinicId": null,
+          "message": "از طرف دندانپزشکم برای مشکل جلوزدگی فک پایین ارجاع داده شدم.",
+          "source": "article_page",
+          "status": "CONTACTED",
+          "priority": "high",
+          "hasPhotos": false,
+          "referral": null,
+          "createdAt": "۱۴۰۵/۰۸/۰۴ - ۰۳:۵۴",
+          "updatedAt": "2026-10-26T00:37:03.613Z"
+        }
+      }
+    },
+    {
+      "name": "affiliations.end.clinic_manager",
+      "as": "clinic_manager",
+      "method": "DELETE",
+      "path": "/affiliations/aff-1?reason=%D9%BE%D8%A7%DB%8C%D8%A7%D9%86%20%D9%82%D8%B1%D8%A7%D8%B1%D8%AF%D8%A7%D8%AF",
+      "status": 200,
+      "response": {
+        "affiliation": {
+          "id": "aff-1",
+          "clinicId": "clinic-1",
+          "clinicName": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+          "clinicCity": "تهران",
+          "clinicAddress": "خیابان ملاصدرا",
+          "doctorId": "doc-1",
+          "doctorName": "دکتر مریم صادقی",
+          "doctorMedicalCode": "۸۹۴۲۱",
+          "status": "terminated",
+          "requestedBy": "clinic",
+          "requestedAt": "۱۴۰۳/۰۶/۱۰ - ۰۰:۰۰",
+          "respondedAt": "۱۴۰۳/۰۶/۱۲ - ۰۰:۰۰",
+          "responseNote": "همکاری رسمی و ارائه خدمات ارتودنسی تایید گردید.",
+          "terminatedBy": "clinic",
+          "terminatedAt": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷",
+          "terminationReason": "پایان قرارداد"
+        }
+      }
+    },
+    {
+      "name": "doctors.search.clinic_manager",
+      "as": "clinic_manager",
+      "method": "GET",
+      "path": "/doctors?q=89421",
+      "status": 200,
+      "note": "medical codes match whatever digits they were typed in",
+      "response": {
+        "doctors": [
+          {
+            "id": "doc-1",
+            "name": "دکتر مریم صادقی",
+            "medicalCode": "۸۹۴۲۱",
+            "city": "تهران",
+            "province": "تهران",
+            "photoUrl": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=500&auto=format&fit=crop&q=80",
+            "profileUrl": "http://localhost/doctor/dr-maryam-sadeghi"
+          }
+        ]
+      }
+    },
+    {
+      "name": "doctors.search.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/doctors?q=%D9%85%D8%B1%DB%8C%D9%85",
+      "status": 200,
+      "since": "4.0.1",
+      "note": "any person of the clinic app searches the public directory, for a letter's recipient (Ortho Clinic's «پزشکان همکار», owner 2026-11-09)",
+      "response": {
+        "doctors": [
+          {
+            "id": "doc-1",
+            "name": "دکتر مریم صادقی",
+            "medicalCode": "۸۹۴۲۱",
+            "city": "تهران",
+            "province": "تهران",
+            "photoUrl": "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=500&auto=format&fit=crop&q=80",
+            "profileUrl": "http://localhost/doctor/dr-maryam-sadeghi"
+          }
+        ]
+      }
+    },
+    {
+      "name": "affiliations.request.clinic_manager",
+      "as": "clinic_manager",
+      "method": "POST",
+      "path": "/affiliations",
+      "body": {
+        "doctorId": "doc-1",
+        "message": "خوشحال می‌شویم"
+      },
+      "status": 201,
+      "response": {
+        "affiliation": {
+          "id": "aff-BV7KOUILBHjd",
+          "clinicId": "clinic-1",
+          "clinicName": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+          "clinicCity": "تهران",
+          "clinicAddress": "خیابان ملاصدرا",
+          "doctorId": "doc-1",
+          "doctorName": "دکتر مریم صادقی",
+          "doctorMedicalCode": "۸۹۴۲۱",
+          "status": "pending",
+          "requestedBy": "clinic",
+          "requestedAt": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷",
+          "message": "خوشحال می‌شویم"
+        }
+      }
+    },
+    {
+      "name": "affiliations.list.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/affiliations",
+      "status": 200,
+      "response": {
+        "affiliations": [
+          {
+            "id": "aff-BV7KOUILBHjd",
+            "clinicId": "clinic-1",
+            "clinicName": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+            "clinicCity": "تهران",
+            "clinicAddress": "خیابان ملاصدرا",
+            "doctorId": "doc-1",
+            "doctorName": "دکتر مریم صادقی",
+            "doctorMedicalCode": "۸۹۴۲۱",
+            "status": "pending",
+            "requestedBy": "clinic",
+            "requestedAt": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷",
+            "message": "خوشحال می‌شویم"
+          },
+          {
+            "id": "aff-1",
+            "clinicId": "clinic-1",
+            "clinicName": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+            "clinicCity": "تهران",
+            "clinicAddress": "خیابان ملاصدرا",
+            "doctorId": "doc-1",
+            "doctorName": "دکتر مریم صادقی",
+            "doctorMedicalCode": "۸۹۴۲۱",
+            "status": "terminated",
+            "requestedBy": "clinic",
+            "requestedAt": "۱۴۰۳/۰۶/۱۰ - ۰۰:۰۰",
+            "respondedAt": "۱۴۰۳/۰۶/۱۲ - ۰۰:۰۰",
+            "responseNote": "همکاری رسمی و ارائه خدمات ارتودنسی تایید گردید.",
+            "terminatedBy": "clinic",
+            "terminatedAt": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷",
+            "terminationReason": "پایان قرارداد"
+          },
+          {
+            "id": "aff-2",
+            "clinicId": "clinic-2",
+            "clinicName": "کلینیک جامع ارتودنسی و زیبایی سعادت‌آباد",
+            "clinicCity": "تهران",
+            "clinicAddress": "تهران، سعادت‌آباد، بالاتر از میدان شهرداری، نبش بوستان دوم، مجتمع پزشکی نوین",
+            "doctorId": "doc-1",
+            "doctorName": "دکتر مریم صادقی",
+            "doctorMedicalCode": "۸۹۴۲۱",
+            "status": "approved",
+            "requestedBy": "clinic",
+            "requestedAt": "۱۴۰۳/۰۶/۱۵ - ۰۰:۰۰",
+            "respondedAt": "۱۴۰۳/۰۶/۱۶ - ۰۰:۰۰"
+          },
+          {
+            "id": "aff-3",
+            "clinicId": "clinic-kashan",
+            "clinicName": "کلینیک تخصصی ارتودنسی و ارتوپدی فک پارسیان کاشان",
+            "clinicCity": "کاشان",
+            "clinicAddress": "کاشان، میدان جهاد، بلوار دانشجو، مجتمع پزشکی پارسیان، طبقه ۳، واحد ۹",
+            "doctorId": "doc-1",
+            "doctorName": "دکتر مریم صادقی",
+            "doctorMedicalCode": "۸۹۴۲۱",
+            "status": "approved",
+            "requestedBy": "clinic",
+            "requestedAt": "۱۴۰۳/۰۶/۰۱ - ۰۰:۰۰",
+            "respondedAt": "۱۴۰۳/۰۶/۰۳ - ۰۰:۰۰"
+          }
+        ]
+      }
+    },
+    {
+      "name": "affiliations.respond.professional",
+      "as": "professional",
+      "method": "POST",
+      "path": "/affiliations/{affiliation}/respond",
+      "body": {
+        "action": "approve"
+      },
+      "status": 200,
+      "response": {
+        "affiliation": {
+          "id": "aff-BV7KOUILBHjd",
+          "clinicId": "clinic-1",
+          "clinicName": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+          "clinicCity": "تهران",
+          "clinicAddress": "خیابان ملاصدرا",
+          "doctorId": "doc-1",
+          "doctorName": "دکتر مریم صادقی",
+          "doctorMedicalCode": "۸۹۴۲۱",
+          "status": "approved",
+          "requestedBy": "clinic",
+          "requestedAt": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷",
+          "respondedAt": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷",
+          "message": "خوشحال می‌شویم"
+        }
+      }
+    },
+    {
+      "name": "secretaries.list.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/secretaries",
+      "status": 200,
+      "response": {
+        "secretaries": [
+          {
+            "id": "user-sec-1",
+            "name": "مینا اکبری (منشی مطب دکتر صادقی)",
+            "phone": "09000000005",
+            "email": "secretary.sadeghi@ortho.ir",
+            "isActive": true,
+            "createdAt": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷"
+          }
+        ]
+      }
+    },
+    {
+      "name": "secretaries.add.professional",
+      "as": "professional",
+      "method": "POST",
+      "path": "/secretaries",
+      "body": {
+        "name": "زهرا رضایی",
+        "phone": "09120000077"
+      },
+      "status": 201,
+      "response": {
+        "secretary": {
+          "id": "user-02WKp2lDNkJ3",
+          "name": "زهرا رضایی",
+          "phone": "09120000077",
+          "email": "",
+          "isActive": true,
+          "createdAt": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷"
+        }
+      }
+    },
+    {
+      "name": "secretaries.remove.professional",
+      "as": "professional",
+      "method": "DELETE",
+      "path": "/secretaries/{secretary}",
+      "status": 200,
+      "response": {
+        "ok": true
+      }
+    },
+    {
+      "name": "reviews.list.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/reviews",
+      "status": 200,
+      "response": {
+        "reviews": [
+          {
+            "id": "rv-contract",
+            "doctorId": "doc-1",
+            "patientFirstName": "مریم",
+            "rating": 5,
+            "comment": "عالی",
+            "commentStatus": "approved",
+            "reply": null,
+            "submittedAt": "2026-10-26T00:37:03.289Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stats.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/stats",
+      "status": 200,
+      "response": {
+        "profileViews": null,
+        "bookingsByMonth": [
+          {
+            "month": "2026-10",
+            "bookings": 2,
+            "completed": 0,
+            "cancelled": 0
+          }
+        ],
+        "leadsByMonth": [
+          {
+            "month": "2026-10",
+            "leads": 1
+          }
+        ],
+        "reviews": {
+          "count": 1,
+          "average": 5
+        },
+        "performance": {
+          "totalLeads": 1,
+          "leadsLast30Days": 1,
+          "appointments": 2,
+          "completedVisits": 0,
+          "conversionRate": 0,
+          "bySource": [
+            {
+              "source": "article_page",
+              "leads": 1,
+              "converted": 0
+            }
+          ],
+          "byStatus": [
+            {
+              "status": "CONTACTED",
+              "count": 1
+            }
+          ],
+          "weekly": [
+            {
+              "weekStart": "2026-09-07",
+              "leads": 0
+            },
+            {
+              "weekStart": "2026-09-14",
+              "leads": 0
+            },
+            {
+              "weekStart": "2026-09-21",
+              "leads": 0
+            },
+            {
+              "weekStart": "2026-09-28",
+              "leads": 0
+            },
+            {
+              "weekStart": "2026-10-05",
+              "leads": 0
+            },
+            {
+              "weekStart": "2026-10-12",
+              "leads": 0
+            },
+            {
+              "weekStart": "2026-10-19",
+              "leads": 0
+            },
+            {
+              "weekStart": "2026-10-26",
+              "leads": 1
+            }
+          ],
+          "avgFirstResponseHours": 0.2
+        }
+      }
+    },
+    {
+      "name": "uploads.add.professional",
+      "as": "professional",
+      "method": "POST",
+      "path": "/uploads",
+      "body": {
+        "name": "photo.png",
+        "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        "alt": "عکس پزشک"
+      },
+      "status": 201,
+      "since": "4.0.0",
+      "response": {
+        "upload": {
+          "id": "media-H-mCp9_Rl9LR",
+          "url": "http://localhost/media/u/H-mCp9_Rl9LR.png",
+          "mime": "image/png",
+          "size": 70
+        }
+      }
+    },
+    {
+      "name": "uploads.add.not_an_image",
+      "as": "professional",
+      "method": "POST",
+      "path": "/uploads",
+      "body": {
+        "name": "a.png",
+        "data": "bm90IGEgcGljdHVyZQ=="
+      },
+      "status": 422,
+      "since": "4.0.0",
+      "response": {
+        "error": "invalid",
+        "message": "فقط عکس JPG، PNG یا WebP پذیرفته می‌شود.",
+        "errors": [
+          {
+            "path": "data",
+            "message": "فقط عکس JPG، PNG یا WebP پذیرفته می‌شود."
+          }
+        ]
+      }
+    },
+    {
+      "name": "profile.photo.professional",
+      "as": "professional",
+      "method": "PUT",
+      "path": "/profile/photo",
+      "body": {
+        "uploadId": "{upload}"
+      },
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "professional": {
+          "id": "doc-1",
+          "slug": "dr-maryam-sadeghi",
+          "fullName": "دکتر مریم صادقی",
+          "medicalCode": "۸۹۴۲۱",
+          "title": "متخصص ارتودنسی",
+          "academicRank": "دانشیار",
+          "bio": "ارتودنسی کودکان و بزرگسالان",
+          "photoUrl": "http://localhost/media/u/H-mCp9_Rl9LR.png",
+          "city": "تهران",
+          "province": "تهران",
+          "district": "ونک",
+          "address": "تهران، بلوار نلسون ماندلا (جردن)، بالاتر از میرداماد، پلاک ۱۲۸، ساختمان پزشکان جردن، طبقه ۳",
+          "officeAddress": "خیابان ملاصدرا",
+          "phone": "02188000000",
+          "specialties": [
+            "ارتودنسی ثابت",
+            "الاینر"
+          ],
+          "treatmentIds": [
+            "t-clear-aligners",
+            "t-fixed-metal",
+            "t-surgical-ortho",
+            "t-ceramic-braces"
+          ],
+          "clinicIds": [
+            "clinic-2",
+            "clinic-kashan",
+            "clinic-1"
+          ],
+          "experienceYears": 12,
+          "isVerified": true,
+          "isClaimed": true,
+          "rating": 5,
+          "reviewCount": 1,
+          "workDays": [
+            "شنبه",
+            "یکشنبه",
+            "دوشنبه",
+            "چهارشنبه"
+          ],
+          "scheduleConfig": {
+            "availableDays": [
+              "شنبه",
+              "یکشنبه"
+            ],
+            "slotDurationMinutes": 30,
+            "maxDailyPatients": 12,
+            "isAcceptingNewPatients": true,
+            "notes": "لطفاً ده دقیقه زودتر بیایید",
+            "photoConsultEnabled": true,
+            "depositAmount": 0,
+            "weeklySchedule": [
+              {
+                "day": "شنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "sat-1",
+                    "start": "16:00",
+                    "end": "20:00"
+                  }
+                ]
+              },
+              {
+                "day": "یکشنبه",
+                "isActive": true,
+                "shifts": [
+                  {
+                    "id": "sun-1",
+                    "start": "10:00",
+                    "end": "13:00",
+                    "clinicId": "clinic-1",
+                    "clinicName": "مرکز فوق‌تخصصی ارتودنسی آتیه"
+                  }
+                ]
+              },
+              {
+                "day": "دوشنبه",
+                "isActive": false,
+                "shifts": []
+              }
+            ],
+            "blockedDates": [
+              "2099-03-20"
+            ]
+          },
+          "latitude": 35.7538,
+          "longitude": 51.4172,
+          "officeBookingEnabled": true,
+          "allowClinicBookingOnProfile": true,
+          "profileUrl": "http://localhost/doctor/dr-maryam-sadeghi"
+        }
+      }
+    },
+    {
+      "name": "uploads.add.clinic_manager",
+      "as": "clinic_manager",
+      "method": "POST",
+      "path": "/uploads",
+      "body": {
+        "name": "logo.png",
+        "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+      },
+      "status": 201,
+      "since": "4.0.0",
+      "response": {
+        "upload": {
+          "id": "media-F7aLZIhLYGO3",
+          "url": "http://localhost/media/u/F7aLZIhLYGO3.png",
+          "mime": "image/png",
+          "size": 70
+        }
+      }
+    },
+    {
+      "name": "profile.logo.clinic_manager",
+      "as": "clinic_manager",
+      "method": "PUT",
+      "path": "/profile/logo",
+      "body": {
+        "uploadId": "{clinicUpload}"
+      },
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "clinic": {
+          "id": "clinic-1",
+          "slug": "atiyeh-ortho-center",
+          "name": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+          "logoUrl": "http://localhost/media/u/F7aLZIhLYGO3.png",
+          "imageUrl": "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&auto=format&fit=crop&q=80",
+          "city": "تهران",
+          "province": "تهران",
+          "district": "ونک",
+          "address": "خیابان ملاصدرا",
+          "phone": "02188000001",
+          "receptionPhone": "02188000002",
+          "email": "info@atiyehortho.ir",
+          "workingHours": "۹ تا ۲۰",
+          "managerName": "دکتر محمدرضا شایسته (مسئول فنی)",
+          "licenseNumber": "م-۱۰۹۲/الف-۱۴۰۱",
+          "description": "کلینیک تخصصی",
+          "orthodontistIds": [
+            "doc-3",
+            "doc-1"
+          ],
+          "roster": [
+            {
+              "doctorId": "doc-3",
+              "doctorName": "دکتر سپیده تهرانی",
+              "role": "attending",
+              "presenceDays": [
+                "شنبه",
+                "یکشنبه"
+              ],
+              "notes": "متخصص درمان‌های بریس سرامیکی و متحرک کودکان"
+            },
+            {
+              "doctorId": "doc-1",
+              "doctorName": "دکتر مریم صادقی",
+              "role": "attending",
+              "presenceDays": [],
+              "notes": "متخصص تاییدشده بر اساس پیوند رسمی سامانه",
+              "startDate": "۱۴۰۵/۰۸/۰۴"
+            }
+          ],
+          "hasParking": true,
+          "isEquipped3D": false,
+          "hasOPG": true,
+          "facilities": [
+            "پارکینگ"
+          ],
+          "insurancePartners": [
+            "بیمه ایران",
+            "بیمه دانا",
+            "بیمه البرز",
+            "بیمه آتیه‌سازان حافظ",
+            "بیمه آسیا"
+          ],
+          "verified": true,
+          "status": "active",
+          "latitude": 35.7592,
+          "longitude": 51.4175,
+          "isBookingActive": true,
+          "consultationDays": [
+            "شنبه",
+            "دوشنبه"
+          ],
+          "consultationShiftDescription": "عصرها ۱۶ تا ۲۰",
+          "profileUrl": "http://localhost/clinic/atiyeh-ortho-center"
+        }
+      }
+    },
+    {
+      "name": "consultations.list.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/consultations",
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "consultations": []
+      }
+    },
+    {
+      "name": "consultations.list.secretary_forbidden",
+      "as": "secretary",
+      "method": "GET",
+      "path": "/consultations",
+      "status": 403,
+      "since": "4.0.0",
+      "response": {
+        "error": "forbidden",
+        "message": "Only the doctor sees and answers photo consultations."
+      }
+    },
+    {
+      "name": "reviews.reply.professional",
+      "as": "professional",
+      "method": "POST",
+      "path": "/reviews/rv-contract/reply",
+      "body": {
+        "reply": "سپاس از لطف شما"
+      },
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "review": {
+          "id": "rv-contract",
+          "doctorId": "doc-1",
+          "patientFirstName": "مریم",
+          "rating": 5,
+          "comment": "عالی",
+          "commentStatus": "approved",
+          "reply": "سپاس از لطف شما",
+          "submittedAt": "2026-10-26T00:37:03.289Z"
+        }
+      }
+    },
+    {
+      "name": "cases.add.professional",
+      "as": "professional",
+      "method": "POST",
+      "path": "/cases",
+      "body": {
+        "treatmentId": "t-fixed-metal",
+        "title": "اصلاح شلوغی دندان‌ها",
+        "durationMonths": 18,
+        "beforeImageUrl": "{uploadUrl}",
+        "afterImageUrl": "{uploadUrl}"
+      },
+      "status": 201,
+      "since": "4.0.0",
+      "response": {
+        "case": {
+          "id": "case-M__nEnzejSo0",
+          "doctorId": "doc-1",
+          "doctorName": "دکتر مریم صادقی",
+          "treatmentId": "t-fixed-metal",
+          "treatmentTitle": "ارتودنسی ثابت فلزی (استاندارد)",
+          "title": "اصلاح شلوغی دندان‌ها",
+          "patientAgeGroup": "",
+          "durationMonths": 18,
+          "malocclusionType": "",
+          "extractionStatus": "non_extraction",
+          "beforeImageUrl": "http://localhost/media/u/H-mCp9_Rl9LR.png",
+          "afterImageUrl": "http://localhost/media/u/H-mCp9_Rl9LR.png",
+          "description": "",
+          "city": "",
+          "createdAt": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷",
+          "isFeaturedOnHome": false
+        }
+      }
+    },
+    {
+      "name": "cases.add.invalid",
+      "as": "professional",
+      "method": "POST",
+      "path": "/cases",
+      "body": {
+        "treatmentId": "t-fixed-metal",
+        "title": "x"
+      },
+      "status": 422,
+      "since": "4.0.0",
+      "response": {
+        "error": "invalid",
+        "errors": [
+          {
+            "path": "title",
+            "message": "حداقل 2 نویسه."
+          }
+        ]
+      }
+    },
+    {
+      "name": "cases.list.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/cases",
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "cases": [
+          {
+            "id": "case-M__nEnzejSo0",
+            "doctorId": "doc-1",
+            "doctorName": "دکتر مریم صادقی",
+            "treatmentId": "t-fixed-metal",
+            "treatmentTitle": "ارتودنسی ثابت فلزی (استاندارد)",
+            "title": "اصلاح شلوغی دندان‌ها",
+            "patientAgeGroup": "",
+            "durationMonths": 18,
+            "malocclusionType": "",
+            "extractionStatus": "non_extraction",
+            "beforeImageUrl": "http://localhost/media/u/H-mCp9_Rl9LR.png",
+            "afterImageUrl": "http://localhost/media/u/H-mCp9_Rl9LR.png",
+            "description": "",
+            "city": "",
+            "createdAt": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷",
+            "isFeaturedOnHome": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "cases.update.professional",
+      "as": "professional",
+      "method": "PUT",
+      "path": "/cases/{case}",
+      "body": {
+        "description": "درمان بدون کشیدن دندان"
+      },
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "case": {
+          "id": "case-M__nEnzejSo0",
+          "doctorId": "doc-1",
+          "doctorName": "دکتر مریم صادقی",
+          "treatmentId": "t-fixed-metal",
+          "treatmentTitle": "ارتودنسی ثابت فلزی (استاندارد)",
+          "title": "اصلاح شلوغی دندان‌ها",
+          "patientAgeGroup": "",
+          "durationMonths": 18,
+          "malocclusionType": "",
+          "extractionStatus": "non_extraction",
+          "beforeImageUrl": "http://localhost/media/u/H-mCp9_Rl9LR.png",
+          "afterImageUrl": "http://localhost/media/u/H-mCp9_Rl9LR.png",
+          "description": "درمان بدون کشیدن دندان",
+          "city": "",
+          "createdAt": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷",
+          "isFeaturedOnHome": false
+        }
+      }
+    },
+    {
+      "name": "cases.delete.professional",
+      "as": "professional",
+      "method": "DELETE",
+      "path": "/cases/{case}",
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "ok": true
+      }
+    },
+    {
+      "name": "tariffs.add.clinic_manager",
+      "as": "clinic_manager",
+      "method": "POST",
+      "path": "/tariffs",
+      "body": {
+        "treatmentId": "t-fixed-metal",
+        "priceMinMillionTomans": 40,
+        "priceMaxMillionTomans": 60,
+        "tier": "استاندارد"
+      },
+      "status": 201,
+      "since": "4.0.0",
+      "response": {
+        "tariff": {
+          "id": "tariff-fZ6Kdac2tIMX",
+          "clinicId": "clinic-1",
+          "clinicName": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+          "treatmentId": "t-fixed-metal",
+          "treatmentName": "ارتودنسی ثابت فلزی (استاندارد)",
+          "priceMinMillionTomans": 40,
+          "priceMaxMillionTomans": 60,
+          "downPaymentPercent": 0,
+          "installmentMonths": 0,
+          "monthlyInstallmentMillionTomans": 0,
+          "tier": "استاندارد",
+          "includesFreeRetainer": false,
+          "includes3DScan": false,
+          "lastUpdated": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷"
+        }
+      }
+    },
+    {
+      "name": "tariffs.list.clinic_manager",
+      "as": "clinic_manager",
+      "method": "GET",
+      "path": "/tariffs",
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "tariffs": [
+          {
+            "id": "tariff-fZ6Kdac2tIMX",
+            "clinicId": "clinic-1",
+            "clinicName": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+            "treatmentId": "t-fixed-metal",
+            "treatmentName": "ارتودنسی ثابت فلزی (استاندارد)",
+            "priceMinMillionTomans": 40,
+            "priceMaxMillionTomans": 60,
+            "downPaymentPercent": 0,
+            "installmentMonths": 0,
+            "monthlyInstallmentMillionTomans": 0,
+            "tier": "استاندارد",
+            "includesFreeRetainer": false,
+            "includes3DScan": false,
+            "lastUpdated": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tariffs.update.clinic_manager",
+      "as": "clinic_manager",
+      "method": "PUT",
+      "path": "/tariffs/{tariff}",
+      "body": {
+        "priceMaxMillionTomans": 65
+      },
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "tariff": {
+          "id": "tariff-fZ6Kdac2tIMX",
+          "clinicId": "clinic-1",
+          "clinicName": "مرکز فوق‌تخصصی ارتودنسی آتیه",
+          "treatmentId": "t-fixed-metal",
+          "treatmentName": "ارتودنسی ثابت فلزی (استاندارد)",
+          "priceMinMillionTomans": 40,
+          "priceMaxMillionTomans": 65,
+          "downPaymentPercent": 0,
+          "installmentMonths": 0,
+          "monthlyInstallmentMillionTomans": 0,
+          "tier": "استاندارد",
+          "includesFreeRetainer": false,
+          "includes3DScan": false,
+          "lastUpdated": "۱۴۰۵/۰۸/۰۴ - ۰۴:۰۷"
+        }
+      }
+    },
+    {
+      "name": "tariffs.delete.clinic_manager",
+      "as": "clinic_manager",
+      "method": "DELETE",
+      "path": "/tariffs/{tariff}",
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "ok": true
+      }
+    },
+    {
+      "name": "integrations.keys.add.professional",
+      "as": "professional",
+      "method": "POST",
+      "path": "/integrations/keys",
+      "body": {
+        "name": "نرم‌افزار مطب",
+        "webhookUrl": "https://example.org/hook"
+      },
+      "status": 201,
+      "since": "4.0.0",
+      "response": {
+        "key": {
+          "id": "key-hsDzZSlS5HVb",
+          "name": "نرم‌افزار مطب",
+          "prefix": "0c702dbe",
+          "webhookUrl": "https://example.org/hook",
+          "createdAt": "2026-10-26T00:37:03.932Z",
+          "lastUsedAt": null,
+          "revokedAt": null
+        },
+        "secret": "redacted",
+        "webhookSecret": "redacted"
+      }
+    },
+    {
+      "name": "integrations.keys.list.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/integrations/keys",
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "keys": [
+          {
+            "id": "key-hsDzZSlS5HVb",
+            "name": "نرم‌افزار مطب",
+            "prefix": "0c702dbe",
+            "webhookUrl": "https://example.org/hook",
+            "createdAt": "2026-10-26T00:37:03.932Z",
+            "lastUsedAt": null,
+            "revokedAt": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "integrations.keys.revoke.professional",
+      "as": "professional",
+      "method": "POST",
+      "path": "/integrations/keys/{apiKey}/revoke",
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "key": {
+          "id": "key-hsDzZSlS5HVb",
+          "name": "نرم‌افزار مطب",
+          "prefix": "0c702dbe",
+          "webhookUrl": "https://example.org/hook",
+          "createdAt": "2026-10-26T00:37:03.932Z",
+          "lastUsedAt": null,
+          "revokedAt": "2026-10-26T00:37:03.951Z"
+        }
+      }
+    },
+    {
+      "name": "integrations.keys.secretary_forbidden",
+      "as": "secretary",
+      "method": "GET",
+      "path": "/integrations/keys",
+      "status": 403,
+      "since": "4.0.0",
+      "response": {
+        "error": "forbidden",
+        "message": "Only the doctor or the clinic manager manages connections."
+      }
+    },
+    {
+      "name": "integrations.embed_sites.put.clinic_manager",
+      "as": "clinic_manager",
+      "method": "PUT",
+      "path": "/integrations/embed-sites",
+      "body": {
+        "sites": [
+          "https://example-clinic.ir",
+          "www.example-clinic.ir/booking"
+        ]
+      },
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "sites": [
+          "https://example-clinic.ir",
+          "https://www.example-clinic.ir"
+        ],
+        "open": true
+      }
+    },
+    {
+      "name": "integrations.embed_sites.get.clinic_manager",
+      "as": "clinic_manager",
+      "method": "GET",
+      "path": "/integrations/embed-sites",
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "sites": [
+          "https://example-clinic.ir",
+          "https://www.example-clinic.ir"
+        ],
+        "open": true
+      }
+    },
+    {
+      "name": "integrations.crm.put.professional",
+      "as": "professional",
+      "method": "PUT",
+      "path": "/integrations/crm",
+      "body": {
+        "apiKey": "didar-test-key-not-real",
+        "pipelineStageId": "stage-1"
+      },
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "connected": true,
+        "keyHint": "real",
+        "pipelineStageId": "stage-1",
+        "updatedAt": "2026-10-26T00:37:03.988Z",
+        "lastOkAt": null,
+        "lastError": null
+      }
+    },
+    {
+      "name": "integrations.crm.get.professional",
+      "as": "professional",
+      "method": "GET",
+      "path": "/integrations/crm",
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "connected": true,
+        "keyHint": "real",
+        "pipelineStageId": "stage-1",
+        "updatedAt": "2026-10-26T00:37:03.988Z",
+        "lastOkAt": null,
+        "lastError": null
+      }
+    },
+    {
+      "name": "integrations.crm.delete.professional",
+      "as": "professional",
+      "method": "DELETE",
+      "path": "/integrations/crm",
+      "status": 200,
+      "since": "4.0.0",
+      "response": {
+        "connected": false,
+        "keyHint": null,
+        "pipelineStageId": "",
+        "updatedAt": null,
+        "lastOkAt": null,
+        "lastError": null
+      }
+    },
+    {
+      "name": "busy.put.professional",
+      "as": "professional",
+      "method": "PUT",
+      "path": "/busy",
+      "body": {
+        "feed": "clinic-1",
+        "from": "2099-01-01T00:00:00.000Z",
+        "until": "2099-01-31T00:00:00.000Z",
+        "busy": [
+          {
+            "start": "2099-01-03T06:30:00.000Z",
+            "end": "2099-01-03T07:00:00.000Z"
+          },
+          {
+            "start": "2099-01-03T07:00:00.000Z",
+            "end": "2099-01-03T08:15:00.000Z"
+          },
+          {
+            "start": "2099-01-10T00:00:00.000Z",
+            "end": "2099-01-12T00:00:00.000Z"
+          }
+        ]
+      },
+      "status": 200,
+      "since": "4.3.0",
+      "note": "The doctor's busy times from the clinic calendar, times only (decisions/0044). Touching intervals are merged.",
+      "response": {
+        "busy": {
+          "feed": "clinic-1",
+          "intervals": 2,
+          "from": "2099-01-01T00:00:00.000Z",
+          "until": "2099-01-31T00:00:00.000Z",
+          "receivedAt": "2099-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "busy.put.invalid",
+      "as": "professional",
+      "method": "PUT",
+      "path": "/busy",
+      "body": {
+        "feed": "clinic-1",
+        "from": "2099-01-01T00:00:00.000Z",
+        "until": "2099-01-31T00:00:00.000Z",
+        "busy": [
+          {
+            "start": "2099-01-03T07:00:00.000Z",
+            "end": "2099-01-03T06:30:00.000Z"
+          }
+        ]
+      },
+      "status": 422,
+      "since": "4.3.0",
+      "response": {
+        "error": "invalid",
+        "errors": [
+          {
+            "path": "busy.0.end",
+            "message": "end must be after start."
+          }
+        ]
+      }
+    },
+    {
+      "name": "busy.put.secretary_forbidden",
+      "as": "secretary",
+      "method": "PUT",
+      "path": "/busy",
+      "body": {
+        "feed": "clinic-1",
+        "from": "2099-01-01T00:00:00.000Z",
+        "until": "2099-01-31T00:00:00.000Z",
+        "busy": [
+          {
+            "start": "2099-01-03T06:30:00.000Z",
+            "end": "2099-01-03T07:00:00.000Z"
+          },
+          {
+            "start": "2099-01-03T07:00:00.000Z",
+            "end": "2099-01-03T08:15:00.000Z"
+          },
+          {
+            "start": "2099-01-10T00:00:00.000Z",
+            "end": "2099-01-12T00:00:00.000Z"
+          }
+        ]
+      },
+      "status": 403,
+      "since": "4.3.0",
+      "response": {
+        "error": "forbidden",
+        "message": "Only the doctor sends their busy times."
+      }
+    }
+  ]
+}

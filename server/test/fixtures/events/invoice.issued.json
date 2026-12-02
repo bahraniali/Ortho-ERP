@@ -1,0 +1,14 @@
+{
+  "type": "invoice.issued",
+  "schema_version": 1,
+  "subject_type": "invoice",
+  "subject_id": 12,
+  "patient_id": 5,
+  "payload": {
+    "series": "invoice",
+    "number": 1042,
+    "kind": "charge",
+    "amount": 40000000,
+    "treatment_id": 12
+  }
+}

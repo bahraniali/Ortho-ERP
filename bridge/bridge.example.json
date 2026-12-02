@@ -1,0 +1,8 @@
+{
+    "server": "https://clinic.ortho.ir",
+    "key": "ocd_paste-the-key-from-settings",
+    "poll_ms": 3000,
+    "pos": { "driver": "simulator", "options": {} },
+    "folder": { "path": "C:\\Scans", "settle_ms": 5000 },
+    "attendance": { "driver": "zkteco", "options": { "host": "192.168.1.201", "port": 4370, "password": 0 }, "every_ms": 300000 }
+}

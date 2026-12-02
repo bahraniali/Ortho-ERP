@@ -1,0 +1,11 @@
+# Starts the root updater when the Ortho Core agent hands over a verified release (decisions/0030).
+# The web app can only write files into update-request/; this unit is the one bridge to root.
+[Unit]
+Description=Ortho Clinic update requests from the Ortho Core agent
+
+[Path]
+PathExists=/srv/ortho-clinic/shared/update-request/request
+Unit=ortho-clinic-update.service
+
+[Install]
+WantedBy=paths.target

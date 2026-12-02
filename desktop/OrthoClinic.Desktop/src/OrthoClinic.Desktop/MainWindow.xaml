@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shell's frame: menu, one status bar for problems, and the page (first run, connect, the clinic, status, settings). Right to left. -->
+<Window
+    x:Class="OrthoClinic.Desktop.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid FlowDirection="RightToLeft">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <MenuBar x:Name="Menu" Grid.Row="0">
+            <MenuBarItem Title="مطب">
+                <MenuFlyoutItem Text="صفحهٔ اصلی" Click="OnHome" />
+                <MenuFlyoutItem Text="بارگذاری دوباره" Click="OnReload">
+                    <MenuFlyoutItem.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="F5" />
+                    </MenuFlyoutItem.KeyboardAccelerators>
+                </MenuFlyoutItem>
+                <MenuFlyoutItem Text="باز کردن در مرورگر" Click="OnOpenInBrowser" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="خروج" Click="OnExit" />
+            </MenuBarItem>
+            <MenuBarItem Title="سرور">
+                <MenuFlyoutItem Text="وضعیت سرور" Click="OnStatus" />
+                <MenuFlyoutItem Text="تنظیمات" Click="OnSettings" />
+            </MenuBarItem>
+        </MenuBar>
+        <InfoBar x:Name="Alert" Grid.Row="1" IsOpen="False" IsClosable="True">
+            <InfoBar.ActionButton>
+                <Button Content="جزئیات" Click="OnStatus" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+        <Frame x:Name="Pages" Grid.Row="2" />
+    </Grid>
+</Window>

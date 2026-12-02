@@ -1,0 +1,111 @@
+# Tests every pull request in parallel jobs: types, server tests (MariaDB) and the production
+# build. `check` waits for all of them and is the one status branch protection requires.
+#
+# When `check` passes it records the tested file tree (`git rev-parse HEAD^{tree}`) as a small
+# artifact, ci-tree-<hash>. The release workflow looks for it so the same code is not tested twice.
+# The release workflow also calls this workflow when it finds no green run for its tree.
+name: ci
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+
+  # 9 files take about 20 s; split with a matrix (vitest --shard=i/n, one database per machine)
+  # if this job becomes the slowest by far.
+  server-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci
+          MARIADB_DATABASE: ortho_clinic_test
+          MARIADB_USER: clinic
+          MARIADB_PASSWORD: clinic
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=3s --health-retries=30
+    env:
+      DB_HOST: 127.0.0.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Each test worker makes its own database from a template (decisions/0310), so the user needs every
+      # `ortho_clinic%` database, not only the one the service image creates.
+      - name: Grant the test databases
+        run: mysql -h 127.0.0.1 -uroot -pci -e "GRANT ALL ON \`ortho_clinic%\`.* TO 'clinic'@'%'"
+      - run: npm test
+
+  # Builds, then starts the built server as production does: tests run the sources and cannot see
+  # a bundle that never starts (release 0.4.0 deadlocked at start-up).
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci
+          MARIADB_DATABASE: ortho_clinic_test
+          MARIADB_USER: clinic
+          MARIADB_PASSWORD: clinic
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=3s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: bash scripts/smoke-start.sh
+
+  check:
+    if: always()
+    needs: [typecheck, server-tests, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: All jobs passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
+      - uses: actions/checkout@v4
+      - name: Tested tree
+        id: tree
+        run: |
+          git rev-parse 'HEAD^{tree}' | tee "$RUNNER_TEMP/tree.txt"
+          echo "hash=$(cat "$RUNNER_TEMP/tree.txt")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-tree-${{ steps.tree.outputs.hash }}
+          path: ${{ runner.temp }}/tree.txt
+          retention-days: 30

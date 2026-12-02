@@ -1,0 +1,10 @@
+{
+  "type": "treatment.stopped",
+  "schema_version": 1,
+  "subject_type": "treatment",
+  "subject_id": 12,
+  "patient_id": 5,
+  "payload": {
+    "service_id": 4
+  }
+}

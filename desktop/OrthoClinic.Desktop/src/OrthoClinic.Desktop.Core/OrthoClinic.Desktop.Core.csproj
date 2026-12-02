@@ -1,0 +1,17 @@
+<!--
+  The shell's rules without Windows: settings file, connect links, certificate pinning, status texts, QR decoding.
+  Plain net8.0 so its tests run on any machine with the .NET 8 SDK (decisions/0371); it must never reference
+  WinUI, WebView2 or the registry (those stay in the app project).
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>OrthoClinic.Desktop.Core</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ZXing.Net" Version="0.16.9" />
+  </ItemGroup>
+</Project>

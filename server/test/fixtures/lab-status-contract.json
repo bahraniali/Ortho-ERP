@@ -1,0 +1,100 @@
+{
+  "about": "Recorded answers of Ortho Clinic's POST /api/lab/v1/case-status to ORTHO Lab's pushes (decisions/0352); see server/test/labStatusContract.test.ts. Identical copy in ORTHO Lab: docs/clinic-status-contract.json.",
+  "exchanges": [
+    {
+      "name": "case_status.accepted",
+      "since": "2026-11-15",
+      "method": "POST",
+      "path": "/case-status",
+      "request": {
+        "event_id": "6b7d0c52-6f1e-4a51-9f3e-0d6c1a9c2b10",
+        "case_id": 41,
+        "code": "C-0041",
+        "status": "production",
+        "step": "در حال ساخت.",
+        "reached_at": "2026-11-15T08:30:00.000Z"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "duplicate": false
+      }
+    },
+    {
+      "name": "case_status.duplicate",
+      "since": "2026-11-15",
+      "method": "POST",
+      "path": "/case-status",
+      "request": {
+        "event_id": "6b7d0c52-6f1e-4a51-9f3e-0d6c1a9c2b10",
+        "case_id": 41,
+        "code": "C-0041",
+        "status": "production",
+        "step": "در حال ساخت.",
+        "reached_at": "2026-11-15T08:30:00.000Z"
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "duplicate": true
+      }
+    },
+    {
+      "name": "case_status.unknown_case",
+      "since": "2026-11-15",
+      "method": "POST",
+      "path": "/case-status",
+      "request": {
+        "event_id": "0f0e3c1a-2b6d-4c55-8a1e-7d9b3e2f4a60",
+        "case_id": 999,
+        "code": "C-0041",
+        "status": "production",
+        "step": "در حال ساخت.",
+        "reached_at": "2026-11-15T08:30:00.000Z"
+      },
+      "status": 404,
+      "response": {
+        "message": "unknown_case"
+      }
+    },
+    {
+      "name": "case_status.invalid",
+      "since": "2026-11-15",
+      "method": "POST",
+      "path": "/case-status",
+      "request": {
+        "event_id": "9a3c4b5d-1e2f-4a6b-8c7d-0e1f2a3b4c5d",
+        "case_id": 41,
+        "code": "C-0041",
+        "status": "teleported",
+        "step": "در حال ساخت.",
+        "reached_at": "2026-11-15T08:30:00.000Z"
+      },
+      "status": 422,
+      "response": {
+        "message": "گزینه انتخاب‌شده معتبر نیست.",
+        "errors": {
+          "status": "گزینه انتخاب‌شده معتبر نیست."
+        }
+      }
+    },
+    {
+      "name": "case_status.unauthenticated",
+      "since": "2026-11-15",
+      "method": "POST",
+      "path": "/case-status",
+      "request": {
+        "event_id": "6b7d0c52-6f1e-4a51-9f3e-0d6c1a9c2b10",
+        "case_id": 41,
+        "code": "C-0041",
+        "status": "production",
+        "step": "در حال ساخت.",
+        "reached_at": "2026-11-15T08:30:00.000Z"
+      },
+      "status": 401,
+      "response": {
+        "message": "Unauthenticated."
+      }
+    }
+  ]
+}

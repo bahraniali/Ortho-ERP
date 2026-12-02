@@ -1,0 +1,158 @@
+# The Windows desktop edition on CircleCI's Windows machines (decisions/0370-0371). Same three steps as
+# .github/workflows/windows.yml, which stays for when GitHub Actions minutes are available again; CircleCI's free
+# plan is used meanwhile because nobody on the team has a Windows PC (owner's ask 2026-11-07).
+#
+# 1. shell     (windows): tests and `dotnet publish` of the WinUI 3 shell, desktop/OrthoClinic.Desktop.
+# 2. installer (linux):   scripts/build-windows.sh with that shell inside.
+# 3. smoke     (windows): silent install as «سرور مطب», both services running, /health over the LAN certificate,
+#                         and again after a service restart.
+# The installer and the logs are kept as artifacts; nothing is signed, published or pushed.
+# Jobs are named cci-* so their GitHub statuses can never be confused with the Actions workflow's shell/installer/smoke.
+version: 2.1
+
+orbs:
+  win: circleci/windows@5.0
+
+jobs:
+  cci-shell:
+    executor:
+      name: win/default
+      size: medium
+    steps:
+      - checkout
+      - run:
+          name: Where the checkout is
+          shell: powershell.exe
+          command: |
+            Get-Location; Get-ChildItem; git log -1 --oneline
+            if (-not (Test-Path desktop\OrthoClinic.Desktop\OrthoClinic.Desktop.sln)) { throw 'the checkout has no desktop\OrthoClinic.Desktop' }
+      - run:
+          name: .NET 8 SDK
+          shell: powershell.exe
+          command: |
+            if (-not (dotnet --list-sdks | Select-String '^8\.')) {
+              Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile dotnet-install.ps1
+              ./dotnet-install.ps1 -Channel 8.0 -InstallDir "$env:ProgramFiles\dotnet"
+            }
+            dotnet --list-sdks
+      - run:
+          name: Shell tests
+          shell: powershell.exe
+          command: cd desktop\OrthoClinic.Desktop; dotnet test tests\OrthoClinic.Desktop.Core.Tests
+      - run:
+          name: Publish the shell (self-contained, win-x64)
+          shell: powershell.exe
+          command: |
+            cd desktop\OrthoClinic.Desktop
+            dotnet publish src\OrthoClinic.Desktop -c Release -r win-x64 -p:Platform=x64
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if (-not (Test-Path publish\OrthoClinic.Desktop.exe)) { throw 'publish\OrthoClinic.Desktop.exe is missing' }
+      - persist_to_workspace:
+          root: desktop/OrthoClinic.Desktop
+          paths: [publish]
+      - store_artifacts:
+          path: desktop/OrthoClinic.Desktop/publish
+          destination: shell-publish
+
+  cci-installer:
+    docker:
+      - image: cimg/node:22.12
+    resource_class: medium
+    working_directory: ~/project
+    steps:
+      - checkout
+      - attach_workspace:
+          at: /tmp/shell
+      - run:
+          name: Build the installer
+          # One step, from the repository's own root: CircleCI's runner started `npm ci` in a folder without
+          # package-lock.json when the steps were separate (run of 2026-11-07), so nothing here trusts the cwd.
+          command: |
+            set -eux
+            root=$(find "$HOME" /tmp -maxdepth 3 -name package-lock.json -path '*/package-lock.json' -not -path '*/node_modules/*' -exec dirname {} \; | head -1)
+            if [ -z "$root" ]; then pwd; ls -la "$HOME" "$HOME/project" || true; echo 'no checkout with package-lock.json found'; exit 1; fi
+            cd "$root"; pwd; git log -1 --oneline
+            sudo apt-get update -qq && sudo apt-get install -y -qq nsis p7zip-full
+            npm ci --no-audit --no-fund
+            ls -la /tmp/shell /tmp/shell/publish | head -20
+            mkdir -p desktop/OrthoClinic.Desktop && cp -r /tmp/shell/publish desktop/OrthoClinic.Desktop/
+            scripts/build-windows.sh
+            mkdir -p /tmp/out && cp -r release/windows /tmp/out/
+      - run:
+          name: The shell is inside the installer
+          command: 7z l /tmp/out/windows/OrthoClinicSetup-*.exe | grep -q 'shell.OrthoClinic.Desktop.exe'
+      - persist_to_workspace:
+          root: /tmp/out
+          paths: [windows]
+      - store_artifacts:
+          path: /tmp/out/windows
+          destination: windows-installer
+
+  cci-smoke:
+    executor:
+      name: win/default
+      size: medium
+    steps:
+      - attach_workspace:
+          at: dist
+      - run:
+          name: Silent install as the clinic server
+          shell: powershell.exe
+          command: |
+            $setup = Get-ChildItem dist\windows\OrthoClinicSetup-*.exe | Select-Object -First 1
+            $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S', '/ROLE=server' -Wait -PassThru
+            "installer exit code: $($p.ExitCode)"
+            if ($p.ExitCode -ne 0) { throw "installer failed with $($p.ExitCode)" }
+      - run:
+          name: Both services run and the app answers
+          shell: powershell.exe
+          command: |
+            [Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            Get-Service OrthoClinicDB, OrthoClinicServer | Format-Table Name, Status, StartType
+            foreach ($name in 'OrthoClinicDB', 'OrthoClinicServer') {
+              if ((Get-Service $name).Status -ne 'Running') { throw "$name is not running" }
+            }
+            $ok = $false
+            foreach ($i in 1..60) {
+              try {
+                $r = Invoke-WebRequest -UseBasicParsing -Uri 'https://localhost:8100/health' -TimeoutSec 5
+                "health $($r.StatusCode): $($r.Content)"
+                if ($r.StatusCode -eq 200) { $ok = $true; break }
+              } catch { Start-Sleep -Seconds 5 }
+            }
+            if (-not $ok) { throw 'the app did not answer /health within 5 minutes' }
+            $first = Invoke-WebRequest -UseBasicParsing -Uri 'https://localhost:8100/'
+            "first page: $($first.StatusCode), $($first.Content.Length) bytes"
+      - run:
+          name: Restart survives
+          shell: powershell.exe
+          command: |
+            [Net.ServicePointManager]::ServerCertificateValidationCallback = { $true }
+            Restart-Service OrthoClinicServer
+            Start-Sleep -Seconds 20
+            $r = Invoke-WebRequest -UseBasicParsing -Uri 'https://localhost:8100/health' -TimeoutSec 10
+            "health after restart: $($r.StatusCode)"
+      - run:
+          name: Collect logs
+          when: always
+          shell: powershell.exe
+          command: |
+            New-Item -ItemType Directory -Force logs | Out-Null
+            if (Test-Path "$env:ProgramData\OrthoClinic") {
+              Get-ChildItem "$env:ProgramData\OrthoClinic" -Recurse -Include *.log -ErrorAction SilentlyContinue |
+                ForEach-Object { Copy-Item $_.FullName (Join-Path logs ($_.Directory.Name + '-' + $_.Name)) }
+            }
+            Get-ChildItem logs
+      - store_artifacts:
+          path: logs
+          destination: smoke-logs
+
+workflows:
+  windows-circleci:
+    jobs:
+      - cci-shell
+      - cci-installer:
+          requires: [cci-shell]
+      - cci-smoke:
+          requires: [cci-installer]

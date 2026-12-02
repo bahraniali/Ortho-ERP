@@ -1,0 +1,24 @@
+{
+  "name": "@ortho-clinic/odontogram",
+  "private": true,
+  "version": "2.8.0-ortho.1",
+  "description": "Ortho Clinic's copy of React Advanced Odontogram 2.8.0 (MIT, Zoltán Dul) with the patches in ORTHO-PATCHES.md.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./ortho.d.ts",
+      "import": "./src/ortho.ts"
+    }
+  },
+  "scripts": {
+    "scope-css": "node tools/scope-css.mjs"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "dependencies": {
+    "dompurify": "^3.4.16"
+  }
+}

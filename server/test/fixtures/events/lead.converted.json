@@ -1,0 +1,10 @@
+{
+  "type": "lead.converted",
+  "schema_version": 1,
+  "subject_type": "lead",
+  "subject_id": 12,
+  "patient_id": 5,
+  "payload": {
+    "new_patient": true
+  }
+}

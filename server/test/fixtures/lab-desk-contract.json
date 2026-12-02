@@ -1,0 +1,3208 @@
+{
+  "about": "Recorded answers of /api/clinic/v1 for Ortho Clinic's lab desk; see server/test/clinicDeskContract.test.ts. Identical copy in Ortho Clinic: server/test/fixtures/lab-desk-contract.json.",
+  "exchanges": [
+    {
+      "name": "package.buy",
+      "method": "POST",
+      "path": "/lab/packages/buy",
+      "status": 201,
+      "response": {
+        "invoice_id": 1,
+        "amount": 5000,
+        "currency": "IRT"
+      }
+    },
+    {
+      "name": "address.add",
+      "method": "POST",
+      "path": "/lab/addresses",
+      "status": 201,
+      "response": {
+        "addresses": [
+          {
+            "id": 1,
+            "doctor_id": 1,
+            "title": "مطب ونک",
+            "province": null,
+            "city": null,
+            "address": "تهران، ونک",
+            "postal_code": "1234567890",
+            "phone": null,
+            "recipient": null,
+            "is_default": 1,
+            "created_at": "2026-10-25T19:38:34.000Z",
+            "updated_at": "2026-10-25T19:38:34.000Z",
+            "deleted_at": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "case.view.draft",
+      "method": "GET",
+      "path": "/cases/1/view",
+      "status": 200,
+      "response": {
+        "case": {
+          "id": 1,
+          "code": null,
+          "status": "draft",
+          "cycle": 1,
+          "current_step": "intake",
+          "step_entered_at": "2026-10-25T19:38:34+00:00",
+          "submitted_at": null,
+          "due_date": null,
+          "completed_at": null,
+          "cancel_reason": null,
+          "patient": {
+            "name": "نگار رضایی",
+            "birth_date": null,
+            "gender": null
+          },
+          "doctor": {
+            "id": 1,
+            "name": "دکتر سارا احمدی",
+            "clinic": null,
+            "mobile": null
+          },
+          "service": {
+            "id": 1,
+            "name": "الاینر کامل",
+            "version": 1
+          },
+          "order_data": {
+            "treatment_goal": "full",
+            "jaw": "both"
+          },
+          "occlusion": null,
+          "shipping_address": null
+        },
+        "canDecide": true,
+        "steps": [
+          {
+            "type": "intake",
+            "label": "ثبت سفارش",
+            "cycle": 1,
+            "status": "active",
+            "started_at": "2026-10-25T19:38:34+00:00",
+            "completed_at": null
+          },
+          {
+            "type": "preparing",
+            "label": "آماده‌سازی طرح در لابراتوار",
+            "cycle": 1,
+            "status": "pending",
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "type": "proposal",
+            "label": "تأیید و پرداخت",
+            "cycle": 1,
+            "status": "pending",
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "type": "production",
+            "label": "ساخت و ارسال",
+            "cycle": 1,
+            "status": "pending",
+            "started_at": null,
+            "completed_at": null
+          }
+        ],
+        "sideSteps": [],
+        "formFields": [
+          {
+            "required": true,
+            "help": null,
+            "options": [
+              {
+                "value": "full",
+                "label": "اصلاح کامل"
+              },
+              {
+                "value": "aesthetic",
+                "label": "اصلاح زیبایی قدامی"
+              },
+              {
+                "value": "pre_restorative",
+                "label": "آماده‌سازی پروتز/ترمیم"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": "full",
+            "key": "treatment_goal",
+            "label": "هدف درمان",
+            "type": "radio"
+          },
+          {
+            "required": true,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": "both",
+            "key": "jaw",
+            "label": "فک درمان",
+            "type": "jaw"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "tooth_status",
+            "label": "وضعیت دندان‌ها",
+            "type": "tooth_status"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "ipr",
+            "label": "IPR",
+            "type": "ipr_chart"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "allowed",
+                "label": "مجاز"
+              },
+              {
+                "value": "limited",
+                "label": "حداکثر ۰٫۳ میلی‌متر در هر تماس"
+              },
+              {
+                "value": "none",
+                "label": "بدون IPR"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "ipr_policy",
+            "label": "محدودیت IPR",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "7",
+                "label": "۷ روز"
+              },
+              {
+                "value": "10",
+                "label": "۱۰ روز"
+              },
+              {
+                "value": "14",
+                "label": "۱۴ روز"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "wear_days",
+            "label": "روز پوشیدن هر استیج",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "yes",
+                "label": "بله"
+              },
+              {
+                "value": "no",
+                "label": "خیر"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "retainer_after",
+            "label": "ریتینر بعد از درمان",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "chief_request",
+            "label": "توضیح (اختیاری)",
+            "type": "textarea"
+          }
+        ],
+        "documentRequirements": [
+          {
+            "key": "scan",
+            "label": "اسکن داخل دهانی هر دو فک",
+            "kind": "stl",
+            "required": true
+          },
+          {
+            "key": "photos",
+            "label": "عکس‌های داخل و خارج دهانی",
+            "kind": "photo",
+            "required": true
+          },
+          {
+            "key": "opg",
+            "label": "OPG",
+            "kind": "xray",
+            "required": true
+          },
+          {
+            "key": "ceph",
+            "label": "سفالومتری",
+            "kind": "xray",
+            "required": false
+          }
+        ],
+        "documents": [
+          {
+            "id": 1,
+            "doc_key": "photos",
+            "doc_label": "عکس‌های داخل و خارج دهانی",
+            "name": "photos.png",
+            "ext": "png",
+            "size": 69,
+            "parent_id": null,
+            "source": "clinic",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/1",
+            "created_at": "2026-10-25T19:38:34+00:00"
+          }
+        ],
+        "messages": [],
+        "clinicView": true,
+        "assignments": [],
+        "assignableRoles": [],
+        "patientApp": {
+          "invite": null,
+          "features": {
+            "photos": true,
+            "appointments": true,
+            "photoEvery": 2,
+            "wearTarget": 22,
+            "lowWearHours": 20,
+            "chat": true,
+            "chatDays": [
+              6,
+              0,
+              1,
+              2,
+              3
+            ],
+            "chatFrom": "09:00",
+            "chatTo": "17:00",
+            "emergencyPhone": "",
+            "urgentSms": false,
+            "kidsRewards": {
+              "enabled": false,
+              "starsPerReward": 10,
+              "rewards": []
+            }
+          },
+          "wear": null,
+          "photos": [],
+          "appointments": [],
+          "retainer": null,
+          "care": null,
+          "chat": null
+        },
+        "treatment": {
+          "packages": [],
+          "proposals": [],
+          "actionSets": [],
+          "actionTypes": {
+            "attachment": "اتچمنت",
+            "ipr": "IPR",
+            "elastic": "الاستیک",
+            "button_hook": "باتن / هوک",
+            "extraction": "کشیدن دندان",
+            "no_move": "بدون حرکت",
+            "tracking_check": "بررسی ترکینگ",
+            "new_scan": "اسکن جدید",
+            "delivery_instruction": "دستور تحویل",
+            "custom": "سایر"
+          },
+          "payOnApprove": {
+            "needed": true,
+            "package": false
+          }
+        },
+        "billing": {
+          "invoices": [],
+          "credit": 0,
+          "pending": 0,
+          "pending_targets": [],
+          "options": {
+            "zarinpal": false,
+            "card": {
+              "number": "6037990000000000",
+              "holder": null,
+              "bank": null
+            }
+          },
+          "pay_preference": null,
+          "can": []
+        },
+        "production": null,
+        "clinic_patient_id": 77,
+        "order_form": {
+          "fields": [
+            {
+              "required": true,
+              "help": null,
+              "options": [
+                {
+                  "value": "full",
+                  "label": "اصلاح کامل"
+                },
+                {
+                  "value": "aesthetic",
+                  "label": "اصلاح زیبایی قدامی"
+                },
+                {
+                  "value": "pre_restorative",
+                  "label": "آماده‌سازی پروتز/ترمیم"
+                }
+              ],
+              "min": null,
+              "max": null,
+              "unit": null,
+              "show_if": null,
+              "default": "full",
+              "key": "treatment_goal",
+              "label": "هدف درمان",
+              "type": "radio"
+            },
+            {
+              "required": true,
+              "help": null,
+              "options": [],
+              "min": null,
+              "max": null,
+              "unit": null,
+              "show_if": null,
+              "default": "both",
+              "key": "jaw",
+              "label": "فک درمان",
+              "type": "jaw"
+            },
+            {
+              "required": false,
+              "help": null,
+              "options": [],
+              "min": null,
+              "max": null,
+              "unit": null,
+              "show_if": null,
+              "default": null,
+              "key": "tooth_status",
+              "label": "وضعیت دندان‌ها",
+              "type": "tooth_status"
+            },
+            {
+              "required": false,
+              "help": null,
+              "options": [],
+              "min": null,
+              "max": null,
+              "unit": null,
+              "show_if": null,
+              "default": null,
+              "key": "ipr",
+              "label": "IPR",
+              "type": "ipr_chart"
+            },
+            {
+              "required": false,
+              "help": null,
+              "options": [
+                {
+                  "value": "allowed",
+                  "label": "مجاز"
+                },
+                {
+                  "value": "limited",
+                  "label": "حداکثر ۰٫۳ میلی‌متر در هر تماس"
+                },
+                {
+                  "value": "none",
+                  "label": "بدون IPR"
+                }
+              ],
+              "min": null,
+              "max": null,
+              "unit": null,
+              "show_if": null,
+              "default": null,
+              "key": "ipr_policy",
+              "label": "محدودیت IPR",
+              "type": "radio",
+              "preference": true
+            },
+            {
+              "required": false,
+              "help": null,
+              "options": [
+                {
+                  "value": "7",
+                  "label": "۷ روز"
+                },
+                {
+                  "value": "10",
+                  "label": "۱۰ روز"
+                },
+                {
+                  "value": "14",
+                  "label": "۱۴ روز"
+                }
+              ],
+              "min": null,
+              "max": null,
+              "unit": null,
+              "show_if": null,
+              "default": null,
+              "key": "wear_days",
+              "label": "روز پوشیدن هر استیج",
+              "type": "radio",
+              "preference": true
+            },
+            {
+              "required": false,
+              "help": null,
+              "options": [
+                {
+                  "value": "yes",
+                  "label": "بله"
+                },
+                {
+                  "value": "no",
+                  "label": "خیر"
+                }
+              ],
+              "min": null,
+              "max": null,
+              "unit": null,
+              "show_if": null,
+              "default": null,
+              "key": "retainer_after",
+              "label": "ریتینر بعد از درمان",
+              "type": "radio",
+              "preference": true
+            },
+            {
+              "required": false,
+              "help": null,
+              "options": [],
+              "min": null,
+              "max": null,
+              "unit": null,
+              "show_if": null,
+              "default": null,
+              "key": "chief_request",
+              "label": "توضیح (اختیاری)",
+              "type": "textarea"
+            }
+          ],
+          "order_data": {
+            "treatment_goal": "full",
+            "jaw": "both"
+          },
+          "brackets": [],
+          "tooth_statuses": {
+            "extract": "کشیده شود",
+            "implant_planned": "ایمپلنت می‌شود",
+            "implant": "ایمپلنت دارد",
+            "no_move": "نباید حرکت کند",
+            "missing": "غایب"
+          },
+          "addresses": [
+            {
+              "id": 1,
+              "doctor_id": 1,
+              "title": "مطب ونک",
+              "province": null,
+              "city": null,
+              "address": "تهران، ونک",
+              "postal_code": "1234567890",
+              "phone": null,
+              "recipient": null,
+              "is_default": 1,
+              "created_at": "2026-10-25T19:38:34.000Z",
+              "updated_at": "2026-10-25T19:38:34.000Z",
+              "deleted_at": null
+            }
+          ],
+          "shipping": null
+        },
+        "can": {
+          "decide": true
+        }
+      }
+    },
+    {
+      "name": "case.view.records",
+      "method": "GET",
+      "path": "/cases/2/view",
+      "status": 200,
+      "response": {
+        "case": {
+          "id": 2,
+          "code": "C-1405-0001",
+          "status": "active",
+          "cycle": 1,
+          "current_step": "records_review",
+          "step_entered_at": "2026-10-25T19:38:35+00:00",
+          "submitted_at": "2026-10-25T19:38:35+00:00",
+          "due_date": "2026-11-17",
+          "completed_at": null,
+          "cancel_reason": null,
+          "patient": {
+            "name": "مینا کریمی",
+            "birth_date": null,
+            "gender": null
+          },
+          "doctor": {
+            "id": 1,
+            "name": "دکتر سارا احمدی",
+            "clinic": null,
+            "mobile": null
+          },
+          "service": {
+            "id": 1,
+            "name": "الاینر کامل",
+            "version": 1
+          },
+          "order_data": {
+            "treatment_goal": "full",
+            "jaw": "both",
+            "tooth_status": {},
+            "ipr": "clinician",
+            "ipr_policy": null,
+            "wear_days": null,
+            "retainer_after": null,
+            "chief_request": "شلوغی قدامی"
+          },
+          "occlusion": null,
+          "shipping_address": {
+            "id": 1,
+            "title": "مطب ونک",
+            "province": null,
+            "city": null,
+            "address": "تهران، ونک",
+            "postal_code": "1234567890",
+            "phone": null,
+            "recipient": null
+          }
+        },
+        "canDecide": true,
+        "steps": [
+          {
+            "type": "intake",
+            "label": "ثبت سفارش",
+            "cycle": 1,
+            "status": "done",
+            "started_at": "2026-10-25T19:38:34+00:00",
+            "completed_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "type": "records_review",
+            "label": "آماده‌سازی طرح در لابراتوار",
+            "cycle": 1,
+            "status": "waiting_doctor",
+            "started_at": "2026-10-25T19:38:35+00:00",
+            "completed_at": null
+          },
+          {
+            "type": "proposal",
+            "label": "تأیید و پرداخت",
+            "cycle": 1,
+            "status": "pending",
+            "started_at": null,
+            "completed_at": null
+          },
+          {
+            "type": "production",
+            "label": "ساخت و ارسال",
+            "cycle": 1,
+            "status": "pending",
+            "started_at": null,
+            "completed_at": null
+          }
+        ],
+        "sideSteps": [],
+        "formFields": [
+          {
+            "required": true,
+            "help": null,
+            "options": [
+              {
+                "value": "full",
+                "label": "اصلاح کامل"
+              },
+              {
+                "value": "aesthetic",
+                "label": "اصلاح زیبایی قدامی"
+              },
+              {
+                "value": "pre_restorative",
+                "label": "آماده‌سازی پروتز/ترمیم"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": "full",
+            "key": "treatment_goal",
+            "label": "هدف درمان",
+            "type": "radio"
+          },
+          {
+            "required": true,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": "both",
+            "key": "jaw",
+            "label": "فک درمان",
+            "type": "jaw"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "tooth_status",
+            "label": "وضعیت دندان‌ها",
+            "type": "tooth_status"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "ipr",
+            "label": "IPR",
+            "type": "ipr_chart"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "allowed",
+                "label": "مجاز"
+              },
+              {
+                "value": "limited",
+                "label": "حداکثر ۰٫۳ میلی‌متر در هر تماس"
+              },
+              {
+                "value": "none",
+                "label": "بدون IPR"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "ipr_policy",
+            "label": "محدودیت IPR",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "7",
+                "label": "۷ روز"
+              },
+              {
+                "value": "10",
+                "label": "۱۰ روز"
+              },
+              {
+                "value": "14",
+                "label": "۱۴ روز"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "wear_days",
+            "label": "روز پوشیدن هر استیج",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "yes",
+                "label": "بله"
+              },
+              {
+                "value": "no",
+                "label": "خیر"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "retainer_after",
+            "label": "ریتینر بعد از درمان",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "chief_request",
+            "label": "توضیح (اختیاری)",
+            "type": "textarea"
+          }
+        ],
+        "documentRequirements": [
+          {
+            "key": "scan",
+            "label": "اسکن داخل دهانی هر دو فک",
+            "kind": "stl",
+            "required": true
+          },
+          {
+            "key": "photos",
+            "label": "عکس‌های داخل و خارج دهانی",
+            "kind": "photo",
+            "required": true
+          },
+          {
+            "key": "opg",
+            "label": "OPG",
+            "kind": "xray",
+            "required": true
+          },
+          {
+            "key": "ceph",
+            "label": "سفالومتری",
+            "kind": "xray",
+            "required": false
+          }
+        ],
+        "documents": [
+          {
+            "id": 2,
+            "doc_key": "scan",
+            "doc_label": "اسکن داخل دهانی هر دو فک",
+            "name": "scan.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/2",
+            "created_at": "2026-10-25T19:38:34+00:00"
+          },
+          {
+            "id": 3,
+            "doc_key": "photos",
+            "doc_label": "عکس‌های داخل و خارج دهانی",
+            "name": "photos.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/3",
+            "created_at": "2026-10-25T19:38:34+00:00"
+          },
+          {
+            "id": 4,
+            "doc_key": "opg",
+            "doc_label": "OPG",
+            "name": "opg.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/4",
+            "created_at": "2026-10-25T19:38:34+00:00"
+          },
+          {
+            "id": 5,
+            "doc_key": "ceph",
+            "doc_label": "سفالومتری",
+            "name": "ceph.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/5",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          }
+        ],
+        "messages": [
+          {
+            "id": 1,
+            "kind": "document_request",
+            "visibility": "doctor",
+            "body": "لطفاً اسکن تازه بفرستید",
+            "meta": null,
+            "resolved_at": null,
+            "created_at": "2026-10-25T19:38:34+00:00",
+            "mine": false,
+            "from_doctor": false,
+            "author": "لابراتوار"
+          }
+        ],
+        "clinicView": true,
+        "assignments": [],
+        "assignableRoles": [],
+        "patientApp": {
+          "invite": null,
+          "features": {
+            "photos": true,
+            "appointments": true,
+            "photoEvery": 2,
+            "wearTarget": 22,
+            "lowWearHours": 20,
+            "chat": true,
+            "chatDays": [
+              6,
+              0,
+              1,
+              2,
+              3
+            ],
+            "chatFrom": "09:00",
+            "chatTo": "17:00",
+            "emergencyPhone": "",
+            "urgentSms": false,
+            "kidsRewards": {
+              "enabled": false,
+              "starsPerReward": 10,
+              "rewards": []
+            }
+          },
+          "wear": null,
+          "photos": [],
+          "appointments": [],
+          "retainer": null,
+          "care": null,
+          "chat": null
+        },
+        "treatment": {
+          "packages": [],
+          "proposals": [],
+          "actionSets": [],
+          "actionTypes": {
+            "attachment": "اتچمنت",
+            "ipr": "IPR",
+            "elastic": "الاستیک",
+            "button_hook": "باتن / هوک",
+            "extraction": "کشیدن دندان",
+            "no_move": "بدون حرکت",
+            "tracking_check": "بررسی ترکینگ",
+            "new_scan": "اسکن جدید",
+            "delivery_instruction": "دستور تحویل",
+            "custom": "سایر"
+          },
+          "payOnApprove": {
+            "needed": true,
+            "package": false
+          }
+        },
+        "billing": {
+          "invoices": [],
+          "credit": 0,
+          "pending": 0,
+          "pending_targets": [],
+          "options": {
+            "zarinpal": false,
+            "card": {
+              "number": "6037990000000000",
+              "holder": null,
+              "bank": null
+            }
+          },
+          "pay_preference": null,
+          "can": []
+        },
+        "production": null,
+        "clinic_patient_id": null,
+        "order_form": null,
+        "can": {
+          "decide": true
+        }
+      }
+    },
+    {
+      "name": "case.view.proposal",
+      "method": "GET",
+      "path": "/cases/3/view",
+      "status": 200,
+      "response": {
+        "case": {
+          "id": 3,
+          "code": "C-1405-0002",
+          "status": "active",
+          "cycle": 1,
+          "current_step": "proposal",
+          "step_entered_at": "2026-10-25T19:38:35+00:00",
+          "submitted_at": "2026-10-25T19:38:35+00:00",
+          "due_date": "2026-11-17",
+          "completed_at": null,
+          "cancel_reason": null,
+          "patient": {
+            "name": "مینا کریمی",
+            "birth_date": null,
+            "gender": null
+          },
+          "doctor": {
+            "id": 1,
+            "name": "دکتر سارا احمدی",
+            "clinic": null,
+            "mobile": null
+          },
+          "service": {
+            "id": 1,
+            "name": "الاینر کامل",
+            "version": 1
+          },
+          "order_data": {
+            "treatment_goal": "full",
+            "jaw": "both",
+            "tooth_status": {},
+            "ipr": "clinician",
+            "ipr_policy": null,
+            "wear_days": null,
+            "retainer_after": null,
+            "chief_request": "شلوغی قدامی"
+          },
+          "occlusion": null,
+          "shipping_address": {
+            "id": 1,
+            "title": "مطب ونک",
+            "province": null,
+            "city": null,
+            "address": "تهران، ونک",
+            "postal_code": "1234567890",
+            "phone": null,
+            "recipient": null
+          }
+        },
+        "canDecide": true,
+        "steps": [
+          {
+            "type": "intake",
+            "label": "ثبت سفارش",
+            "cycle": 1,
+            "status": "done",
+            "started_at": "2026-10-25T19:38:35+00:00",
+            "completed_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "type": "preparing",
+            "label": "آماده‌سازی طرح در لابراتوار",
+            "cycle": 1,
+            "status": "done",
+            "started_at": "2026-10-25T19:38:35+00:00",
+            "completed_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "type": "proposal",
+            "label": "تأیید و پرداخت",
+            "cycle": 1,
+            "status": "waiting_doctor",
+            "started_at": "2026-10-25T19:38:35+00:00",
+            "completed_at": null
+          },
+          {
+            "type": "production",
+            "label": "ساخت و ارسال",
+            "cycle": 1,
+            "status": "pending",
+            "started_at": null,
+            "completed_at": null
+          }
+        ],
+        "sideSteps": [],
+        "formFields": [
+          {
+            "required": true,
+            "help": null,
+            "options": [
+              {
+                "value": "full",
+                "label": "اصلاح کامل"
+              },
+              {
+                "value": "aesthetic",
+                "label": "اصلاح زیبایی قدامی"
+              },
+              {
+                "value": "pre_restorative",
+                "label": "آماده‌سازی پروتز/ترمیم"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": "full",
+            "key": "treatment_goal",
+            "label": "هدف درمان",
+            "type": "radio"
+          },
+          {
+            "required": true,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": "both",
+            "key": "jaw",
+            "label": "فک درمان",
+            "type": "jaw"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "tooth_status",
+            "label": "وضعیت دندان‌ها",
+            "type": "tooth_status"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "ipr",
+            "label": "IPR",
+            "type": "ipr_chart"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "allowed",
+                "label": "مجاز"
+              },
+              {
+                "value": "limited",
+                "label": "حداکثر ۰٫۳ میلی‌متر در هر تماس"
+              },
+              {
+                "value": "none",
+                "label": "بدون IPR"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "ipr_policy",
+            "label": "محدودیت IPR",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "7",
+                "label": "۷ روز"
+              },
+              {
+                "value": "10",
+                "label": "۱۰ روز"
+              },
+              {
+                "value": "14",
+                "label": "۱۴ روز"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "wear_days",
+            "label": "روز پوشیدن هر استیج",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "yes",
+                "label": "بله"
+              },
+              {
+                "value": "no",
+                "label": "خیر"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "retainer_after",
+            "label": "ریتینر بعد از درمان",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "chief_request",
+            "label": "توضیح (اختیاری)",
+            "type": "textarea"
+          }
+        ],
+        "documentRequirements": [
+          {
+            "key": "scan",
+            "label": "اسکن داخل دهانی هر دو فک",
+            "kind": "stl",
+            "required": true
+          },
+          {
+            "key": "photos",
+            "label": "عکس‌های داخل و خارج دهانی",
+            "kind": "photo",
+            "required": true
+          },
+          {
+            "key": "opg",
+            "label": "OPG",
+            "kind": "xray",
+            "required": true
+          },
+          {
+            "key": "ceph",
+            "label": "سفالومتری",
+            "kind": "xray",
+            "required": false
+          }
+        ],
+        "documents": [
+          {
+            "id": 6,
+            "doc_key": "scan",
+            "doc_label": "اسکن داخل دهانی هر دو فک",
+            "name": "scan.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/6",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "id": 7,
+            "doc_key": "photos",
+            "doc_label": "عکس‌های داخل و خارج دهانی",
+            "name": "photos.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/7",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "id": 8,
+            "doc_key": "opg",
+            "doc_label": "OPG",
+            "name": "opg.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/8",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "id": 9,
+            "doc_key": "ceph",
+            "doc_label": "سفالومتری",
+            "name": "ceph.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/9",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          }
+        ],
+        "messages": [],
+        "clinicView": true,
+        "assignments": [],
+        "assignableRoles": [],
+        "patientApp": {
+          "invite": null,
+          "features": {
+            "photos": true,
+            "appointments": true,
+            "photoEvery": 2,
+            "wearTarget": 22,
+            "lowWearHours": 20,
+            "chat": true,
+            "chatDays": [
+              6,
+              0,
+              1,
+              2,
+              3
+            ],
+            "chatFrom": "09:00",
+            "chatTo": "17:00",
+            "emergencyPhone": "",
+            "urgentSms": false,
+            "kidsRewards": {
+              "enabled": false,
+              "starsPerReward": 10,
+              "rewards": []
+            }
+          },
+          "wear": null,
+          "photos": [],
+          "appointments": [],
+          "retainer": null,
+          "care": null,
+          "chat": null
+        },
+        "treatment": {
+          "packages": [],
+          "proposals": [
+            {
+              "id": 1,
+              "version_no": 1,
+              "status": "published",
+              "design_package_id": null,
+              "treatment_summary": "بستن فضا",
+              "limitations": "ندارد",
+              "duration_weeks": 30,
+              "upper_stages": 14,
+              "lower_stages": 9,
+              "final_jaw": null,
+              "requested_jaw": "both",
+              "animation": {
+                "url": null,
+                "video": null
+              },
+              "selected_addons": [],
+              "quote": {
+                "installments": [
+                  {
+                    "label": "پیش‌پرداخت",
+                    "amount": 500,
+                    "due_days": 0,
+                    "blocking": true
+                  },
+                  {
+                    "label": "قسط دوم",
+                    "amount": 500,
+                    "due_days": 30,
+                    "blocking": false
+                  }
+                ]
+              },
+              "price": 1000,
+              "price_override": null,
+              "override_reason": null,
+              "plan_reason": null,
+              "print_url": "/proposals/1/print",
+              "doctor_note": "یادداشت",
+              "internal_note": null,
+              "published_at": "2026-10-25T19:38:34+00:00",
+              "decided_at": null,
+              "decisions": []
+            }
+          ],
+          "actionSets": [],
+          "actionTypes": {
+            "attachment": "اتچمنت",
+            "ipr": "IPR",
+            "elastic": "الاستیک",
+            "button_hook": "باتن / هوک",
+            "extraction": "کشیدن دندان",
+            "no_move": "بدون حرکت",
+            "tracking_check": "بررسی ترکینگ",
+            "new_scan": "اسکن جدید",
+            "delivery_instruction": "دستور تحویل",
+            "custom": "سایر"
+          },
+          "payOnApprove": {
+            "needed": true,
+            "package": false
+          }
+        },
+        "billing": {
+          "invoices": [],
+          "credit": 0,
+          "pending": 0,
+          "pending_targets": [],
+          "options": {
+            "zarinpal": false,
+            "card": {
+              "number": "6037990000000000",
+              "holder": null,
+              "bank": null
+            }
+          },
+          "pay_preference": null,
+          "can": []
+        },
+        "production": null,
+        "clinic_patient_id": null,
+        "order_form": null,
+        "can": {
+          "decide": true
+        }
+      }
+    },
+    {
+      "name": "case.view.payment",
+      "method": "GET",
+      "path": "/cases/4/view",
+      "status": 200,
+      "response": {
+        "case": {
+          "id": 4,
+          "code": "C-1405-0003",
+          "status": "active",
+          "cycle": 1,
+          "current_step": "payment",
+          "step_entered_at": "2026-10-25T19:38:35+00:00",
+          "submitted_at": "2026-10-25T19:38:35+00:00",
+          "due_date": "2026-11-17",
+          "completed_at": null,
+          "cancel_reason": null,
+          "patient": {
+            "name": "مینا کریمی",
+            "birth_date": null,
+            "gender": null
+          },
+          "doctor": {
+            "id": 1,
+            "name": "دکتر سارا احمدی",
+            "clinic": null,
+            "mobile": null
+          },
+          "service": {
+            "id": 1,
+            "name": "الاینر کامل",
+            "version": 1
+          },
+          "order_data": {
+            "treatment_goal": "full",
+            "jaw": "both",
+            "tooth_status": {},
+            "ipr": "clinician",
+            "ipr_policy": null,
+            "wear_days": null,
+            "retainer_after": null,
+            "chief_request": "شلوغی قدامی"
+          },
+          "occlusion": null,
+          "shipping_address": {
+            "id": 1,
+            "title": "مطب ونک",
+            "province": null,
+            "city": null,
+            "address": "تهران، ونک",
+            "postal_code": "1234567890",
+            "phone": null,
+            "recipient": null
+          }
+        },
+        "canDecide": true,
+        "steps": [
+          {
+            "type": "intake",
+            "label": "ثبت سفارش",
+            "cycle": 1,
+            "status": "done",
+            "started_at": "2026-10-25T19:38:35+00:00",
+            "completed_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "type": "preparing",
+            "label": "آماده‌سازی طرح در لابراتوار",
+            "cycle": 1,
+            "status": "done",
+            "started_at": "2026-10-25T19:38:35+00:00",
+            "completed_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "type": "payment",
+            "label": "تأیید و پرداخت",
+            "cycle": 1,
+            "status": "waiting_doctor",
+            "started_at": "2026-10-25T19:38:35+00:00",
+            "completed_at": null
+          },
+          {
+            "type": "production",
+            "label": "ساخت و ارسال",
+            "cycle": 1,
+            "status": "pending",
+            "started_at": null,
+            "completed_at": null
+          }
+        ],
+        "sideSteps": [],
+        "formFields": [
+          {
+            "required": true,
+            "help": null,
+            "options": [
+              {
+                "value": "full",
+                "label": "اصلاح کامل"
+              },
+              {
+                "value": "aesthetic",
+                "label": "اصلاح زیبایی قدامی"
+              },
+              {
+                "value": "pre_restorative",
+                "label": "آماده‌سازی پروتز/ترمیم"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": "full",
+            "key": "treatment_goal",
+            "label": "هدف درمان",
+            "type": "radio"
+          },
+          {
+            "required": true,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": "both",
+            "key": "jaw",
+            "label": "فک درمان",
+            "type": "jaw"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "tooth_status",
+            "label": "وضعیت دندان‌ها",
+            "type": "tooth_status"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "ipr",
+            "label": "IPR",
+            "type": "ipr_chart"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "allowed",
+                "label": "مجاز"
+              },
+              {
+                "value": "limited",
+                "label": "حداکثر ۰٫۳ میلی‌متر در هر تماس"
+              },
+              {
+                "value": "none",
+                "label": "بدون IPR"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "ipr_policy",
+            "label": "محدودیت IPR",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "7",
+                "label": "۷ روز"
+              },
+              {
+                "value": "10",
+                "label": "۱۰ روز"
+              },
+              {
+                "value": "14",
+                "label": "۱۴ روز"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "wear_days",
+            "label": "روز پوشیدن هر استیج",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "yes",
+                "label": "بله"
+              },
+              {
+                "value": "no",
+                "label": "خیر"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "retainer_after",
+            "label": "ریتینر بعد از درمان",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "chief_request",
+            "label": "توضیح (اختیاری)",
+            "type": "textarea"
+          }
+        ],
+        "documentRequirements": [
+          {
+            "key": "scan",
+            "label": "اسکن داخل دهانی هر دو فک",
+            "kind": "stl",
+            "required": true
+          },
+          {
+            "key": "photos",
+            "label": "عکس‌های داخل و خارج دهانی",
+            "kind": "photo",
+            "required": true
+          },
+          {
+            "key": "opg",
+            "label": "OPG",
+            "kind": "xray",
+            "required": true
+          },
+          {
+            "key": "ceph",
+            "label": "سفالومتری",
+            "kind": "xray",
+            "required": false
+          }
+        ],
+        "documents": [
+          {
+            "id": 10,
+            "doc_key": "scan",
+            "doc_label": "اسکن داخل دهانی هر دو فک",
+            "name": "scan.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/10",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "id": 11,
+            "doc_key": "photos",
+            "doc_label": "عکس‌های داخل و خارج دهانی",
+            "name": "photos.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/11",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "id": 12,
+            "doc_key": "opg",
+            "doc_label": "OPG",
+            "name": "opg.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/12",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "id": 13,
+            "doc_key": "ceph",
+            "doc_label": "سفالومتری",
+            "name": "ceph.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/13",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          }
+        ],
+        "messages": [],
+        "clinicView": true,
+        "assignments": [],
+        "assignableRoles": [],
+        "patientApp": {
+          "invite": null,
+          "features": {
+            "photos": true,
+            "appointments": true,
+            "photoEvery": 2,
+            "wearTarget": 22,
+            "lowWearHours": 20,
+            "chat": true,
+            "chatDays": [
+              6,
+              0,
+              1,
+              2,
+              3
+            ],
+            "chatFrom": "09:00",
+            "chatTo": "17:00",
+            "emergencyPhone": "",
+            "urgentSms": false,
+            "kidsRewards": {
+              "enabled": false,
+              "starsPerReward": 10,
+              "rewards": []
+            }
+          },
+          "wear": null,
+          "photos": [],
+          "appointments": [],
+          "retainer": null,
+          "care": null,
+          "chat": null
+        },
+        "treatment": {
+          "packages": [],
+          "proposals": [],
+          "actionSets": [],
+          "actionTypes": {
+            "attachment": "اتچمنت",
+            "ipr": "IPR",
+            "elastic": "الاستیک",
+            "button_hook": "باتن / هوک",
+            "extraction": "کشیدن دندان",
+            "no_move": "بدون حرکت",
+            "tracking_check": "بررسی ترکینگ",
+            "new_scan": "اسکن جدید",
+            "delivery_instruction": "دستور تحویل",
+            "custom": "سایر"
+          },
+          "payOnApprove": {
+            "needed": true,
+            "package": false
+          }
+        },
+        "billing": {
+          "invoices": [
+            {
+              "id": 2,
+              "number": "INV-1405-0002",
+              "title": "الاینر کامل، مینا کریمی",
+              "status": "open",
+              "total": 25000000,
+              "paid": 0,
+              "case_id": 4,
+              "issued_at": "2026-10-25T19:38:35+00:00",
+              "url": "/invoices/2",
+              "lines": [
+                {
+                  "label": "هزینه درمان تا 14 استیج",
+                  "qty": 1,
+                  "unit_price": 25000000,
+                  "amount": 25000000
+                }
+              ],
+              "cash_offer": {
+                "percent": 5,
+                "discount": 1250000,
+                "amount": 23750000
+              },
+              "installments": [
+                {
+                  "id": 2,
+                  "seq": 1,
+                  "label": "پیش‌پرداخت",
+                  "amount": 12500000,
+                  "paid": 0,
+                  "due_date": "2026-10-25",
+                  "blocking": true,
+                  "paid_at": null,
+                  "overdue": false
+                },
+                {
+                  "id": 3,
+                  "seq": 2,
+                  "label": "قسط دوم",
+                  "amount": 6250000,
+                  "paid": 0,
+                  "due_date": "2026-11-24",
+                  "blocking": false,
+                  "paid_at": null,
+                  "overdue": false
+                },
+                {
+                  "id": 4,
+                  "seq": 3,
+                  "label": "قسط سوم",
+                  "amount": 6250000,
+                  "paid": 0,
+                  "due_date": "2026-12-24",
+                  "blocking": false,
+                  "paid_at": null,
+                  "overdue": false
+                }
+              ]
+            }
+          ],
+          "credit": 0,
+          "pending": 0,
+          "pending_targets": [],
+          "options": {
+            "zarinpal": false,
+            "card": {
+              "number": "6037990000000000",
+              "holder": null,
+              "bank": null
+            }
+          },
+          "pay_preference": null,
+          "can": []
+        },
+        "production": null,
+        "clinic_patient_id": null,
+        "order_form": null,
+        "can": {
+          "decide": true
+        }
+      }
+    },
+    {
+      "name": "case.view.production",
+      "method": "GET",
+      "path": "/cases/5/view",
+      "status": 200,
+      "response": {
+        "case": {
+          "id": 5,
+          "code": "C-1405-0004",
+          "status": "active",
+          "cycle": 1,
+          "current_step": "production",
+          "step_entered_at": "2026-10-25T19:38:35+00:00",
+          "submitted_at": "2026-10-25T19:38:35+00:00",
+          "due_date": "2026-11-17",
+          "completed_at": null,
+          "cancel_reason": null,
+          "patient": {
+            "name": "مینا کریمی",
+            "birth_date": null,
+            "gender": null
+          },
+          "doctor": {
+            "id": 1,
+            "name": "دکتر سارا احمدی",
+            "clinic": null,
+            "mobile": null
+          },
+          "service": {
+            "id": 1,
+            "name": "الاینر کامل",
+            "version": 1
+          },
+          "order_data": {
+            "treatment_goal": "full",
+            "jaw": "both",
+            "tooth_status": {},
+            "ipr": "clinician",
+            "ipr_policy": null,
+            "wear_days": null,
+            "retainer_after": null,
+            "chief_request": "شلوغی قدامی"
+          },
+          "occlusion": null,
+          "shipping_address": {
+            "id": 1,
+            "title": "مطب ونک",
+            "province": null,
+            "city": null,
+            "address": "تهران، ونک",
+            "postal_code": "1234567890",
+            "phone": null,
+            "recipient": null
+          }
+        },
+        "canDecide": true,
+        "steps": [
+          {
+            "type": "intake",
+            "label": "ثبت سفارش",
+            "cycle": 1,
+            "status": "done",
+            "started_at": "2026-10-25T19:38:35+00:00",
+            "completed_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "type": "preparing",
+            "label": "آماده‌سازی طرح در لابراتوار",
+            "cycle": 1,
+            "status": "done",
+            "started_at": "2026-10-25T19:38:35+00:00",
+            "completed_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "type": "proposal",
+            "label": "تأیید و پرداخت",
+            "cycle": 1,
+            "status": "done",
+            "started_at": "2026-10-25T19:38:35+00:00",
+            "completed_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "type": "production",
+            "label": "ساخت و ارسال",
+            "cycle": 1,
+            "status": "active",
+            "started_at": "2026-10-25T19:38:35+00:00",
+            "completed_at": null
+          }
+        ],
+        "sideSteps": [],
+        "formFields": [
+          {
+            "required": true,
+            "help": null,
+            "options": [
+              {
+                "value": "full",
+                "label": "اصلاح کامل"
+              },
+              {
+                "value": "aesthetic",
+                "label": "اصلاح زیبایی قدامی"
+              },
+              {
+                "value": "pre_restorative",
+                "label": "آماده‌سازی پروتز/ترمیم"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": "full",
+            "key": "treatment_goal",
+            "label": "هدف درمان",
+            "type": "radio"
+          },
+          {
+            "required": true,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": "both",
+            "key": "jaw",
+            "label": "فک درمان",
+            "type": "jaw"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "tooth_status",
+            "label": "وضعیت دندان‌ها",
+            "type": "tooth_status"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "ipr",
+            "label": "IPR",
+            "type": "ipr_chart"
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "allowed",
+                "label": "مجاز"
+              },
+              {
+                "value": "limited",
+                "label": "حداکثر ۰٫۳ میلی‌متر در هر تماس"
+              },
+              {
+                "value": "none",
+                "label": "بدون IPR"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "ipr_policy",
+            "label": "محدودیت IPR",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "7",
+                "label": "۷ روز"
+              },
+              {
+                "value": "10",
+                "label": "۱۰ روز"
+              },
+              {
+                "value": "14",
+                "label": "۱۴ روز"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "wear_days",
+            "label": "روز پوشیدن هر استیج",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [
+              {
+                "value": "yes",
+                "label": "بله"
+              },
+              {
+                "value": "no",
+                "label": "خیر"
+              }
+            ],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "retainer_after",
+            "label": "ریتینر بعد از درمان",
+            "type": "radio",
+            "preference": true
+          },
+          {
+            "required": false,
+            "help": null,
+            "options": [],
+            "min": null,
+            "max": null,
+            "unit": null,
+            "show_if": null,
+            "default": null,
+            "key": "chief_request",
+            "label": "توضیح (اختیاری)",
+            "type": "textarea"
+          }
+        ],
+        "documentRequirements": [
+          {
+            "key": "scan",
+            "label": "اسکن داخل دهانی هر دو فک",
+            "kind": "stl",
+            "required": true
+          },
+          {
+            "key": "photos",
+            "label": "عکس‌های داخل و خارج دهانی",
+            "kind": "photo",
+            "required": true
+          },
+          {
+            "key": "opg",
+            "label": "OPG",
+            "kind": "xray",
+            "required": true
+          },
+          {
+            "key": "ceph",
+            "label": "سفالومتری",
+            "kind": "xray",
+            "required": false
+          }
+        ],
+        "documents": [
+          {
+            "id": 14,
+            "doc_key": "scan",
+            "doc_label": "اسکن داخل دهانی هر دو فک",
+            "name": "scan.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/14",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "id": 15,
+            "doc_key": "photos",
+            "doc_label": "عکس‌های داخل و خارج دهانی",
+            "name": "photos.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/15",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "id": 16,
+            "doc_key": "opg",
+            "doc_label": "OPG",
+            "name": "opg.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/16",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          },
+          {
+            "id": 17,
+            "doc_key": "ceph",
+            "doc_label": "سفالومتری",
+            "name": "ceph.stl",
+            "ext": "stl",
+            "size": 10,
+            "parent_id": null,
+            "source": "upload",
+            "visibility": "doctor",
+            "review_status": "pending",
+            "review_note": null,
+            "url": "/documents/17",
+            "created_at": "2026-10-25T19:38:35+00:00"
+          }
+        ],
+        "messages": [
+          {
+            "id": 2,
+            "kind": "system",
+            "visibility": "doctor",
+            "body": "دستورهای کلینیکی درمان (1 مورد) ثبت شد. در بخش «طرح درمان» می‌بینید.",
+            "meta": {
+              "action_set_id": 1
+            },
+            "resolved_at": null,
+            "created_at": "2026-10-25T19:38:35+00:00",
+            "mine": false,
+            "from_doctor": false,
+            "author": "لابراتوار"
+          }
+        ],
+        "clinicView": true,
+        "assignments": [],
+        "assignableRoles": [],
+        "patientApp": {
+          "invite": null,
+          "features": {
+            "photos": true,
+            "appointments": true,
+            "photoEvery": 2,
+            "wearTarget": 22,
+            "lowWearHours": 20,
+            "chat": true,
+            "chatDays": [
+              6,
+              0,
+              1,
+              2,
+              3
+            ],
+            "chatFrom": "09:00",
+            "chatTo": "17:00",
+            "emergencyPhone": "",
+            "urgentSms": false,
+            "kidsRewards": {
+              "enabled": false,
+              "starsPerReward": 10,
+              "rewards": []
+            }
+          },
+          "wear": null,
+          "photos": [],
+          "appointments": [],
+          "retainer": null,
+          "care": null,
+          "chat": null
+        },
+        "treatment": {
+          "packages": [],
+          "proposals": [],
+          "actionSets": [
+            {
+              "id": 1,
+              "version_no": 1,
+              "status": "published",
+              "note": null,
+              "upper_stages": null,
+              "lower_stages": null,
+              "published_at": "2026-10-25T19:38:35+00:00",
+              "decided_at": null,
+              "items": [
+                {
+                  "id": 1,
+                  "action_type": "ipr",
+                  "jaw": "lower",
+                  "stage_from": 3,
+                  "stage_to": 3,
+                  "teeth": [
+                    31,
+                    41
+                  ],
+                  "params": {
+                    "amount_mm": 0.2
+                  },
+                  "doctor_instruction": "IPR",
+                  "internal_note": null
+                }
+              ],
+              "decisions": []
+            }
+          ],
+          "actionTypes": {
+            "attachment": "اتچمنت",
+            "ipr": "IPR",
+            "elastic": "الاستیک",
+            "button_hook": "باتن / هوک",
+            "extraction": "کشیدن دندان",
+            "no_move": "بدون حرکت",
+            "tracking_check": "بررسی ترکینگ",
+            "new_scan": "اسکن جدید",
+            "delivery_instruction": "دستور تحویل",
+            "custom": "سایر"
+          },
+          "payOnApprove": {
+            "needed": true,
+            "package": false
+          }
+        },
+        "billing": {
+          "invoices": [
+            {
+              "id": 3,
+              "number": "INV-1405-0003",
+              "title": "الاینر کامل، مینا کریمی",
+              "status": "open",
+              "total": 25000000,
+              "paid": 0,
+              "case_id": 5,
+              "issued_at": "2026-10-25T19:38:35+00:00",
+              "url": "/invoices/3",
+              "lines": [
+                {
+                  "label": "هزینه درمان تا 14 استیج",
+                  "qty": 1,
+                  "unit_price": 25000000,
+                  "amount": 25000000
+                }
+              ],
+              "cash_offer": {
+                "percent": 5,
+                "discount": 1250000,
+                "amount": 23750000
+              },
+              "installments": [
+                {
+                  "id": 5,
+                  "seq": 1,
+                  "label": "پیش‌پرداخت",
+                  "amount": 12500000,
+                  "paid": 0,
+                  "due_date": "2026-10-25",
+                  "blocking": true,
+                  "paid_at": null,
+                  "overdue": false
+                },
+                {
+                  "id": 6,
+                  "seq": 2,
+                  "label": "قسط دوم",
+                  "amount": 6250000,
+                  "paid": 0,
+                  "due_date": "2026-11-24",
+                  "blocking": false,
+                  "paid_at": null,
+                  "overdue": false
+                },
+                {
+                  "id": 7,
+                  "seq": 3,
+                  "label": "قسط سوم",
+                  "amount": 6250000,
+                  "paid": 0,
+                  "due_date": "2026-12-24",
+                  "blocking": false,
+                  "paid_at": null,
+                  "overdue": false
+                }
+              ]
+            }
+          ],
+          "credit": 0,
+          "pending": 0,
+          "pending_targets": [],
+          "options": {
+            "zarinpal": false,
+            "card": {
+              "number": "6037990000000000",
+              "holder": null,
+              "bank": null
+            }
+          },
+          "pay_preference": null,
+          "can": []
+        },
+        "production": {
+          "batches": [
+            {
+              "id": 1,
+              "code": "C-1405-0004-1",
+              "label": "کل سفارش",
+              "seq": 1,
+              "cycle": 1,
+              "status": "queued",
+              "stage_from": null,
+              "stage_to": null,
+              "rework_count": 0,
+              "status_changed_at": "2026-10-25T19:38:35+00:00",
+              "aligners": null,
+              "planned_start": null,
+              "manual_start": null,
+              "needed_by": null,
+              "doctor_approved_at": null,
+              "shipment": {
+                "id": 1,
+                "status": "shipped",
+                "carrier": "پست",
+                "tracking_code": "TR-1"
+              },
+              "inspection": null,
+              "scan_url": null
+            }
+          ],
+          "shipments": [
+            {
+              "id": 1,
+              "status": "shipped",
+              "carrier": "پست",
+              "tracking_code": "TR-1",
+              "note": null,
+              "shipped_at": "2026-10-25T19:38:34+00:00",
+              "delivered_at": null,
+              "returned_at": null,
+              "return_reason": null,
+              "batches": [
+                "کل سفارش"
+              ]
+            }
+          ],
+          "checklist": [],
+          "can": {
+            "deliver": true,
+            "schedule": false
+          },
+          "actions_pending": false,
+          "next_batch": "auto",
+          "awaiting_doctor": null,
+          "can_refine": false
+        },
+        "clinic_patient_id": null,
+        "order_form": null,
+        "can": {
+          "decide": true
+        }
+      }
+    },
+    {
+      "name": "cases.list",
+      "method": "GET",
+      "path": "/cases",
+      "status": 200,
+      "response": {
+        "cases": [
+          {
+            "id": 5,
+            "code": "C-1405-0004",
+            "status": "active",
+            "step": "در حال ساخت.",
+            "phases": [
+              {
+                "label": "ثبت سفارش",
+                "status": "done"
+              },
+              {
+                "label": "آماده‌سازی طرح در لابراتوار",
+                "status": "done"
+              },
+              {
+                "label": "تأیید و پرداخت",
+                "status": "done"
+              },
+              {
+                "label": "ساخت و ارسال",
+                "status": "active"
+              }
+            ],
+            "waiting_doctor": false,
+            "clinic_patient_id": null,
+            "submitted_at": "2026-10-25T19:38:35+00:00",
+            "due_date": "2026-11-17",
+            "updated_at": "2026-10-25T19:38:35.000Z",
+            "patient_name": "مینا کریمی",
+            "service": "الاینر کامل",
+            "unread": false
+          },
+          {
+            "id": 4,
+            "code": "C-1405-0003",
+            "status": "active",
+            "step": "طرح تأیید شد؛ با پرداخت، ساخت شروع می‌شود.",
+            "phases": [
+              {
+                "label": "ثبت سفارش",
+                "status": "done"
+              },
+              {
+                "label": "آماده‌سازی طرح در لابراتوار",
+                "status": "done"
+              },
+              {
+                "label": "تأیید و پرداخت",
+                "status": "waiting"
+              },
+              {
+                "label": "ساخت و ارسال",
+                "status": "todo"
+              }
+            ],
+            "waiting_doctor": false,
+            "clinic_patient_id": null,
+            "submitted_at": "2026-10-25T19:38:35+00:00",
+            "due_date": "2026-11-17",
+            "updated_at": "2026-10-25T19:38:35.000Z",
+            "patient_name": "مینا کریمی",
+            "service": "الاینر کامل",
+            "unread": false
+          },
+          {
+            "id": 3,
+            "code": "C-1405-0002",
+            "status": "active",
+            "step": "طرح درمان آماده تأیید شماست.",
+            "phases": [
+              {
+                "label": "ثبت سفارش",
+                "status": "done"
+              },
+              {
+                "label": "آماده‌سازی طرح در لابراتوار",
+                "status": "done"
+              },
+              {
+                "label": "تأیید و پرداخت",
+                "status": "waiting"
+              },
+              {
+                "label": "ساخت و ارسال",
+                "status": "todo"
+              }
+            ],
+            "waiting_doctor": true,
+            "clinic_patient_id": null,
+            "submitted_at": "2026-10-25T19:38:35+00:00",
+            "due_date": "2026-11-17",
+            "updated_at": "2026-10-25T19:38:35.000Z",
+            "patient_name": "مینا کریمی",
+            "service": "الاینر کامل",
+            "unread": false
+          },
+          {
+            "id": 2,
+            "code": "C-1405-0001",
+            "status": "active",
+            "step": "لابراتوار مدرک تکمیلی خواسته است.",
+            "phases": [
+              {
+                "label": "ثبت سفارش",
+                "status": "done"
+              },
+              {
+                "label": "آماده‌سازی طرح در لابراتوار",
+                "status": "waiting"
+              },
+              {
+                "label": "تأیید و پرداخت",
+                "status": "todo"
+              },
+              {
+                "label": "ساخت و ارسال",
+                "status": "todo"
+              }
+            ],
+            "waiting_doctor": true,
+            "clinic_patient_id": null,
+            "submitted_at": "2026-10-25T19:38:35+00:00",
+            "due_date": "2026-11-17",
+            "updated_at": "2026-10-25T19:38:35.000Z",
+            "patient_name": "مینا کریمی",
+            "service": "الاینر کامل",
+            "unread": false
+          },
+          {
+            "id": 1,
+            "code": null,
+            "status": "draft",
+            "step": "سفارش هنوز ارسال نشده است.",
+            "phases": [
+              {
+                "label": "ثبت سفارش",
+                "status": "active"
+              },
+              {
+                "label": "آماده‌سازی طرح در لابراتوار",
+                "status": "todo"
+              },
+              {
+                "label": "تأیید و پرداخت",
+                "status": "todo"
+              },
+              {
+                "label": "ساخت و ارسال",
+                "status": "todo"
+              }
+            ],
+            "waiting_doctor": false,
+            "clinic_patient_id": 77,
+            "submitted_at": null,
+            "due_date": null,
+            "updated_at": "2026-10-25T19:38:34.000Z",
+            "patient_name": "نگار رضایی",
+            "service": "الاینر کامل",
+            "unread": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "account",
+      "method": "GET",
+      "path": "/lab/account",
+      "status": 200,
+      "response": {
+        "packages": [
+          {
+            "id": 1,
+            "name": "بسته ۵ تایی",
+            "service": "الاینر کامل",
+            "quantity": 5,
+            "remaining": 5,
+            "price": 5000,
+            "validity_days": 365,
+            "status": "pending",
+            "starts_on": null,
+            "expires_on": null,
+            "days_left": null,
+            "invoice_id": 1
+          }
+        ],
+        "on_sale": [
+          {
+            "id": 1,
+            "name": "بسته ۵ تایی",
+            "quantity": 5,
+            "price": 5000,
+            "validity_days": 365,
+            "description": null,
+            "service": "الاینر کامل",
+            "unit_price": 1000
+          }
+        ],
+        "custom_on_sale": [
+          {
+            "service_id": 1,
+            "enabled": true,
+            "base_price": 900,
+            "min_quantity": 5,
+            "max_quantity": 50,
+            "quantity_tiers": [
+              {
+                "from": 5,
+                "percent": 5
+              },
+              {
+                "from": 10,
+                "percent": 10
+              },
+              {
+                "from": 20,
+                "percent": 20
+              },
+              {
+                "from": 30,
+                "percent": 33
+              }
+            ],
+            "month_tiers": [
+              {
+                "months": 1,
+                "percent": 10
+              },
+              {
+                "months": 3,
+                "percent": 6
+              },
+              {
+                "months": 6,
+                "percent": 3
+              },
+              {
+                "months": 12,
+                "percent": 0
+              }
+            ],
+            "floor_price": 0,
+            "service": "الاینر کامل"
+          }
+        ],
+        "credit": 0,
+        "options": {
+          "zarinpal": false,
+          "card": {
+            "number": "6037990000000000",
+            "holder": null,
+            "bank": null
+          }
+        },
+        "currency": "IRT"
+      }
+    },
+    {
+      "name": "addresses",
+      "method": "GET",
+      "path": "/lab/addresses",
+      "status": 200,
+      "response": {
+        "addresses": [
+          {
+            "id": 1,
+            "doctor_id": 1,
+            "title": "مطب ونک",
+            "province": null,
+            "city": null,
+            "address": "تهران، ونک",
+            "postal_code": "1234567890",
+            "phone": null,
+            "recipient": null,
+            "is_default": 1,
+            "created_at": "2026-10-25T19:38:34.000Z",
+            "updated_at": "2026-10-25T19:38:34.000Z",
+            "deleted_at": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "preferences",
+      "method": "GET",
+      "path": "/lab/preferences",
+      "status": 200,
+      "response": {
+        "general": {
+          "designer_note": null,
+          "payment": null
+        }
+      }
+    },
+    {
+      "name": "preferences.save",
+      "method": "PUT",
+      "path": "/lab/preferences",
+      "status": 200,
+      "response": {
+        "general": {
+          "designer_note": "اتچمنت کم",
+          "payment": "cash"
+        }
+      }
+    },
+    {
+      "name": "support.ask",
+      "method": "POST",
+      "path": "/lab/support",
+      "status": 201,
+      "response": {
+        "id": 16,
+        "respond_by": "2026-10-26T09:30:00.000Z"
+      }
+    },
+    {
+      "name": "support",
+      "method": "GET",
+      "path": "/lab/support",
+      "status": 200,
+      "response": {
+        "topics": [
+          {
+            "key": "status",
+            "label": "پیگیری وضعیت پرونده",
+            "hours": 4
+          },
+          {
+            "key": "change",
+            "label": "تغییر یا اصلاح سفارش",
+            "hours": 4
+          },
+          {
+            "key": "plan",
+            "label": "سؤال درباره طرح درمان",
+            "hours": 4
+          },
+          {
+            "key": "fit",
+            "label": "مشکل در نشستن الاینر",
+            "hours": 1
+          },
+          {
+            "key": "payment",
+            "label": "پرداخت و مالی",
+            "hours": 4
+          },
+          {
+            "key": "shipping",
+            "label": "ارسال و تحویل",
+            "hours": 4
+          },
+          {
+            "key": "callback",
+            "label": "با من تماس بگیرید",
+            "hours": 2
+          },
+          {
+            "key": "app",
+            "label": "مشکل در کار با سامانه",
+            "hours": 4
+          },
+          {
+            "key": "other",
+            "label": "سایر",
+            "hours": 4
+          }
+        ],
+        "requests": [
+          {
+            "id": 16,
+            "topic": "سایر",
+            "body": "کی ارسال می‌شود؟\n— لیلا (Ortho Clinic)",
+            "case": {
+              "id": 2,
+              "code": "C-1405-0001",
+              "patient": "مینا کریمی"
+            },
+            "status": "open",
+            "answer": null,
+            "respond_by": "2026-10-26T09:30:00.000Z",
+            "created_at": "2026-10-25T19:38:36.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "finance",
+      "method": "GET",
+      "path": "/lab/finance",
+      "status": 200,
+      "response": {
+        "invoices": [
+          {
+            "id": 3,
+            "number": "INV-1405-0003",
+            "title": "الاینر کامل، مینا کریمی",
+            "status": "open",
+            "total": 25000000,
+            "paid": 0,
+            "due": 25000000,
+            "case_id": 5,
+            "case_code": "C-1405-0004",
+            "clinic_patient_id": null,
+            "issued_at": "2026-10-25T19:38:35.000Z",
+            "installments": [
+              {
+                "id": 5,
+                "seq": 1,
+                "label": "پیش‌پرداخت",
+                "amount": 12500000,
+                "paid": 0,
+                "due_date": "2026-10-25",
+                "blocking": true,
+                "overdue": false
+              },
+              {
+                "id": 6,
+                "seq": 2,
+                "label": "قسط دوم",
+                "amount": 6250000,
+                "paid": 0,
+                "due_date": "2026-11-24",
+                "blocking": false,
+                "overdue": false
+              },
+              {
+                "id": 7,
+                "seq": 3,
+                "label": "قسط سوم",
+                "amount": 6250000,
+                "paid": 0,
+                "due_date": "2026-12-24",
+                "blocking": false,
+                "overdue": false
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "number": "INV-1405-0002",
+            "title": "الاینر کامل، مینا کریمی",
+            "status": "open",
+            "total": 25000000,
+            "paid": 0,
+            "due": 25000000,
+            "case_id": 4,
+            "case_code": "C-1405-0003",
+            "clinic_patient_id": null,
+            "issued_at": "2026-10-25T19:38:35.000Z",
+            "installments": [
+              {
+                "id": 2,
+                "seq": 1,
+                "label": "پیش‌پرداخت",
+                "amount": 12500000,
+                "paid": 0,
+                "due_date": "2026-10-25",
+                "blocking": true,
+                "overdue": false
+              },
+              {
+                "id": 3,
+                "seq": 2,
+                "label": "قسط دوم",
+                "amount": 6250000,
+                "paid": 0,
+                "due_date": "2026-11-24",
+                "blocking": false,
+                "overdue": false
+              },
+              {
+                "id": 4,
+                "seq": 3,
+                "label": "قسط سوم",
+                "amount": 6250000,
+                "paid": 0,
+                "due_date": "2026-12-24",
+                "blocking": false,
+                "overdue": false
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "number": "INV-1405-0001",
+            "title": "بسته بسته ۵ تایی (الاینر کامل)",
+            "status": "open",
+            "total": 5000,
+            "paid": 0,
+            "due": 5000,
+            "case_id": null,
+            "case_code": null,
+            "clinic_patient_id": null,
+            "issued_at": "2026-10-25T19:38:34.000Z",
+            "installments": [
+              {
+                "id": 1,
+                "seq": 1,
+                "label": "پرداخت بسته",
+                "amount": 5000,
+                "paid": 0,
+                "due_date": "2026-10-25",
+                "blocking": false,
+                "overdue": false
+              }
+            ]
+          }
+        ],
+        "payments": [],
+        "credit": 0,
+        "currency": "IRT"
+      }
+    },
+    {
+      "name": "patient.attach",
+      "method": "POST",
+      "path": "/patients/attach",
+      "status": 200,
+      "response": {
+        "account_id": 1,
+        "invited": true,
+        "tier": "full",
+        "lab_case": false
+      }
+    },
+    {
+      "name": "patient.pair_code",
+      "method": "POST",
+      "path": "/patients/1/pair-code",
+      "status": 200,
+      "response": {
+        "code": "40775273",
+        "expires_at": "2026-10-25T19:48:36.130Z",
+        "link": "https://my.ortho.ir/p/40775273"
+      }
+    },
+    {
+      "name": "people.lookup",
+      "method": "POST",
+      "path": "/people/lookup",
+      "status": 200,
+      "response": {
+        "doctor": {
+          "lab_doctor_id": 1,
+          "mobile": "09121111111",
+          "name": "دکتر سارا احمدی",
+          "active": true
+        },
+        "secretary_of": []
+      }
+    },
+    {
+      "name": "case.detail.production",
+      "since": "2026-11-15",
+      "method": "GET",
+      "path": "/cases/5",
+      "status": 200,
+      "response": {
+        "id": 5,
+        "code": "C-1405-0004",
+        "status": "active",
+        "step": "در حال ساخت.",
+        "phases": [
+          {
+            "label": "ثبت سفارش",
+            "status": "done"
+          },
+          {
+            "label": "آماده‌سازی طرح در لابراتوار",
+            "status": "done"
+          },
+          {
+            "label": "تأیید و پرداخت",
+            "status": "done"
+          },
+          {
+            "label": "ساخت و ارسال",
+            "status": "active"
+          }
+        ],
+        "waiting_doctor": false,
+        "clinic_patient_id": null,
+        "submitted_at": "2026-11-15T22:33:16+00:00",
+        "due_date": "2026-12-09",
+        "updated_at": "2026-11-15T22:33:16.000Z",
+        "order_status": "production",
+        "service": "الاینر کامل",
+        "patient": {
+          "name": "مینا کریمی",
+          "birth_date": null,
+          "sex": null
+        },
+        "account_id": null,
+        "notes": "شلوغی قدامی",
+        "documents": [
+          {
+            "id": 14,
+            "kind": "scan",
+            "label": "اسکن داخل دهانی هر دو فک",
+            "name": "scan.stl",
+            "ext": "stl",
+            "size": 10,
+            "review_status": "pending",
+            "review_note": null,
+            "created_at": "2026-11-15T22:33:16+00:00"
+          },
+          {
+            "id": 15,
+            "kind": "photos",
+            "label": "عکس‌های داخل و خارج دهانی",
+            "name": "photos.stl",
+            "ext": "stl",
+            "size": 10,
+            "review_status": "pending",
+            "review_note": null,
+            "created_at": "2026-11-15T22:33:16+00:00"
+          },
+          {
+            "id": 16,
+            "kind": "opg",
+            "label": "OPG",
+            "name": "opg.stl",
+            "ext": "stl",
+            "size": 10,
+            "review_status": "pending",
+            "review_note": null,
+            "created_at": "2026-11-15T22:33:16+00:00"
+          },
+          {
+            "id": 17,
+            "kind": "ceph",
+            "label": "سفالومتری",
+            "name": "ceph.stl",
+            "ext": "stl",
+            "size": 10,
+            "review_status": "pending",
+            "review_note": null,
+            "created_at": "2026-11-15T22:33:16+00:00"
+          }
+        ],
+        "required_documents": [
+          {
+            "kind": "scan",
+            "label": "اسکن داخل دهانی هر دو فک",
+            "required": true
+          },
+          {
+            "kind": "photos",
+            "label": "عکس‌های داخل و خارج دهانی",
+            "required": true
+          },
+          {
+            "kind": "opg",
+            "label": "OPG",
+            "required": true
+          },
+          {
+            "kind": "ceph",
+            "label": "سفالومتری",
+            "required": false
+          }
+        ],
+        "missing": []
+      }
+    }
+  ]
+}

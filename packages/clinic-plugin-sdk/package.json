@@ -1,0 +1,30 @@
+{
+  "name": "@ortho/clinic-plugin-sdk",
+  "version": "1.0.0",
+  "description": "Types and helpers for writing an Ortho Clinic plugin (plugin interface 1).",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "files": ["dist", "example", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@types/express": "^5",
+    "kysely": ">=0.27"
+  }
+}

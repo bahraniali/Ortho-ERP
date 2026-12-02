@@ -1,0 +1,47 @@
+<!--
+  Ortho Clinic's Windows shell (decisions/0371, docs/desktop/contract.md 13.5): a WinUI 3 window around the clinic
+  server's web pages in WebView2, unpackaged and self-contained (no MSIX, no runtime to install), x64 only.
+  Build and publish on Windows: see ../../README.md. The output folder publish/ is what the installer copies to
+  <INSTDIR>\shell\ (OrthoClinic.Desktop.exe is the file it looks for).
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>OrthoClinic.Desktop</RootNamespace>
+    <AssemblyName>OrthoClinic.Desktop</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <!-- Unpackaged and self-contained: the installer copies a folder, nothing is registered with the Store. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <!-- Program.cs owns Main: one instance per user, a second start (or an orthoclinic:// link) goes to the first. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PublishDir>$(MSBuildThisFileDirectory)..\..\publish\</PublishDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The window and tray icon are read from the file beside the exe (an unpackaged app has no ms-appx package). -->
+    <Content Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250602001" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" />
+    <PackageReference Include="H.NotifyIcon.WinUI" Version="2.3.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OrthoClinic.Desktop.Core\OrthoClinic.Desktop.Core.csproj" />
+  </ItemGroup>
+  <!-- Only for ../../check.sh on a machine without Windows: stand-ins for what the XAML compiler generates. -->
+  <ItemGroup Condition="'$(XamlCheckStubs)' != ''">
+    <Compile Include="$(XamlCheckStubs)" />
+  </ItemGroup>
+</Project>

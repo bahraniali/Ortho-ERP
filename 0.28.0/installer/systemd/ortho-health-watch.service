@@ -1,0 +1,8 @@
+# Checks the Ortho apps and alerts on Bale when one goes down or comes back (decisions/0028).
+[Unit]
+Description=Ortho apps health watch
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ortho-health-watch

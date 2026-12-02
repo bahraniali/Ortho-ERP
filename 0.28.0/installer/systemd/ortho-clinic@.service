@@ -1,0 +1,40 @@
+# Ortho Clinic web app, one blue-green slot (decisions/0379): the instance is the port (3301 or 3302)
+# and runs the release /srv/ortho-clinic/slots/<port> points at; ortho-clinic-bluegreen starts the
+# new slot, switches Nginx to it and stops the old one. It can read its code but not change it.
+# Settings come from /srv/ortho-clinic/shared/.env; PORT below wins over the file's.
+# Separate from Ortho Lab and Ortho Platform: own user, Node, port, database and folder.
+[Unit]
+Description=Ortho Clinic, blue-green slot on port %i
+After=network-online.target mariadb.service mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orthoclinic
+Group=orthoclinic
+UMask=0007
+WorkingDirectory=/srv/ortho-clinic/slots/%i/server
+Environment=NODE_ENV=production
+Environment=ENV_FILE=/srv/ortho-clinic/shared/.env
+Environment=PORT=%i
+ExecStart=/opt/ortho-clinic-node/bin/node /srv/ortho-clinic/slots/%i/server/dist/main.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/srv/ortho-clinic/shared/storage
+# The Ortho Core agent's own folder, and the one where it hands verified releases to the root
+# updater (decisions/0030). The status the updater writes back (shared/update-status) stays read-only.
+ReadWritePaths=-/srv/ortho-clinic/shared/updates -/srv/ortho-clinic/shared/update-request
+
+[Install]
+WantedBy=multi-user.target

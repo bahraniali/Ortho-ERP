@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shell's own settings: start with Windows, and which clinic server this PC uses. -->
+<Page
+    x:Class="OrthoClinic.Desktop.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer>
+        <StackPanel MaxWidth="640" Margin="24,32" Spacing="16">
+            <TextBlock Text="تنظیمات این رایانه" Style="{StaticResource TitleTextBlockStyle}" Foreground="{StaticResource ClinicPrimaryBrush}" />
+            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource ClinicMutedBrush}"
+                       Text="تنظیمات مطب (کاربران، پیامک، پشتیبان‌گیری و …) در صفحه‌های مطب، بخش «تنظیمات» است؛ اینجا فقط تنظیمات برنامهٔ روی همین رایانه است." />
+            <ToggleSwitch x:Name="StartWithWindows" Header="اجرا با روشن شدن ویندوز (کنار ساعت ویندوز، برای هشدارهای سرور)"
+                          OnContent="روشن" OffContent="خاموش" Toggled="OnStartWithWindowsToggled" />
+            <TextBlock Text="سرور مطب" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <TextBlock x:Name="Server" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+            <Button Content="تغییر سرور…" Click="OnChangeServer" />
+            <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="{StaticResource ClinicErrorBrush}" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

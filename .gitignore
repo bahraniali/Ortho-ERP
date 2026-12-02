@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+server/.env
+server/storage/
+release/
+.DS_Store
+server/updates/
+server/update-request/
+server/update-status/
+__pycache__/
+*.pyc
+# tsc --incremental state for `npm run typecheck` (decisions/0311); never shipped, safe to delete.
+.cache/
+
+# graphify code graph (development aid, never committed)
+graphify-out/
+bridge/attendance-state.json

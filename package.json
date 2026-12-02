@@ -1,0 +1,26 @@
+{
+  "name": "ortho-clinic",
+  "private": true,
+  "version": "0.28.0",
+  "type": "module",
+  "workspaces": [
+    "server",
+    "client",
+    "vendor/odontogram",
+    "packages/clinic-plugin-sdk"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w server",
+    "build": "npm run build -w client && npm run build -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "map": "node scripts/map.mjs",
+    "test": "npm run test -w server",
+    "test:changed": "npm run test:changed -w server --",
+    "e2e": "node e2e/run.mjs",
+    "check:open": "node scripts/check-open-build.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "AGPL-3.0-only"
+}

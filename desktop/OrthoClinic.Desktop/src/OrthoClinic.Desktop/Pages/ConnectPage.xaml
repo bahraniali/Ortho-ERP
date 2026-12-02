@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A client PC finds its clinic server: found on the LAN, typed, pasted as a link, or read from a QR picture. -->
+<Page
+    x:Class="OrthoClinic.Desktop.Pages.ConnectPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:core="using:OrthoClinic.Desktop.Core">
+    <ScrollViewer>
+        <StackPanel MaxWidth="640" Margin="24,48" Spacing="16">
+            <TextBlock Text="اتصال به سرور مطب" Style="{StaticResource TitleTextBlockStyle}" Foreground="{StaticResource ClinicPrimaryBrush}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="سرورهای پیدا شده در شبکهٔ مطب" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <ProgressRing x:Name="Searching" IsActive="True" Width="20" Height="20" />
+            </StackPanel>
+            <ListView x:Name="Found" SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnFoundClick">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="core:ConnectTarget">
+                        <StackPanel Padding="0,8">
+                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="{x:Bind Url.Authority}" FlowDirection="LeftToRight" HorizontalAlignment="Right" Foreground="{StaticResource ClinicMutedBrush}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+            <TextBlock x:Name="NoneFound" TextWrapping="Wrap" Foreground="{StaticResource ClinicMutedBrush}"
+                       Text="هنوز سروری پیدا نشده است. سرور مطب باید روشن و در همین شبکه باشد؛ وگرنه نشانی یا QR آن را بدهید." />
+
+            <TextBlock Text="نشانی سرور یا پیوند اتصال" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <TextBlock TextWrapping="Wrap" Foreground="{StaticResource ClinicMutedBrush}"
+                       Text="روی رایانهٔ سرور، «تنظیمات ← سرور مطب» نشانی، QR و پیوند اتصال را نشان می‌دهد." />
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="Address" FlowDirection="LeftToRight" PlaceholderText="192.168.1.10" KeyDown="OnAddressKeyDown" />
+                <Button x:Name="ConnectButton" Grid.Column="1" Content="اتصال" Style="{StaticResource AccentButtonStyle}" Click="OnConnectTyped" />
+            </Grid>
+            <Button x:Name="QrButton" Content="خواندن QR از تصویر…" Click="OnQr" />
+
+            <ProgressBar x:Name="Busy" IsIndeterminate="True" Visibility="Collapsed" />
+            <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="{StaticResource ClinicErrorBrush}" />
+            <HyperlinkButton x:Name="BackButton" Content="بازگشت" Click="OnBack" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

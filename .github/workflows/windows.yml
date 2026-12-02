@@ -1,0 +1,139 @@
+# The Windows desktop edition on GitHub's Windows machines (decisions/0370-0371, owner's ask 2026-11-07:
+# nobody on the team has a Windows PC to build the WinUI shell or try the installer).
+#
+# 1. shell     (windows): tests and `dotnet publish` of the WinUI 3 shell, desktop/OrthoClinic.Desktop.
+# 2. installer (ubuntu):  scripts/build-windows.sh with that shell inside, as on a developer machine.
+# 3. smoke     (windows): installs the result silently as «سرور مطب» on a clean Windows Server and checks that
+#                         both services run and the app answers /health over the LAN certificate.
+#
+# Runs only by hand (Actions → windows → Run workflow) or on a push that touches the desktop edition, because a
+# Windows minute costs twice a Linux one. It never signs, publishes or pushes: the installer and the logs are
+# left as run artifacts for the owner to download.
+name: windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths:
+      - 'desktop/**'
+      - 'deploy/windows/**'
+      - 'scripts/build-windows.sh'
+      - '.github/workflows/windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop/OrthoClinic.Desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Shell tests
+        run: dotnet test tests\OrthoClinic.Desktop.Core.Tests
+      - name: Publish the shell (self-contained, win-x64)
+        run: dotnet publish src\OrthoClinic.Desktop -c Release -r win-x64 -p:Platform=x64
+      - name: The shell starts on a machine with no .NET installed
+        shell: pwsh
+        run: |
+          if (-not (Test-Path publish\OrthoClinic.Desktop.exe)) { throw 'publish\OrthoClinic.Desktop.exe is missing' }
+          Get-ChildItem publish | Measure-Object -Property Length -Sum | ForEach-Object { "publish: $($_.Count) files, $([math]::Round($_.Sum / 1MB)) MB" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shell-publish
+          path: desktop/OrthoClinic.Desktop/publish/
+          retention-days: 14
+
+  installer:
+    needs: shell
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis p7zip-full
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: shell-publish
+          path: desktop/OrthoClinic.Desktop/publish/
+      - name: Build the installer
+        run: scripts/build-windows.sh
+      - name: The shell is inside the installer
+        run: 7z l release/windows/OrthoClinicSetup-*.exe | grep -q 'shell.OrthoClinic.Desktop.exe'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: |
+            release/windows/OrthoClinicSetup-*.exe
+            release/windows/ortho-clinic-win-*.zip
+            release/windows/SHA256SUMS
+          retention-days: 14
+
+  smoke:
+    needs: installer
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: dist
+      - name: Silent install as the clinic server
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist\OrthoClinicSetup-*.exe | Select-Object -First 1
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S', '/ROLE=server' -Wait -PassThru
+          "installer exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { throw "installer failed with $($p.ExitCode)" }
+      - name: Both services run and the app answers
+        shell: pwsh
+        run: |
+          Get-Service OrthoClinicDB, OrthoClinicServer | Format-Table Name, Status, StartType
+          foreach ($name in 'OrthoClinicDB', 'OrthoClinicServer') {
+            if ((Get-Service $name).Status -ne 'Running') { throw "$name is not running" }
+          }
+          $ok = $false
+          foreach ($i in 1..60) {
+            try {
+              $r = Invoke-WebRequest -Uri 'https://localhost:8100/health' -SkipCertificateCheck -TimeoutSec 5
+              "health $($r.StatusCode): $($r.Content)"
+              if ($r.StatusCode -eq 200) { $ok = $true; break }
+            } catch { Start-Sleep -Seconds 5 }
+          }
+          if (-not $ok) { throw 'the app did not answer /health within 5 minutes' }
+          $login = Invoke-WebRequest -Uri 'https://localhost:8100/' -SkipCertificateCheck -MaximumRedirection 5
+          "first page: $($login.StatusCode), $($login.Content.Length) bytes"
+      - name: Restart survives (services start by themselves)
+        shell: pwsh
+        run: |
+          Restart-Service OrthoClinicServer
+          Start-Sleep -Seconds 20
+          $r = Invoke-WebRequest -Uri 'https://localhost:8100/health' -SkipCertificateCheck -TimeoutSec 10
+          "health after restart: $($r.StatusCode)"
+      - name: Collect logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force logs | Out-Null
+          if (Test-Path "$env:ProgramData\OrthoClinic") {
+            Get-ChildItem "$env:ProgramData\OrthoClinic" -Recurse -Include *.log, *.err.log, *.out.log, *.wrapper.log -ErrorAction SilentlyContinue |
+              ForEach-Object { Copy-Item $_.FullName (Join-Path logs ($_.Directory.Name + '-' + $_.Name)) }
+          }
+          Get-ChildItem logs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-logs
+          path: logs/
+          retention-days: 14

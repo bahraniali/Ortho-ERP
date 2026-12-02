@@ -1,0 +1,40 @@
+/*
+ * The clinic's touches on the odontogram (decisions/0322), on top of the library's scoped stylesheet:
+ * the clinic's font and tokens, our own view switch, and the parts the clinic does not use hidden
+ * (ICD-10 coding: the clinic records findings, not insurance codes).
+ */
+.odon-clinic {
+    --odon-bg: var(--color-canvas);
+    --odon-panel: var(--color-surface);
+    --odon-card: var(--color-surface);
+    --odon-muted: var(--color-muted);
+    --odon-text: var(--color-ink);
+    --odon-line: var(--color-line);
+    --odon-accent: var(--color-brand-600);
+    font-family: inherit;
+    color: var(--color-ink);
+}
+.odon-clinic .layout { padding: 0; }
+.odon-clinic .chart { background: var(--color-surface); border-radius: 12px; }
+.odon-clinic #diagnosesSection { display: none; }
+.odon-clinic-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.odon-clinic-views { display: inline-flex; border: 1px solid var(--color-line); border-radius: 10px; padding: 2px; }
+.odon-clinic-views button { padding: 4px 14px; border-radius: 8px; font-size: 13px; color: var(--color-muted); }
+.odon-clinic-views button.is-on { background: var(--color-brand-600); color: white; }
+/* Opacity, not visibility: the export leaves out whatever is hidden (pruneHiddenClone), and the editor shares its picture at once. */
+.odon-loading { opacity: 0; }
+
+/* The editor follows its own width, not the window's: on the file it sits in a column, on a phone in the page. */
+.odon-clinic { container-type: inline-size; }
+.odon-clinic .layout { grid-template-columns: minmax(0, 1fr); }
+.odon-clinic .chart-column, .odon-clinic .dental-chart-column { grid-column: auto; }
+.odon-clinic .panel { grid-column: auto; order: 2; }
+@container (min-width: 980px) {
+    .odon-clinic .layout { grid-template-columns: minmax(0, 1fr) 340px; }
+    .odon-clinic .panel { order: 0; }
+}
+/* The card around the editor already says «چارت دندان». */
+.odon-clinic .chart-title, .odon-clinic .chart-hint { display: none; }
+
+/* The pickers' picture (ChartPicture.tsx): the exported drawing scales with its box. */
+.chart-picture-art > svg { display: block; width: 100%; height: auto; }

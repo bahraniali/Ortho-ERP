@@ -1,0 +1,14 @@
+{
+  "type": "payment.received",
+  "schema_version": 1,
+  "subject_type": "payment",
+  "subject_id": 12,
+  "patient_id": 5,
+  "payload": {
+    "amount": 10000000,
+    "plan_id": 7,
+    "installment_id": 21,
+    "appointment_id": null,
+    "treatment_id": 12
+  }
+}

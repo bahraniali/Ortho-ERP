@@ -1,0 +1,471 @@
+@import 'tailwindcss';
+@import './styles/fonts.css';
+@import 'vazirmatn/Vazirmatn-Variable-font-face.css';
+
+@source './**/*.tsx';
+@source './**/*.ts';
+
+/*
+ * ORTHO design tokens. Warm paper, ink and one main colour (decisions/0347, owner's go 2026-11-15: «خیلی خوبه.
+ * فازبندی کن و اجرا کن» on the mock-ups in project files clinic-ux/design-system-2026-11-15/final). They replaced the
+ * cool slate of Ortho Platform's Figma file, which read as a stock template. Class names stay the ORTHO Lab ones
+ * (brand-*, ink, line…), so every screen takes the new look without a change of its own.
+ */
+@theme {
+    --font-sans: 'Bonyade Koodak', 'Vazirmatn', Tahoma, ui-sans-serif, system-ui, sans-serif;
+    /* Headings and big numbers are always Nix; the rest follows Ortho Core's font setting (owner 2026-11-15:
+       «برای تیتر از nix استفاده کنیم و برای بقیه جاها از بنیاد کودک»). */
+    --font-display: 'Nix', 'Bonyade Koodak', 'Vazirmatn', Tahoma, ui-sans-serif, system-ui, sans-serif;
+
+    --color-canvas: #f4f1ea;      /* the page: warm paper */
+    --color-surface: #fffdf9;     /* cards and panels */
+    --color-subtle: #efebe3;      /* quiet fills */
+    --color-line: #e8e2d7;        /* hairlines */
+    --color-line-strong: #d4ccbf; /* quiet control edges (secondary buttons) */
+    /* A form field's edge: 3:1 or more on cards and on the page, as WCAG 1.4.11 asks of a control's boundary
+       (owner's decisions 2026-11-15); line-strong (1.6:1) left fields hard to find. */
+    --color-field: #8a8276;
+    --color-ink: #1a1f1d;         /* text */
+    --color-muted: #4f5853;       /* secondary text (6.5:1 on the page) */
+    --color-faint: #646b67;       /* hints (4.8:1 on the page) */
+    --color-disabled: #a39e95;
+
+    --color-navy: #1d2321;        /* the default menu and dark accents: warm near-black */
+    --color-navy-700: #2a312e;
+
+    --color-brand-50: #f0fdfa;    /* bg/accent-subtle */
+    --color-brand-100: #ccfbf1;
+    /* Borders of a picked or hovered card: shared/theme.ts dayShades, so a clinic's own colour replaces them too. */
+    --color-brand-200: #a8cecb;
+    --color-brand-300: #81b8b3;
+    --color-brand-400: #5aa19c;
+    --color-brand-500: #0d9488;   /* border/focus */
+    --color-brand-600: #0f766e;   /* bg/accent: white text 5.5:1 */
+    --color-brand-700: #115e59;   /* text in the accent colour */
+    --color-brand-hover: #115e59; /* bg/accent-hover */
+
+    --color-ok: #15803d;
+    --color-warn: #b45309;
+    --color-bad: #b91c1c;
+    --color-info: #1d4ed8;
+
+    /* Five pastel families that mean a kind of thing (a type of visit, a stat tile, a treatment stage), the same in
+       every clinic: a clinic's own colour replaces brand-* only, so these stay readable whatever it picks. Each
+       `*-ink` reads at 4.5:1 or more on its own tint, day and night. */
+    --color-lav: #ebe6fb;
+    --color-lav-ink: #5b47c9;
+    --color-peach: #fde5d9;
+    --color-peach-ink: #a83c1e;
+    --color-mint: #dcf1e7;
+    --color-mint-ink: #0f6b50;
+    --color-sun: #fbedc6;
+    --color-sun-ink: #835a04;
+    --color-sky: #ddeafb;
+    --color-sky-ink: #2f63b8;
+
+    --radius-control: 0.75rem;
+    --radius-card: 1.25rem;
+
+    --shadow-card: 0 1px 2px rgb(26 31 29 / 0.05), 0 8px 24px rgb(26 31 29 / 0.06);
+    --shadow-float: 0 20px 50px rgb(11 15 14 / 0.28);
+
+    /* Motion (decisions/0347): short for daily work, the spring only for things that arrive (sheets, a menu pill). */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+    /* Figma text styles. Minimum UI text is 12px. */
+    --text-display: 1.5rem;
+    --text-display--line-height: 2rem;
+    --text-display--font-weight: 800;
+    --text-title: 1.25rem;
+    --text-title--line-height: 1.75rem;
+    --text-title--font-weight: 700;
+    --text-title-sm: 1rem;
+    --text-title-sm--line-height: 1.5rem;
+    --text-title-sm--font-weight: 700;
+    --text-body-lg: 1rem;
+    --text-body-lg--line-height: 1.625rem;
+    --text-body: 0.875rem;
+    --text-body--line-height: 1.375rem;
+    --text-label: 0.8125rem;
+    --text-label--line-height: 1.25rem;
+    --text-label--font-weight: 500;
+    --text-caption: 0.75rem;
+    --text-caption--line-height: 1.125rem;
+}
+
+/*
+ * Night (decisions/0284, owner's ask 2026-11-09): each person picks day, night or «مثل گوشی» (lib/theme.ts sets
+ * data-theme on <html> before the page draws). Every screen draws with the tokens above, so night only gives them
+ * other values. The brand shades are shared/theme.ts nightShades('#0f766e'); a clinic's own colours replace them
+ * (the <style id="clinic-theme"> the server sends). Paper (printed pages, previews of them) stays white.
+ * The menu ([data-sidebar]) takes the clinic's menu colour, with its own tokens, from the same <style>.
+ */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root[data-theme=dark] {
+    color-scheme: dark;
+    --color-canvas: #0c110f;
+    --color-surface: #151d1a;
+    --color-subtle: #1c2622;
+    --color-line: #24302b;
+    --color-line-strong: #34423c;
+    --color-field: #6f7a74;
+    --color-ink: #ebe8e0;
+    --color-muted: #b1bbb5;
+    --color-faint: #949f99;
+    --color-disabled: #5d6762;
+    --color-navy: #2a312e;
+    --color-navy-700: #343c38;
+    --color-brand-50: #14312c;
+    --color-brand-100: #13413c;
+    --color-brand-200: #215752;
+    --color-brand-300: #2f6d67;
+    --color-brand-400: #3d827d;
+    --color-brand-500: #4b9892;
+    --color-brand-600: #0f766e;
+    --color-brand-700: #63a6a1;
+    --color-brand-hover: #2c867f;
+    /* Status colours lighter, so their words read on the night page. */
+    --color-ok: #3cc172;
+    --color-warn: #eaa23a;
+    --color-bad: #f07272;
+    --color-info: #74a5ff;
+    /* The few warning and success tints taken from Tailwind's palette, darkened for the night page. */
+    --color-red-50: #2b1720;
+    --color-red-100: #4a1f27;
+    --color-red-200: #5c2630;
+    --color-amber-50: #2a2216;
+    --color-amber-100: #46351a;
+    --color-amber-200: #5a431e;
+    --color-green-50: #13261f;
+    --color-green-100: #1b3a2b;
+    --color-emerald-50: #10271f;
+    --color-lav: #262143;
+    --color-lav-ink: #b8acff;
+    --color-peach: #3a2119;
+    --color-peach-ink: #ffa488;
+    --color-mint: #14302a;
+    --color-mint-ink: #7fdcb9;
+    --color-sun: #352b12;
+    --color-sun-ink: #f0c45a;
+    --color-sky: #172840;
+    --color-sky-ink: #93b9ff;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 30px rgb(0 0 0 / 0.3);
+    --logo-day: none;
+    --logo-night: block;
+}
+
+/* Night: a solid status fill carrying white words (a toast's icon, a count, an alert mark) takes a deeper shade of its
+ * colour, so the words read at 4.5:1 (owner's decisions 2026-11-15). The night status colours above are light for
+ * words on the dark page and only 2.2-2.9:1 under white; one colour cannot do both, so the fill swaps locally. */
+:root[data-theme=dark] .text-white {
+    &.bg-bad { --color-bad: #c53030; }
+    &.bg-ok { --color-ok: #1f7a46; }
+    &.bg-warn { --color-warn: #a8560c; }
+}
+
+/* The clinic's two logos: the one for dark backgrounds at night and on a dark menu colour (shared/theme.ts). */
+.logo-day { display: var(--logo-day, block); }
+.logo-night { display: var(--logo-night, none); }
+
+/* The menu's default colour, dark around the light page (decisions/0347): shared/theme.ts menuTokens(DEFAULT_MENU)
+ * and menuTokens(DEFAULT_NIGHT_MENU), checked by server/test/theme.test.ts. `:where()` weighs nothing, so a clinic's
+ * own menu colour (the <style id="clinic-theme"> sent before this file) always wins. */
+:where([data-sidebar]) {
+    --color-surface: #1d2321;
+    --color-canvas: #2f3533;
+    --color-subtle: #383d3c;
+    --color-line: #3e4442;
+    --color-line-strong: #585d5a;
+    --color-ink: #eef1ee;
+    --color-muted: #b3b7b5;
+    --color-faint: #9a9f9c;
+    --color-brand-50: #193a37;
+    --color-brand-700: #63a6a1;
+    --logo-day: none;
+    --logo-night: block;
+}
+:where(:root[data-theme=dark] [data-sidebar]) {
+    --color-surface: #080b0a;
+    --color-canvas: #1c1f1e;
+    --color-subtle: #262827;
+    --color-line: #2d302e;
+    --color-line-strong: #484b4a;
+    --color-ink: #eef1ee;
+    --color-muted: #aeb1ae;
+    --color-faint: #929593;
+    --color-brand-50: #0a2926;
+    --color-brand-700: #63a6a1;
+}
+
+/* shadcn/ui variables with the platform's names and values, for components shared with Ortho Platform. */
+:root {
+    --background: #f4f1ea;
+    --foreground: #1a1f1d;
+    --card: #fffdf9;
+    --card-foreground: #1a1f1d;
+    --popover: #fffdf9;
+    --popover-foreground: #1a1f1d;
+    --primary: #0f766e;
+    --primary-hover: #115e59;
+    --primary-foreground: #ffffff;
+    --primary-subtle: #f0fdfa;
+    --brand: #1d2321;
+    --brand-hover: #2a312e;
+    --brand-foreground: #ffffff;
+    --secondary: #efebe3;
+    --secondary-foreground: #1a1f1d;
+    --muted: #efebe3;
+    --muted-foreground: #4f5853;
+    --disabled-foreground: #a39e95;
+    --accent: #efebe3;
+    --accent-foreground: #1a1f1d;
+    --destructive: #b91c1c;
+    --destructive-subtle: #fef2f2;
+    --success: #15803d;
+    --success-subtle: #f0fdf4;
+    --warning: #b45309;
+    --warning-subtle: #fffbeb;
+    --info: #1d4ed8;
+    --info-subtle: #eff6ff;
+    --border: #e8e2d7;
+    --input: #d4ccbf;
+    --ring: #0d9488;
+    --radius: 0.75rem;
+    --size-control-sm: 2rem;
+    --size-control-md: 2.25rem;
+    --size-control-lg: 2.75rem;
+    --size-row-dense: 2.5rem;
+    --size-row: 3rem;
+    --size-topbar: 3.5rem;
+    --size-sidebar: 16rem;
+}
+
+@layer base {
+    /* The family comes from Ortho Core's font setting (UI_FONT) through <html data-font> (Ortho Core's decisions/0039,
+       owner 2026-11-13). Each family has its own switch to Persian digits: Bonyade Koodak's is `ss01`, Nix's is `ss20`
+       (Nix's own `ss01` is a Lam-Alef alternate). Bonyade Koodak is the default when the attribute is missing or unknown. */
+    html { font-feature-settings: 'ss01'; font-synthesis-weight: none; }
+    html[data-font='nix'] { --font-sans: 'Nix', 'Vazirmatn', Tahoma, ui-sans-serif, system-ui, sans-serif; font-feature-settings: 'ss20'; }
+    body { @apply bg-canvas text-ink text-[14px] leading-6; }
+    /* Headings in Nix with its Persian digits, whatever family the body uses (decisions/0347). */
+    h1, h2, h3, .font-display { font-family: var(--font-display); font-feature-settings: 'ss20'; }
+    input, select, textarea, button { font: inherit; }
+    /* Native feel on phones (owner's decisions 2026-11-15): no grey flash on a tap (`press` gives the feedback), no
+       300 ms wait for a double-tap zoom, and a long press on a button does not select its words. Base layer, so a
+       utility such as `touch-none` or `select-text` still wins. */
+    html { -webkit-tap-highlight-color: transparent; }
+    a, button, input, select, textarea, label, summary, [role=button], [role=switch], [role=tab] { touch-action: manipulation; }
+    button, [role=button], [role=switch], [role=tab], .btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+    /* A grid with no column count of its own gets one column that may shrink. The browser's default
+     * implicit column is `auto`, which grows to the widest unbreakable child (a truncated name, three
+     * date selects), so a card spilled past a phone's edge; in RTL the spill goes left, where the page
+     * cannot even be scrolled to it (owner's report 2026-11-07, decisions/0240). Any grid-cols-* class
+     * is a utility and still wins over this base rule. */
+    .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* iOS zooms the page into any field whose text is under 16px and stays zoomed; on touch screens fields are 16px.
+ * Outside the layers on purpose: an unlayered rule outweighs every utility (`text-[13px]` on a field included). */
+@media (pointer: coarse) {
+    input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, textarea { font-size: 16px; }
+}
+
+/* Motion: short, and none at all for people who asked their device for less. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@utility pop-in { animation: pop-in 180ms var(--ease-out); }
+@utility rise-in { animation: rise-in 240ms var(--ease-out); }
+@utility fade-in { animation: fade-in 150ms ease-out; }
+@keyframes drawer-in { from { transform: translateX(100%); } }
+@utility drawer-in { animation: drawer-in 380ms var(--ease-drawer); }
+/* The same from the page's end (the left in Persian): side panels. */
+@keyframes drawer-in-end { from { transform: translateX(-100%); } }
+@utility drawer-in-end { animation: drawer-in-end 380ms var(--ease-drawer); }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@utility sheet-up { animation: sheet-up 480ms var(--ease-spring); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+@utility toast-in { animation: toast-in 420ms var(--ease-spring); }
+/* The dialog (ui.tsx Modal, owner's decisions 2026-11-15): pops in near the top on a computer and rises as a sheet on a
+ * phone, 280 ms on the drawer's curve with no overshoot (it is anchored to the bottom edge); it leaves in 200 ms. */
+@keyframes pop-out { to { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes sheet-down { to { transform: translateY(100%); } }
+dialog.modal { animation: pop-in 180ms var(--ease-out); }
+dialog.modal::backdrop { background: rgb(26 31 29 / 0.4); backdrop-filter: blur(2px); animation: fade-in 150ms ease-out; }
+dialog.modal[data-leaving] { animation: pop-out 200ms var(--ease-out) forwards; }
+dialog.modal[data-leaving]::backdrop { animation: fade-out 200ms ease-out forwards; }
+@media (width < 40rem) {
+    dialog.modal { animation: sheet-up 280ms var(--ease-drawer); }
+    dialog.modal[data-leaving] { animation: sheet-down 200ms var(--ease-drawer) forwards; }
+}
+/* It leaves faster than it came (owner's decisions 2026-11-15), from wherever a finger left it. */
+@keyframes toast-out { to { opacity: 0; transform: translateY(16px); } }
+@utility toast-out { animation: toast-out 160ms var(--ease-out) forwards; }
+/* «برگرداندن»'s time left, emptying over the toast's ten seconds (its duration set inline). */
+@keyframes drain { to { transform: scaleX(0); } }
+@utility toast-timer { animation: drain linear forwards; }
+
+/* A page's parts arrive one after another (decisions/0347): give each `enter` element its place with
+ * style={{ '--i': n }}; 20ms apart and never more than five steps, so a page is whole in about a third of a second.
+ * Kept this short after the owner found 0.26.0's page changes slow (2026-11-15): pages are opened all day. */
+@utility enter { animation: rise-in 240ms var(--ease-out) backwards; animation-delay: calc(min(var(--i, 0), 5) * 20ms); }
+
+/* Something one can open lifts a little under the pointer (only where a pointer hovers: no sticky lift on a phone). */
+@utility lift {
+    transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+    @media (hover: hover) { &:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -10px rgb(0 0 0 / 0.25); } }
+}
+
+/* A bar that fills from zero when it appears (paid of charged, progress): its own scaleX is where it stops. */
+@keyframes grow-x { from { transform: scaleX(0); } }
+@utility grow-x { animation: grow-x 900ms var(--ease-out) 150ms backwards; }
+
+/* A live dot: the next patient, a call in progress. */
+@keyframes ping { to { transform: scale(2.6); opacity: 0; } }
+@utility live-dot {
+    position: relative; width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: currentColor;
+    &::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: ping 1.8s var(--ease-out) infinite; }
+}
+
+/* Placeholder shape while a page part loads. */
+@keyframes shimmer { 50% { opacity: 0.55; } }
+@utility skeleton { @apply rounded-md bg-subtle; animation: shimmer 1.4s ease-in-out infinite; }
+
+@utility press {
+    transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+    &:active:not(:disabled) { transform: scale(0.97); }
+}
+
+/* A button whose visit is on its way (lib/busy.ts): untappable at once, a ring in place of its words after 150 ms. */
+@keyframes spin { to { transform: rotate(1turn); } }
+[data-busy] { cursor: progress; }
+[data-busy='spin'] { color: transparent !important; position: relative; }
+[data-busy='spin']::after {
+    content: ''; position: absolute; inset: 0; margin: auto; width: 1.1em; height: 1.1em; border-radius: 9999px;
+    border: 2px solid var(--busy-ink); border-inline-end-color: transparent; animation: spin 700ms linear infinite;
+}
+
+/* Day and night cross by a circle that spreads from the switch (lib/theme.ts); the browser's own fade is off. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Instant answer to a tap (owner's report 2026-10-27): Inertia marks the link whose visit is on its
+ * way with data-loading, so the menu item lights up at once instead of when the next page arrives. */
+.menu-link[data-loading] { background-color: var(--color-brand-50); color: var(--color-brand-700); }
+a[data-loading] { cursor: progress; }
+
+/*
+ * A part that opens and closes in place (owner's decisions 2026-11-15): put `disclose` on a wrapper with exactly one
+ * child and set `data-open={open}`. The height moves by the grid's row going from 0fr to 1fr, so no script measures
+ * anything; it opens in 200 ms and closes in 150 ms (exits shorter than entries, decisions/0347). While closed the
+ * child is `visibility: hidden`, so its links and fields leave the tab order and screen readers skip it. The child
+ * must carry any padding or border itself: the wrapper has to reach zero. Under reduced motion the rule above makes
+ * it instant.
+ */
+@utility disclose {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 150ms var(--ease-out), opacity 150ms var(--ease-out);
+    & > * { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s 150ms; }
+    &[data-open=true] {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        transition-duration: 200ms;
+        & > * { visibility: visible; transition-delay: 0s; }
+    }
+}
+
+/*
+ * A row that folds away once its task is ticked (owner's decisions 2026-11-15): `fold-away` on a wrapper with one
+ * child, and `data-done={done}`. It waits `--fold-delay` (250 ms, so the tick is seen) and closes in 200 ms; the list
+ * may drop the row on `transitionend` or leave it folded. Like `disclose`, padding belongs to the child. A table row
+ * cannot be a grid: fold the cell's content instead.
+ */
+@utility fold-away {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 200ms var(--ease-out), opacity 200ms var(--ease-out);
+    & > * { min-height: 0; overflow: hidden; }
+    &[data-done=true] {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition-delay: var(--fold-delay, 250ms);
+        & > * { visibility: hidden; transition: visibility 0s calc(var(--fold-delay, 250ms) + 200ms); }
+    }
+}
+
+/*
+ * A small control's tap area grows to 44×44 px on touch screens without changing how it looks (owner's decisions
+ * 2026-11-15; WCAG 2.5.5 and Apple's 44 pt): an invisible ::after centred on it. A control not already placed
+ * absolute, fixed or sticky becomes `relative`, so the area is centred on the control itself.
+ */
+@utility hit {
+    @media (pointer: coarse) {
+        &:not(.absolute, .fixed, .sticky) { position: relative; }
+        &::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 2.75rem); height: max(100%, 2.75rem); translate: -50% -50%; }
+    }
+}
+
+@utility card {
+    @apply bg-surface border border-line rounded-[var(--radius-card)] shadow-card;
+}
+
+@utility input {
+    @apply w-full rounded-xl border border-field bg-surface px-3 py-2 text-ink placeholder:text-faint
+            focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:bg-canvas;
+}
+
+@utility label {
+    @apply block text-[13px] font-medium text-muted mb-1;
+}
+
+@utility btn {
+    @apply press inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 font-medium
+            disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap;
+}
+
+@utility btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-hover;
+}
+
+@utility btn-secondary {
+    @apply btn bg-surface text-ink border border-line-strong/70 shadow-[0_1px_0_rgb(0_0_0/0.03)] hover:bg-subtle;
+}
+
+@utility btn-danger {
+    @apply btn bg-surface text-bad border border-line-strong/70 hover:bg-peach;
+}
+
+@utility btn-ghost {
+    @apply btn hit text-muted hover:bg-canvas hover:text-ink px-2;
+}
+
+@utility data-table {
+    @apply w-full text-right;
+    & th { @apply text-[12px] font-medium text-faint px-4 py-2.5 border-b border-line; }
+    & tbody tr { @apply transition-colors duration-150; }
+    @media (hover: hover) { & tbody tr:hover { @apply bg-subtle/60; } }
+    & td { @apply px-4 py-3 border-b border-line align-middle; }
+}
+
+@utility ltr {
+    direction: ltr; unicode-bidi: plaintext;
+}
+
+
+@layer base {
+    input.ltr, textarea.ltr { font-feature-settings: normal; }
+}
+

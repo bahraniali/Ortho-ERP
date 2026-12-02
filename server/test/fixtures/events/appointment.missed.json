@@ -1,0 +1,12 @@
+{
+  "type": "appointment.missed",
+  "schema_version": 1,
+  "subject_type": "appointment",
+  "subject_id": 12,
+  "patient_id": 5,
+  "payload": {
+    "appointment_type": "adjust",
+    "day": "2026-11-10",
+    "stage_instance_id": 31
+  }
+}

@@ -1,0 +1,35 @@
+# The cloud mirror of one desktop clinic (decisions/0366), made by deploy/mirror/new-mirror.sh: the cloud app's
+# release with the mirror's own .env, database and storage under /srv/ortho-clinic-mirrors/<name>.
+# Restart=always: after pairing the app writes the clinic's APP_KEY into its .env and exits with status 0 to be
+# started again with it.
+[Unit]
+Description=Ortho Clinic cloud mirror %i
+After=network-online.target mariadb.service mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orthoclinic
+Group=orthoclinic
+UMask=0077
+WorkingDirectory=/srv/ortho-clinic/current/server
+Environment=NODE_ENV=production
+Environment=ENV_FILE=/srv/ortho-clinic-mirrors/%i/config/.env
+ExecStart=/opt/ortho-clinic-node/bin/node /srv/ortho-clinic/current/server/dist/main.js
+Restart=always
+RestartSec=3
+TimeoutStopSec=30
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/srv/ortho-clinic-mirrors/%i
+
+[Install]
+WantedBy=multi-user.target

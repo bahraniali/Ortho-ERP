@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Application resources: WinUI's controls and the clinic's primary colours (the primary colour token of client/src/app.css). -->
+<Application
+    x:Class="OrthoClinic.Desktop.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="ClinicPrimaryBrush" Color="#0F766E" />
+            <SolidColorBrush x:Key="ClinicWarningBrush" Color="#B45309" />
+            <SolidColorBrush x:Key="ClinicErrorBrush" Color="#B91C1C" />
+            <SolidColorBrush x:Key="ClinicMutedBrush" Color="#6B7280" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

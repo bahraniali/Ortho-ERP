@@ -102,6 +102,16 @@ export async function startingInstructions(clinicId: number, patientId: number, 
 }
 
 /**
+ * Keep the list ORTHO Lab answered the attach call with, when the clinic sent none: the lab's defaults for a lab
+ * order's service (the lab's decisions/0018, owner's ask 2026-12-15), so the clinic shows what the patient reads
+ * and the doctor edits it here. A list the clinic sent, or a missing answer (an older lab), changes nothing.
+ */
+export async function adoptLabStartingList(clinicId: number, patientId: number, sent: Instruction[], answered: Instruction[] | undefined, by: number | null): Promise<void> {
+    if (sent.length || !answered?.length) return;
+    await replaceLocal(clinicId, patientId, answered.slice(0, MAX_INSTRUCTIONS), by);
+}
+
+/**
  * Send a patient's whole list to ORTHO Lab, after a change made here (a signed session's advice, decisions/0289).
  * Result: `sent`, `not_in_app` (nothing to do) or `failed` (logged without the text; the staff's next save of
  * the list sends it whole again, decisions/0020). Never throws for the lab's failures.

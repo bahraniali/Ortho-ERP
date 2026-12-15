@@ -7,7 +7,7 @@ import type { AuthUser } from '../identity/users.js';
 import { lab, LabError, LabUnavailable } from '../lab/client.js';
 import { labActorFor } from './actor.js';
 import { appAdviceOfPatient, appTypeOfPatient } from '../services/treatmentAdvice.js';
-import { startingInstructions } from './instructions.js';
+import { adoptLabStartingList, startingInstructions, type Instruction } from './instructions.js';
 import { coreDecides } from './modules.js';
 import { appBillingBlocked, noteActive } from './usage.js';
 
@@ -165,7 +165,7 @@ export async function attachPatient(user: AuthUser, patientId: number, input: un
     const billing = coreDecides(core_account_id) ? 'clinic' : 'lab';
     const actor = await labActorFor(user);
     const instructions = await startingInstructions(clinicId, p.id, await appAdviceOfPatient(clinicId, p.id), user.id);
-    let r: { account_id: number; invited: boolean; tier: string; lab_case?: boolean };
+    let r: { account_id: number; invited: boolean; tier: string; lab_case?: boolean; instructions?: Instruction[] };
     try {
         r = await lab(actor).post('/patients/attach', { clinic_patient_id: p.id, mobile: p.mobile, name: `${p.first_name} ${p.last_name}`, locale: 'fa', treatment_type: plan.treatment_type, plan, billing, instructions });
     } catch (e) {
@@ -177,6 +177,7 @@ export async function attachPatient(user: AuthUser, patientId: number, input: un
         .where('id', '=', p.id)
         .execute();
     await noteActive(clinicId, p.id, !!r.lab_case);
+    await adoptLabStartingList(clinicId, p.id, instructions, r.instructions, user.id);
     await audit('app.attached', { type: 'patient', id: p.id }, { account_id: r.account_id, treatment_type: plan.treatment_type, invited: r.invited, tier: r.tier });
     return r;
 }

@@ -197,7 +197,8 @@ README
   mkdir -p "$d/installer"
   cp "$rel" "$rel.sha256" "$(dirname "$rel")/release-requires.json" "$(dirname "$rel")/deps.json" "$d/"
   cp -R "$src/deploy/install-clinic.sh" "$src/deploy/ortho-clinic-backup.sh" "$src/deploy/ortho-clinic-restore-drill.sh" "$src/deploy/ortho-health-watch.sh" \
-    "$src/deploy/ortho-clinic-update.sh" "$src/deploy/ortho-clinic-git-update.sh" "$src/deploy/release-keys.pem" "$src/deploy/systemd" "$d/installer/"
+    "$src/deploy/ortho-clinic-update.sh" "$src/deploy/ortho-clinic-git-update.sh" "$src/deploy/ortho-clinic-bluegreen.sh" \
+    "$src/deploy/release-keys.pem" "$src/deploy/systemd" "$src/deploy/mirror" "$d/installer/"
   cp "$src/docs/operations/install.md" "$d/installer/README.md"
   cp "$src/docs/releases/$VERSION.md" "$d/NOTES.md"
   echo "$source" > "$d/SOURCE"

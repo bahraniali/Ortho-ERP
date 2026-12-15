@@ -185,4 +185,18 @@ describe('the patient app module', () => {
         expect((await db().selectFrom('audit_logs').select('id').where('action', '=', 'app.detached').where('subject_id', '=', mina).execute())).toHaveLength(1);
         expect((await reception.delete(`/patients/${mina}/app`)).status).toBe(422);
     });
+
+    it('keeps the lab\'s default instructions a lab order\'s patient starts with, so the clinic shows what the patient reads', async () => {
+        const id = Number((await db().insertInto('patients').values({ clinic_id: w.clinicId, first_name: 'نگار', last_name: 'امینی', mobile: '09350000009' }).executeTakeFirstOrThrow()).insertId);
+        const defaults = [{ title: 'تعویض الاینر', body: 'هر دو هفته الاینر بعدی را بگذارید.' }];
+        fakeLab.store.set('serviceInstructions', defaults);
+        try {
+            const r = await (await w.as(w.owner)).post(`/patients/${id}/app`, { treatment_type: 'fixed', brush_minutes: 2 });
+            expect(r.status).toBe(303);
+        } finally {
+            fakeLab.store.delete('serviceInstructions');
+        }
+        const local = await db().selectFrom('patient_instructions').select(['title', 'body']).where('patient_id', '=', id).orderBy('position').execute();
+        expect(local).toEqual(defaults);
+    });
 });

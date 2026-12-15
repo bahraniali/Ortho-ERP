@@ -181,6 +181,10 @@ export default function PatientShow({ patient, guardians, documents, treatments,
     };
     const treatmentOf = (id: number | null) => treatments.find((t) => t.id === id);
     const light = !patient.file_no;
+    // A lab doctor's clinic (lab on, «مطب کامل» off, decisions/0035 and 0380): the record serves lab orders, visits and
+    // the app; treatments, plans, letters and consultations are the full clinic's and stay out of sight
+    // (owner's launch plan 2026-12-15).
+    const labOnly = !modules?.clinic && !!modules?.lab;
     // Retainers follow orthodontics: the card only where the practice works in it (decisions/0280).
     const ortho = useBranch('ortho');
     const fileGaps: FileGaps = { nationalCode: !patient.national_code, medical: !medical.complete, guardian: (years(patient.birth_date) ?? 99) < 18 && guardians.length === 0 };
@@ -191,7 +195,8 @@ export default function PatientShow({ patient, guardians, documents, treatments,
         { key: 'documents', label: 'مدارک', count: documents.length },
         ...(plans || payments || ledger ? [{ key: 'money', label: 'مالی' }] : []),
         // A consultee's light record has no app or instructions yet (decisions/0135).
-        ...(light ? [] : [{ key: 'app', label: 'اپلیکیشن و دستورها' }]),
+        // A lab doctor's patient never starts a treatment here, so the app is offered without a file number.
+        ...(light && !labOnly ? [] : [{ key: 'app', label: 'اپلیکیشن و دستورها' }]),
     ];
     const [tab, pick] = useTab(tabs, (key) => /^t\d+$/.test(key) && !!treatmentOf(Number(key.slice(1))));
     const current = tab.startsWith('t') ? treatmentOf(Number(tab.slice(1))) : undefined;
@@ -233,10 +238,10 @@ export default function PatientShow({ patient, guardians, documents, treatments,
     // The header's actions in their desktop order; `phoneFirst` names the two a phone keeps beside «بیشتر».
     const headerActions = ([
         can('appointments.manage') && { key: 'book', label: 'نوبت', icon: <CalendarPlus size={18} />, onClick: () => setBooking('free') },
-        consultAction,
-        (!!letter_templates.length || !!letter_work) && { key: 'letter', label: 'نامه', icon: <FileText size={18} />, onClick: () => setWriting(true) },
-        (can('offers.manage') || can('treatments.manage')) && { key: 'plan', label: 'پروندهٔ درمان', icon: <ListCheck size={18} />, href: route('plans.show', patient.id) },
-        can('treatments.manage') && { key: 'start', label: 'شروع درمان', icon: <Play size={18} />, onClick: () => setStarting({ serviceId: null, offerId: null }), tone: 'primary' },
+        !labOnly && consultAction,
+        !labOnly && (!!letter_templates.length || !!letter_work) && { key: 'letter', label: 'نامه', icon: <FileText size={18} />, onClick: () => setWriting(true) },
+        !labOnly && (can('offers.manage') || can('treatments.manage')) && { key: 'plan', label: 'پروندهٔ درمان', icon: <ListCheck size={18} />, href: route('plans.show', patient.id) },
+        !labOnly && can('treatments.manage') && { key: 'start', label: 'شروع درمان', icon: <Play size={18} />, onClick: () => setStarting({ serviceId: null, offerId: null }), tone: 'primary' },
         can('patients.manage') && { key: 'edit', label: 'ویرایش پرونده', icon: <Pencil size={18} />, href: route('patients.edit', patient.id), tone: 'icon' },
     ] as Array<HeaderAction | false | null>).filter((a): a is HeaderAction => !!a);
     const onPhone = phoneFirst(headerActions);
@@ -312,7 +317,8 @@ export default function PatientShow({ patient, guardians, documents, treatments,
                 {tab === 'summary' && (
                     <div className="grid gap-5 lg:grid-cols-3">
                         <div className="grid content-start gap-5 lg:col-span-2">
-                            {treatments.length === 0 && processes.length === 0 && (
+                            {labOnly && lab && <LabOrdersCard patientId={patient.id} orders={lab.orders} documents={documents} canOrder={lab.can_order} services={lab_services ?? []} />}
+                            {!labOnly && treatments.length === 0 && processes.length === 0 && (
                                 <Card>
                                     <EmptyState title="درمان فعالی ندارد." action={<span className="flex flex-wrap justify-center gap-2">{can('treatments.manage') && <button type="button" className="btn-primary" onClick={() => setStarting({ serviceId: null, offerId: null })}><Play size={18} />شروع درمان</button>}{consultButton}</span>}>
                                         با شروع یک خدمت، مراحل آن (قرارداد، ویزیت‌ها، تأییدها) به ترتیب باز می‌شوند.
@@ -332,10 +338,10 @@ export default function PatientShow({ patient, guardians, documents, treatments,
                                     <span className="text-brand-700">دیدن چارت</span><ChevronLeft size={16} className="text-faint" />
                                 </button>
                             )}
-                            {lab && lab.orders.length > 0 && <LabStepLine orders={lab.orders} onMore={() => pick('documents')} />}
-                            <Suspense fallback={null}><OffersCard patientId={patient.id} offers={offers} canOffer={can('offers.manage') && !!modules?.clinic} canStart={can('treatments.manage')} onStart={(serviceId, offerId) => setStarting({ serviceId, offerId })} /></Suspense>
+                            {!labOnly && lab && lab.orders.length > 0 && <LabStepLine orders={lab.orders} onMore={() => pick('documents')} />}
+                            {!labOnly && <Suspense fallback={null}><OffersCard patientId={patient.id} offers={offers} canOffer={can('offers.manage') && !!modules?.clinic} canStart={can('treatments.manage')} onStart={(serviceId, offerId) => setStarting({ serviceId, offerId })} /></Suspense>}
                             <MedicalCard patientId={patient.id} medical={medical} canEdit={can('patients.manage')} canReview={can_review_medical} />
-                            {light && (
+                            {light && !labOnly && (
                                 <p className="rounded-2xl bg-sky px-4 py-3 text-[13px] text-sky-ink" role="note">
                                     پروندهٔ سبک: این فرد فقط برای مشاوره آمده است. با شروع اولین درمان، شمارهٔ پرونده می‌گیرد و بخش‌های کامل پرونده باز می‌شود.
                                 </p>
@@ -406,7 +412,7 @@ export default function PatientShow({ patient, guardians, documents, treatments,
                             {(can('patients.manage') || can('stages.work')) && <Suspense fallback={null}><SensorCaptureCard patientId={patient.id} /></Suspense>}
                             {(can('patients.manage') || can('stages.work')) && <Suspense fallback={null}><PenNoteCard patientId={patient.id} /></Suspense>}
                             {can('clinical.draft') && auth?.clinic?.isClinician && <Suspense fallback={null}><PrescriptionCard patientId={patient.id} /></Suspense>}
-                            {lab && <LabOrdersCard patientId={patient.id} orders={lab.orders} documents={documents} canOrder={lab.can_order} services={lab_services ?? []} />}
+                            {lab && !labOnly && <LabOrdersCard patientId={patient.id} orders={lab.orders} documents={documents} canOrder={lab.can_order} services={lab_services ?? []} />}
                         </div>
                     </div>
                 )}

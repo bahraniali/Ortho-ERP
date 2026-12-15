@@ -138,7 +138,7 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 ## Schema and decisions — [map/history.md](map/history.md)
 
 - [Migrations](map/history.md#migrations) (202, server/migrations): number and first comment line; newest 0317.
-- [Decisions](map/history.md#decisions) (331, docs/decisions): number and title; newest 0379.
+- [Decisions](map/history.md#decisions) (333, docs/decisions): number and title; newest 0381.
 
 ## Missing headers (0 modules without a header block; server/test/map.test.ts fails while any is listed)
 

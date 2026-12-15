@@ -3061,7 +3061,8 @@
         "account_id": 1,
         "invited": true,
         "tier": "full",
-        "lab_case": false
+        "lab_case": false,
+        "instructions": []
       }
     },
     {

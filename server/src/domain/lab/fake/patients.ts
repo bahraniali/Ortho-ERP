@@ -1,6 +1,6 @@
 /**
  * The fake lab's `/patients` (docs/lab-api.md): in-memory accounts keyed by mobile. Tests read them
- * through `fakeAccounts()` and flip `fakeLab.state('capacityFull', () => false)` to get `409 no_capacity`.
+ * through `fakeAccounts()` and flip `fakeLab.state('capacityFull', () => false)` to get `409 no_capacity`; set `serviceInstructions` to the lab's defaults a lab order's patient starts with.
  * Pairing codes (`POST /patients/:account/pair-code`) are made up from the account id, never random, so tests can predict them.
  * Plans are type-checked like the real lab's `planSchema` (numeric elastics, retainer stages), because a fake that took
  * anything hid a contract mismatch until the phase-4 end-to-end run (2026-10-26).
@@ -147,10 +147,13 @@ export function registerPatients(f: FakeLab): void {
         a.plan_source = 'clinic';
         a.billed_by_clinic = clinicPays;
         if (Array.isArray(b.instructions)) a.instructions = b.instructions as FakeAccount['instructions'];
+        // The real lab starts a lab order's patient with the service's defaults when the clinic sent none (its decisions/0018).
+        const defaults = f.state<Array<{ title: string; body: string }>>('serviceInstructions', () => []);
+        if (!a.instructions?.length && defaults.length) a.instructions = defaults;
         a.invited = a.invited || invited;
         a.finished_at = null;
         a.log.push({ method: 'POST', path: '/patients/attach', body: b });
-        return { account_id: a.account_id, invited, tier: 'full', lab_case: false };
+        return { account_id: a.account_id, invited, tier: 'full', lab_case: false, instructions: a.instructions ?? [] };
     });
 
     f.on('GET', '/patients/:account', ({ actor, params }) => {

@@ -64,6 +64,27 @@ describe('modules', () => {
         expect((await (await w.as(w.otherOwner)).page('/calendar')).status).toBe(200);
     });
 
+    it('lets a lab doctor\'s clinic book a patient\'s next visit from the record while the calendar stays closed', async () => {
+        await db().updateTable('clinics').set({ app_first: 1, lab_free_at: new Date(), lab_free_reason: 'lab_doctor' }).where('id', '=', w.clinicId).execute();
+        resetModuleCache();
+        const owner = await w.as(w.owner);
+        expect((await owner.page('/calendar')).status).toBe(403);
+        const type = await w.typeId('adjustment');
+        const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+        const patient = await w.patient();
+        const from = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+        const slots = await owner.json(`/calendar/slots?type=${type}&from=${from}&to=${from}`);
+        expect(slots.status).toBe(200);
+        const day = (slots.body as { day: string; slots: { start: number }[] }[]).find((d) => d.slots.length);
+        expect(day).toBeDefined();
+        const booked = await owner.post('/appointments', { patient_id: patient, appointment_type_id: type, day: day!.day, start: hhmm(day!.slots[0].start) });
+        expect([302, 303]).toContain(booked.status);
+        expect(await db().selectFrom('appointments').select('id').where('patient_id', '=', patient).executeTakeFirst()).toBeDefined();
+        await db().updateTable('clinics').set({ lab_free_at: null, lab_free_reason: null }).where('id', '=', w.clinicId).execute();
+        resetModuleCache();
+        expect((await (await w.as(w.owner)).json(`/calendar/slots?type=${type}&from=${from}&to=${from}`)).status).toBe(403);
+    });
+
     it('turns a free module on from the clinic and refuses a priced one', async () => {
         const owner = await w.as(w.owner);
         expect((await (await w.as(w.reception)).page('/settings/modules')).status).toBe(403);

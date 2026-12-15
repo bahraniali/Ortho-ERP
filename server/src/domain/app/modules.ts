@@ -17,7 +17,9 @@
  * clinic's calendar off under it would break a running practice.
  * A local reason can turn a module on at no charge over Core's answer: `clinics.lab_free_at` (reason
  * `lab_doctor`) keeps the lab module on for a doctor who only works with ORTHO Lab (owner's decision
- * 2026-10-25, decisions/0035): their clinic must never need a paid Core package to see their cases.
+ * 2026-10-25, decisions/0035): their clinic must never need a paid Core package to see their cases. It keeps the
+ * patient-app module on too (owner's launch plan 2026-12-15, decisions/0380): the lab charges nothing for a patient
+ * it has an order for, and still asks its app package for any other patient.
  *
  * Guarantees: with LAB_DRIVER=off, app and lab are off whatever Core or the row says; an outage at
  * Core with nothing cached never locks the full clinic (a practice must keep working).
@@ -184,10 +186,10 @@ async function switchedModules(row: ModuleRow): Promise<Modules> {
     const fullClinicAlways = !row.app_first;
     const labFree = labEnabled() && !!row.lab_free_at;
     const fromCore = coreDecides(row.core_account_id) ? await coreModulesOf(row.core_account_id) : null;
-    if (!fromCore) return { ...local, lab: local.lab || labFree, clinic: true, ortho_ir: false, space: false };
+    if (!fromCore) return { ...local, app: local.app || labFree, lab: local.lab || labFree, clinic: true, ortho_ir: false, space: false };
     const on = (key: string) => fromCore.some((m) => m.key === key && m.state === 'active');
     return {
-        app: labEnabled() && on('app'),
+        app: labFree || (labEnabled() && on('app')),
         lab: labFree || (labEnabled() && on('lab')),
         clinic: fullClinicAlways || on('clinic'),
         ortho_ir: on('ortho_ir'),
@@ -197,12 +199,12 @@ async function switchedModules(row: ModuleRow): Promise<Modules> {
 
 /**
  * Core's module list as the clinic's «امکانات» page shows it: with a free lab module
- * (`lab_free_at`), the lab row reads active `via: 'lab_free'` and has nothing to buy, so the doctor
+ * (`lab_free_at`), the lab and patient-app rows read active `via: 'lab_free'` and have nothing to buy, so the doctor
  * is never offered a package for what they already have free (decisions/0035).
  */
 export function withLocalReasons(modules: CoreModule[], labFree: boolean): CoreModule[] {
     if (!labFree) return modules;
-    return modules.map((m) => (m.key === 'lab' && m.state !== 'active' ? { ...m, state: 'active', via: 'lab_free', prices: [], plan: null, ends_at: null } : m));
+    return modules.map((m) => ((m.key === 'lab' || m.key === 'app') && m.state !== 'active' ? { ...m, state: 'active', via: 'lab_free', prices: [], plan: null, ends_at: null } : m));
 }
 
 /** Save the clinic's own switches (used only while Core does not decide). */

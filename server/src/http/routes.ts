@@ -98,7 +98,7 @@ import { registerActivateCloudRoutes } from './routes/desktop/activateCloud.js';
 import { registerCloudToDesktopRoutes } from './routes/desktop/cloudToDesktop.js';
 import { registerWindowsBackupRoutes } from './routes/desktop/windowsBackup.js';
 import * as knowledge from './controllers/knowledge.js';
-import { auth as signedIn, guest, needsBranch, needsModule, permission, portalAuth, portalGuest, routes, throttle, upload, uploadArchive } from './router.js';
+import { auth as signedIn, guest, needsAnyModule, needsBranch, needsModule, permission, portalAuth, portalGuest, routes, throttle, upload, uploadArchive } from './router.js';
 
 /** Every route: path, name (for route() on both sides), middleware and handler. */
 export function registerRoutes(router: Router): void {
@@ -486,18 +486,20 @@ export function registerRoutes(router: Router): void {
         a.put('/lab/preferences', 'lab.preferences', needsInternet, permission('patients.view'), labDesk.preferences);
         a.post('/lab/support', 'lab.support', needsInternet, permission('patients.view'), throttle(10, 10), labDesk.support);
 
+        // The booking form on a patient's record also works for a lab doctor's clinic (needsAnyModule); the calendar does not.
+        const visitsFromRecord = needsAnyModule('clinic', 'lab');
         a.get('/calendar', 'calendar', needsModule('clinic'), permission('appointments.view'), calendar.show);
-        a.get('/calendar/slots', 'calendar.slots', needsModule('clinic'), permission('appointments.view'), calendar.slots);
-        a.get('/calendar/doctors', 'calendar.doctors', needsModule('clinic'), permission('appointments.view'), calendar.doctors);
+        a.get('/calendar/slots', 'calendar.slots', visitsFromRecord, permission('appointments.view'), calendar.slots);
+        a.get('/calendar/doctors', 'calendar.doctors', visitsFromRecord, permission('appointments.view'), calendar.doctors);
         // «پروفایل پزشک» (decisions/0218): whoever sees the calendar sees who the doctors are and what waits on them.
         a.get('/doctors/:staff', 'doctors.show', needsModule('clinic'), permission('appointments.view'), doctors.show);
-        a.post('/appointments', 'appointments.store', needsModule('clinic'), permission('appointments.manage'), calendar.store);
-        a.get('/appointments/consultation.json', 'appointments.consultation', needsModule('clinic'), permission('appointments.manage'), consultations.quote);
-        a.post('/appointments/undo', 'appointments.undo', needsModule('clinic'), permission('appointments.manage'), calendar.undo);
-        a.post('/appointments/:appointment/status', 'appointments.status', needsModule('clinic'), permission('appointments.manage'), calendar.status);
+        a.post('/appointments', 'appointments.store', visitsFromRecord, permission('appointments.manage'), calendar.store);
+        a.get('/appointments/consultation.json', 'appointments.consultation', visitsFromRecord, permission('appointments.manage'), consultations.quote);
+        a.post('/appointments/undo', 'appointments.undo', visitsFromRecord, permission('appointments.manage'), calendar.undo);
+        a.post('/appointments/:appointment/status', 'appointments.status', visitsFromRecord, permission('appointments.manage'), calendar.status);
         a.get('/appointments/:appointment/outcomes', 'appointments.outcomes', needsModule('clinic'), permission('appointments.view'), calendar.outcomes);
         a.post('/appointments/:appointment/complete', 'appointments.complete', needsModule('clinic'), permission('stages.work'), calendar.complete);
-        a.post('/appointments/:appointment/move', 'appointments.move', needsModule('clinic'), permission('appointments.manage'), calendar.move);
+        a.post('/appointments/:appointment/move', 'appointments.move', visitsFromRecord, permission('appointments.manage'), calendar.move);
         a.get('/today', 'today', needsModule('clinic'), permission('appointments.view'), visits.today);
         a.get('/today/stamp.json', 'today.stamp', needsModule('clinic'), permission('appointments.view'), visits.stamp);
         a.get('/prep', 'prep', needsModule('clinic'), permission('appointments.view'), visits.prep);

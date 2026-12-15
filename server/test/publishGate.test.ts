@@ -17,4 +17,15 @@ describe('publish-release.sh test gate', () => {
         expect(build).toBeGreaterThan(gate);
         expect(script).not.toMatch(/--no-tests|--skip-tests|SKIP_TESTS/);
     });
+
+    // 0.28.0's installer folder lacked the blue-green script install-clinic.sh asks for, so a first install on a
+    // fresh server stopped at "Missing …/ortho-clinic-bluegreen.sh" (seen on our own server, 2026-12-14).
+    it('copies into installer/ every file install-clinic.sh requires', () => {
+        const installer = fs.readFileSync(path.resolve(__dirname, '../../deploy/install-clinic.sh'), 'utf8');
+        const check = installer.split('\n').find((line) => line.startsWith('for f in "$HERE/ortho-clinic-update.sh"')) ?? '';
+        const required = [...check.matchAll(/\$HERE\/([^"/]+)/g)].map((m) => m[1]);
+        expect(required).toContain('ortho-clinic-bluegreen.sh');
+        const copy = script.slice(script.indexOf('mkdir -p "$d/installer"'), script.indexOf('$d/installer/README.md'));
+        for (const file of required) expect(copy).toContain(`$src/deploy/${file}`);
+    });
 });

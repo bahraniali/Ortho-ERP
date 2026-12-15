@@ -108,11 +108,27 @@ export function needsModule(name: ModuleName): RequestHandler {
  * list's, decisions/0341). Errors: rejects with HttpError 403 (with where to turn the module on).
  */
 export async function checkModule(req: Request, name: ModuleName): Promise<void> {
+    await checkAnyModule(req, [name]);
+}
+
+/**
+ * The clinic must have at least one of these modules; the first one names the module the refusal points to.
+ * Used where a lighter side shares a step of the full clinic: a lab doctor's clinic (lab module, full clinic off)
+ * books, moves and cancels its patients' visits from the patient's record, while the calendar and the day's desk
+ * stay the full clinic's (owner's launch plan 2026-12-15: one patient record, lighter until «مطب کامل»).
+ */
+export function needsAnyModule(...names: ModuleName[]): RequestHandler {
+    return (req, _res, next) => {
+        checkAnyModule(req, names).then(() => next(), next);
+    };
+}
+
+async function checkAnyModule(req: Request, names: ModuleName[]): Promise<void> {
     // Staff, or a patient in the portal (booking there is part of the full clinic too).
     const clinicId = req.authUser?.clinic?.clinicId ?? req.portal?.clinicId;
     if (!clinicId) throw new HttpError(403);
     const modules = await requestModules(req);
-    if (!modules[name]) throw new HttpError(403, `این بخش با امکان «${MODULE_LABELS[name]}» باز می‌شود. مدیر مطب می‌تواند آن را در «امکانات» فعال کند.`);
+    if (!names.some((n) => modules[n])) throw new HttpError(403, `این بخش با امکان «${MODULE_LABELS[names[0]]}» باز می‌شود. مدیر مطب می‌تواند آن را در «امکانات» فعال کند.`);
 }
 
 /**

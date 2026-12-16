@@ -6,7 +6,8 @@
  * (Ortho-core server/src/domain/apps/settingsSchema.ts, slug `clinic`): SMS, ZarinPal sandbox, the
  * lab, Space and Ortho.ir links, the patient app's links (decisions/0033) and the session lifetime;
  * and, for every app, `UI_FONT`, the font family the team picked (Core's decisions/0039); and the backup defaults
- * (`BACKUP_*`, decisions/0342). Each key is the environment variable the clinic
+ * (`BACKUP_*`, decisions/0342); and `CORE_SIGN_IN`, so the team switches shared sign-in from Core's panel
+ * without SSH, and `SIGN_IN_PAGE`, the sign-in page's texts (owner's asks 2026-12-16, decisions/0382). Each key is the environment variable the clinic
  * already reads, so a value from Core simply stands where `.env`'s would.
  *
  * Rules it guarantees:
@@ -133,9 +134,16 @@ const KEYS: SettingKey[] = [
     // Ortho Smile's signed calls (decisions/0037): the team sets the same key in Smile's and the clinic's settings in Core.
     { key: 'SMILE_URL', live: true, read: () => config.smile.url, write: (v) => void (config.smile.url = String(v)), parse: url },
     { key: 'SMILE_SECRET', live: true, read: () => config.smile.secret, write: (v) => void (config.smile.secret = String(v)), parse: sharedKey },
+    // Shared sign-in (decisions/0382): the team switches it from Core's panel, since the installer leaves it off and
+    // the owner's one password must open every app (owner's report 2026-12-16). Live: coreSignInEnabled() reads it per call.
+    { key: 'CORE_SIGN_IN', live: true, read: () => config.core.signIn, write: (v) => void (config.core.signIn = v === true), parse: flag },
     // The font family of every Ortho app, chosen once in Core (Core's decisions/0039). An unknown family falls
     // back to the default instead of refusing the set, so a family Core adds later never blocks the other keys.
     { key: 'UI_FONT', live: true, read: () => config.uiFont, write: (v) => void (config.uiFont = uiFontOf(v)), parse: (v) => ({ ok: true, value: uiFontOf(v) }) },
+    // The sign-in page's texts, the same JSON for every app (decisions/0382). Never refused: anything that is not a
+    // JSON string is kept as '' (all defaults) and shared/signInPage.ts falls back field by field, so a text the team
+    // mistypes can never hold back the other keys.
+    { key: 'SIGN_IN_PAGE', live: true, read: () => config.signInPage, write: (v) => void (config.signInPage = String(v)), parse: (v) => ({ ok: true, value: typeof v === 'string' ? v.trim() : '' }) },
     // Clinic backups (decisions/0342): the server's defaults; each clinic may set its own hour and retention.
     { key: 'BACKUP_ENABLED', live: true, read: () => config.backup.enabled, write: (v) => void (config.backup.enabled = v === true), parse: flag },
     { key: 'BACKUP_HOUR', live: true, read: () => config.backup.hour, write: (v) => void (config.backup.hour = Number(v)), parse: whole(0, 23) },

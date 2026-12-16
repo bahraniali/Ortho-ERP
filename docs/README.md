@@ -88,6 +88,10 @@ it is stale. The table below is the overview.
   by managers or changed in «حساب من» go to Core (`coreAccounts.ts`); `login-link` on the server
   is the break-glass way in while Core is down (`loginLinks.ts`). Never edit `server/src/kit`:
   it is Core's, re-synced with Core's `kit/scripts/sync.mjs`.
+- **Shared sign-in and the sign-in page from Core.** Core may switch `CORE_SIGN_IN` live and the heartbeat reports
+  `core_sign_in` (off/ok/bad); Core's `SIGN_IN_PAGE` sets the page's texts, resolved by `shared/signInPage.ts`. The
+  staff sign-in is drawn by `Layouts/SignInLayout.tsx` with the night panel `Components/auth/NightPanel.tsx`
+  (decisions/0382).
 - **Sign-in without Core (desktop).** On the desktop edition a Core-linked user signs in with a 30-day
   offline verifier while Core cannot be reached (`domain/identity/offlineSignIn.ts`, decisions/0359);
   a desktop-only clinic keeps `CORE_SIGN_IN` off and uses local passwords.

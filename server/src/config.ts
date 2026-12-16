@@ -96,6 +96,11 @@ export const config = {
     /** The font family of every page (lib/uiFont.ts); Ortho Core's `UI_FONT` setting replaces it. */
     uiFont: uiFontOf(str('UI_FONT')),
     /**
+     * The sign-in page's texts as one JSON string (shared/signInPage.ts, decisions/0382); Ortho Core's `SIGN_IN_PAGE`
+     * replaces it. Empty = the app's own defaults.
+     */
+    signInPage: str('SIGN_IN_PAGE'),
+    /**
      * Send Server-Timing (request and database time, query count) to signed-in staff
      * (http/timing.ts, decisions/0237). Off in production unless the operator turns it on: the
      * numbers describe the server's work, which only developers and the operator need, and every

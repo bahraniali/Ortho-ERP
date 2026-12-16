@@ -24,7 +24,7 @@
  */
 import { config } from '../../config.js';
 import { db, transaction } from '../../db/index.js';
-import { CoreUnreachableError, createSignInClient, lazyMigrate, type CorePerson, type EndUser, type LocalAccount, type SignInClient } from '../../connector/index.js';
+import { CoreUnreachableError, createSignInClient, lazyMigrate, type CheckState, type CorePerson, type EndUser, type LocalAccount, type SignInClient } from '../../connector/index.js';
 import { verifySecret } from '../../lib/hash.js';
 import { logger } from '../../lib/logger.js';
 import { audit } from '../audit/audit.js';
@@ -55,9 +55,48 @@ export function coreSignInEnabled(): boolean {
     return config.core.signIn && coreConnected();
 }
 
+/**
+ * Shared sign-in as the heartbeat reports it (`core_sign_in`, decisions/0382), so Core's panel shows
+ * an app where it is off or broken instead of the owner finding out at a refused password
+ * (owner's report 2026-12-16). `off`: CORE_SIGN_IN off; `bad`: on but the client id or secret is
+ * missing, or Core's last answer refused the clinic itself; else `ok`.
+ */
+export function coreSignInCheck(): CheckState {
+    if (!config.core.signIn) return 'off';
+    return coreConnected() && !refusedByCore ? 'ok' : 'bad';
+}
+
+/**
+ * True while Core's last sign-in answer refused the clinic itself: 401 `unauthorized` (wrong client id or secret)
+ * or 403 `forbidden` («اجازهٔ ورود کاربران» off for this client). A person's own refusal (wrong password, locked)
+ * is not the clinic's fault and clears it, like any other answer.
+ */
+let refusedByCore = false;
+
+/** Tests only: forget Core's last answer. */
+export function resetCoreRefusal(): void {
+    refusedByCore = false;
+}
+
 /** The kit's sign-in client for the current settings (cheap; made per call so a settings change applies at once). */
 export function signInClient(): SignInClient {
-    return createSignInClient({ coreUrl: config.core.url, clientId: config.core.clientId, clientSecret: config.core.clientSecret });
+    return noticeRefusals(createSignInClient({ coreUrl: config.core.url, clientId: config.core.clientId, clientSecret: config.core.clientSecret }));
+}
+
+/**
+ * The same client, noting after each answer whether Core refused the clinic itself (for coreSignInCheck). Answers
+ * pass through unchanged, so sign-in behaves exactly as before; a call that never reached Core leaves the note as is.
+ */
+function noticeRefusals(client: SignInClient): SignInClient {
+    const watched: Record<string, unknown> = {};
+    for (const [name, call] of Object.entries(client) as Array<[string, (...args: unknown[]) => Promise<{ ok: boolean; status: number; error?: string }>]>) {
+        watched[name] = async (...args: unknown[]) => {
+            const answer = await call(...args);
+            refusedByCore = !answer.ok && ((answer.status === 401 && answer.error === 'unauthorized') || (answer.status === 403 && answer.error === 'forbidden'));
+            return answer;
+        };
+    }
+    return watched as unknown as SignInClient;
 }
 
 // ---- Linking a Core person to a clinic user (spec §5-3) ----

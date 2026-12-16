@@ -28,6 +28,12 @@
 # SMS is optional: staff sign in with mobile and password. Without SMS_API_KEY and
 # SMS_OTP_TEMPLATE, codes by SMS (and so the patient portal sign-in) stay off until they are set.
 set -euo pipefail
+# Normal permissions for what this installer makes (the app's Node, releases,
+# web files), whoever calls it: the root update commands run it under their
+# own `umask 077`, which left the Node folder root-only and the service unable
+# to start ("node: Permission denied", Orthoapps 2026-12-15). Secrets below
+# still get their own tighter umask or chmod.
+umask 022
 
 DOMAIN="${1:-}"
 EMAIL="${2:-}"
@@ -348,7 +354,8 @@ SMS_DRIVER=$( [[ -n "${SMS_API_KEY:-}" && -n "${SMS_OTP_TEMPLATE:-}" ]] && echo 
 SMS_API_KEY=${SMS_API_KEY:-}
 SMS_OTP_TEMPLATE=${SMS_OTP_TEMPLATE:-}
 # Ortho Core (decisions/0030, 0031). Empty id/secret = not connected; CORE_SIGN_IN=on checks staff
-# passwords in Core (only after «اجازهٔ ورود کاربران» is on for this client there).
+# passwords in Core (only after «اجازهٔ ورود کاربران» is on for this client there); it stays off by default
+# and the team switches it from Core's settings later (decisions/0382).
 # Empty agent key = the agent that reports to Core and takes its settings and updates is off.
 ORTHO_CORE_URL=${ORTHO_CORE_URL:-https://core.ortho.ir}
 ORTHO_CORE_CLIENT_ID=${ORTHO_CORE_CLIENT_ID:-}

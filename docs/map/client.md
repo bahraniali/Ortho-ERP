@@ -217,6 +217,8 @@ Page name = path under client/src/Pages; `←` the controllers that render it.
 - `Components/advice/smsParts` — How many SMS parts a text takes, as operators count them (and Ortho Core charges them, decisions/0008): Persian text goes as UCS-2, 70 characters in … Exports: smsParts.
 - `Components/app/CapacityBanner` — The patient app's capacity banner: how many app patients the clinic's package allows and how many it uses, with a link to buy more when it is full. Exports: Capacity, default.
 - `Components/attendance/month` — Pieces both «حضور و غیاب» pages draw, in the background `setup` file with them (lib/chunks.ts) (decisions/0336): the month switcher, durations and … Exports: duration, punchTime, STATE_TONES, MonthSwitch.
+- `Components/auth/NightPanel` — The night panel of the sign-in pages (design «الف · حلقهٔ شب», owner's choice 2026-12-16, decisions/0382): the Ortho apps as chips, a soft glow, a … Exports: NightPanel.
+- `Components/auth/OrthoWordmark` — The Latin «Ortho» lockup of the sign-in pages (design «الف · حلقهٔ شب», decisions/0382): the ring in the Ortho gradient and the letters in the current … Exports: ORTHO_GRADIENT, OrthoWordmark.
 - `Components/clinical/ActionFields` — One catalogue action's fields as big taps rather than drop-downs (decisions/0058): choices as cards, teeth on the arch, numbers with their unit; … Exports: default.
 - `Components/clinical/ContinueWith` — «ادامه با درمان دیگر» on a session's page (decisions/0313, owner's go 2026-11-11): the doctor who finds that the patient needs another treatment (a … Exports: ContinueOptions, default.
 - `Components/clinical/FieldListEditor` — The fields of a form built like the action catalogue's (decisions/0058): title, kind, options, number bounds and unit, the most teeth, required. Exports: default.
@@ -355,6 +357,7 @@ Page name = path under client/src/Pages; `←` the controllers that render it.
 - `Layouts/AppLayout` — The staff layout: the dark menu frame with the items the person may see, the page sheet, the phone bar, the toasts and the mirror banner. Exports: default.
 - `Layouts/GuestLayout` — The layout of the pages before sign-in (sign-in, install): one centred card with the app's name. Exports: default.
 - `Layouts/PortalLayout` — The patient portal's layout: one column for phones, the clinic's name on top, and the mirror banner when the portal is served from a cloud copy. Exports: default.
+- `Layouts/SignInLayout` — The staff sign-in page's frame, design «الف · حلقهٔ شب» (owner's choice 2026-12-16, decisions/0382). Exports: default.
 - `app` — The client's entry: finds each Inertia page's file (the app's own or a plugin's), wraps it in the error boundary and starts the app.
 - `lib/appointments` — Appointment shapes and status tones shared by the calendar, the dashboard and the patient page. Exports: STATUS_TONE, CalendarAppointment, ToBook.
 - `lib/branches` — The practice's branches of dentistry on the client (decisions/0280): screens that belong to one branch, like orthodontic retention or the wire … Exports: useBranch.
@@ -401,4 +404,5 @@ Imported as `@shared/*` on the client.
 - `shared/forms` — The words of the clinic's own forms («فرم‌های مطب», decisions/0331): the kinds of question a form may ask. Exports: FORM_FIELD_TYPES, FormFieldType, FORM_TYPES_WITH_OPTIONS, FormField, FormAnswer.
 - `shared/kindGuess` — The first guess of a document's kind (decisions/0065, and for «مدارک بی‌پرونده» decisions/0120): from the file name, then from simple traits of the … Exports: PictureTraits, kindFromName, kindFromTraits, pickKind.
 - `shared/processWords` — The words for a treatment process's stage kinds and roles, in one place for the server (the process language, the editor's vocabulary, the treatment … Exports: STAGE_KIND_LABELS, STAGE_KIND_HINTS, STAGE_ROLE_LABELS.
+- `shared/signInPage` — The texts of the staff sign-in page, set by the Ortho team in Ortho Core for every app at once (decisions/0382, owner's decision 2026-12-16): Core … Exports: SignInPage, signInPageOf.
 - `shared/theme` — The clinic's colours on screen (decisions/0284, owner's ask 2026-11-09): from the one or two colours a clinic picks, the shades every screen uses, for … Exports: ClinicTheme, NO_THEME, APP_PRIMARY, PAGE_DAY, PAGE_NIGHT, DEFAULT_MENU, DEFAULT_NIGHT_MENU, isHex, mix, luminance, contrast, isDark +5.

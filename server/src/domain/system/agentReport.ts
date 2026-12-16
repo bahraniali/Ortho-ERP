@@ -17,6 +17,7 @@ import { diskFreeMb, heartbeatChecks, type CheckState } from '../../connector/in
 import { localDate } from '../../lib/time.js';
 import { OCCUPYING } from '../scheduling/types.js';
 import { backupHealth } from '../backup/schedule.js';
+import { coreSignInCheck } from '../identity/coreSignIn.js';
 import { coreSettingsState, restartNeeded } from './coreSettings.js';
 import { health } from './health.js';
 import { pageTimingMetrics } from './pageTimings.js';
@@ -27,7 +28,8 @@ import { updaterState } from './coreUpdates.js';
  * `depends_<name>`, and the agent's own: `core_settings` (bad while Core's last set was refused),
  * `restart_needed` (bad while a setting waits for a restart), `updater` (off until the root
  * updater is installed) and `backup` (decisions/0342: bad while a clinic with backups on has had no good run for
- * 36 hours or its last run failed).
+ * 36 hours or its last run failed) and `core_sign_in` (decisions/0382: off, ok, or bad while it is on but Core is
+ * not connected or its last answer refused the clinic itself).
  */
 export async function agentChecks(): Promise<Record<string, CheckState>> {
     return {
@@ -36,6 +38,7 @@ export async function agentChecks(): Promise<Record<string, CheckState>> {
         restart_needed: restartNeeded() ? 'bad' : 'ok',
         updater: updaterState(),
         backup: (await backupHealth()).check,
+        core_sign_in: coreSignInCheck(),
     };
 }
 

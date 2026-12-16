@@ -105,6 +105,7 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 - [Components/advice](map/client.md#components-layouts-and-lib) (3): SessionAdvice, TreatmentAdvice, smsParts
 - [Components/app](map/client.md#components-layouts-and-lib) (1): CapacityBanner
 - [Components/attendance](map/client.md#components-layouts-and-lib) (1): month
+- [Components/auth](map/client.md#components-layouts-and-lib) (2): NightPanel, OrthoWordmark
 - [Components/clinical](map/client.md#components-layouts-and-lib) (7): ActionFields, ContinueWith, FieldListEditor, MouthPanel, SurfacePicker, ToothPicker, types
 - [Components/dashboard](map/client.md#components-layouts-and-lib) (1): Widgets
 - [Components/desktop](map/client.md#components-layouts-and-lib) (1): MoveFromCloud
@@ -121,13 +122,13 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 - [Components/process](map/client.md#components-layouts-and-lib) (14): BlockPicker, Editors, FlowView, InsertMenu, PublishModal, Recipes, Sentences, StagePanel, TrialRun, blocks, flow, phrases, types, useGraphHistory
 - [Components/rare](map/client.md#components-layouts-and-lib) (46): BackupWarning, BarcodeCamera, CallResultForm, CallSheet, ClubCard, ConsultBox, ConsultationTrail, FormsCard, GeneratedDocument, Huddle, InsuranceCard, IntakeCard, LabStepLine, LaterWidgets, LeadBoard, LeadCallsCard, LeadConvertModal, LeadFollowCard, LeadForm, LeadList, LeadOutcomeModal, ManualCallSheet, MirrorBanner, MoreMenu, NewConsultationModal, NextStepCard, OffersCard, PenNoteCard, PosSend, PrescriptionCard, PublicUpdateNotice, RemindersLink, RetentionCard, ScanViewer, SensorCapture, StartTreatment, TabletSign, TaskActions, TaskDone, TaskForm, Toast, ToothChart, dicomImage, labSteps, reportView, reports
 - [Components/services](map/client.md#components-layouts-and-lib) (24): AllowedDoctors, CategoryPopups, CategorySelect, ConditionList, ConsultationSettings, ContractLayerEditor, FeeRules, LabWorks, LayerSource, MaterialDefaults, OwnActions, PlanOrder, PriceItems, ReadinessTable, SaveMode, SessionList, StartQuestions, TeamEditor, TreatmentPath, TypeEditor, UsageRules, UsedIn, draftAutosave, treatmentLinks
-- [Layouts](map/client.md#components-layouts-and-lib) (3): AppLayout, GuestLayout, PortalLayout
+- [Layouts](map/client.md#components-layouts-and-lib) (4): AppLayout, GuestLayout, PortalLayout, SignInLayout
 - [src](map/client.md#components-layouts-and-lib) (1): app
 - [lib](map/client.md#components-layouts-and-lib) (28): appointments, branches, busy, chartPatient, chartView, chunks, confirm, flip, format, guessKind, http, icons, inbox, jalali, keepPlace, live, offlineWipe, pluginIcons, pointerDrag, prefetch, priceUnits, readQr, route, settingsMenu, setup, stampReload, theme, timing
 - [lib/offline](map/client.md#components-layouts-and-lib) (3): boot, today, vault
 - [plugins/forecast/Pages](map/client.md#components-layouts-and-lib) (1): Forecast
 - [types](map/client.md#components-layouts-and-lib) (1): index
-- [shared](map/client.md#shared-server-and-client) (8): attendance, callResults, cheques, club, forms, kindGuess, processWords, theme
+- [shared](map/client.md#shared-server-and-client) (9): attendance, callResults, cheques, club, forms, kindGuess, processWords, signInPage, theme
 
 ## Deploy, scripts and browser scenarios — [map/ops.md](map/ops.md)
 
@@ -138,7 +139,7 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 ## Schema and decisions — [map/history.md](map/history.md)
 
 - [Migrations](map/history.md#migrations) (202, server/migrations): number and first comment line; newest 0317.
-- [Decisions](map/history.md#decisions) (333, docs/decisions): number and title; newest 0381.
+- [Decisions](map/history.md#decisions) (334, docs/decisions): number and title; newest 0382.
 
 ## Missing headers (0 modules without a header block; server/test/map.test.ts fails while any is listed)
 

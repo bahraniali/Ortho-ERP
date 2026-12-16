@@ -289,12 +289,12 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
     );
 }
 
-/** A password field with a show/hide button. Passwords stay left-to-right, as typed. */
-export function PasswordInput({ value, onChange, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange' | 'value'> & { value: string; onChange: (v: string) => void }) {
+/** A password field with a show/hide button. Passwords stay left-to-right, as typed. `className` adds to the field (e.g. the sign-in page's taller fields). */
+export function PasswordInput({ value, onChange, className = '', ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange' | 'value'> & { value: string; onChange: (v: string) => void }) {
     const [shown, setShown] = useState(false);
     return (
         <div className="relative">
-            <input {...rest} type={shown ? 'text' : 'password'} dir="ltr" className="input pl-11 text-left" value={value} onChange={(e) => onChange(e.target.value)} />
+            <input {...rest} type={shown ? 'text' : 'password'} dir="ltr" className={`input pl-11 text-left ${className}`} value={value} onChange={(e) => onChange(e.target.value)} />
             <button type="button" className="hit absolute inset-y-0 left-0 flex w-11 items-center justify-center text-faint hover:text-ink" onClick={() => setShown(!shown)} aria-label={shown ? 'پنهان کردن رمز' : 'نمایش رمز'} aria-pressed={shown}>
                 {shown ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>

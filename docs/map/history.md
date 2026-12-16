@@ -548,3 +548,4 @@ docs/decisions, each with its title.
 - 0379 — Blue-green updates with «برگشت»
 - 0380 — A lab doctor's clinic books its patients' visits from the record
 - 0381 — A lab order's patient starts with the lab's instructions
+- 0382 — Shared sign-in and the sign-in page's texts from Ortho Core

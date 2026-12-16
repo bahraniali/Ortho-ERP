@@ -286,6 +286,13 @@
 @utility pop-in { animation: pop-in 180ms var(--ease-out); }
 @utility rise-in { animation: rise-in 240ms var(--ease-out); }
 @utility fade-in { animation: fade-in 150ms ease-out; }
+/* The sign-in pages' night panel (Components/auth/NightPanel.tsx, decisions/0382): a glow that breathes and the
+ * O R T H O letters lighting in turn, on the ring's 7-second loop. Off for reduced motion (the rule above, and the
+ * panel renders them without these classes). */
+@keyframes night-glow { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.08); } }
+@utility night-glow { animation: night-glow 7s ease-in-out infinite; }
+@keyframes night-step { 0%, 100% { color: #5d6688; } 12%, 30% { color: #ffffff; } }
+@utility night-step { animation: night-step 7s ease-in-out infinite; }
 @keyframes drawer-in { from { transform: translateX(100%); } }
 @utility drawer-in { animation: drawer-in 380ms var(--ease-drawer); }
 /* The same from the page's end (the left in Persian): side panels. */

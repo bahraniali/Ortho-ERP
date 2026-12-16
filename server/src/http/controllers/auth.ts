@@ -32,6 +32,7 @@ import { multiClinicOn } from '../../multiClinic/on.js';
 import { setContextUser } from '../../lib/context.js';
 import { HttpError, ValidationError } from '../../lib/errors.js';
 import { latinDigits, normalizeMobile } from '../../lib/text.js';
+import { signInPageOf } from '../../../../shared/signInPage.js';
 import { parse } from '../../lib/validate.js';
 import { back, flash, redirect, render } from '../inertia.js';
 import { route } from '../routeTable.js';
@@ -70,8 +71,12 @@ export function mobileOf(req: Request): string {
     return m;
 }
 
+/**
+ * GET /login — the staff sign-in page. Props: `newClinic` («ساخت مطب», decisions/0372) and `signInPage`, the texts
+ * the team set in Ortho Core (`SIGN_IN_PAGE`, decisions/0382) with this app's defaults for the rest.
+ */
 export async function show(req: Request, res: Response) {
-    await render(req, res, 'Auth/Login', { newClinic: multiClinicOn() && coreSignInEnabled() });
+    await render(req, res, 'Auth/Login', { newClinic: multiClinicOn() && coreSignInEnabled(), signInPage: signInPageOf(config.signInPage, config.appName) });
 }
 
 /** The browser at the form, as Core needs it for its lockout and audit (`client_ip`, `user_agent`). */

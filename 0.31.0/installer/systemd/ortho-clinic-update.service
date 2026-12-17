@@ -1,0 +1,14 @@
+# Installs a release the Ortho Core agent handed over, with the installer's backup and automatic
+# rollback (deploy/ortho-clinic-update.sh, decisions/0030). Runs as root because the installer
+# does (it switches releases, restarts the clinic and may renew the web domain). Started only by
+# ortho-clinic-update.path; it never reads anything from the web app but the request folder.
+[Unit]
+Description=Ortho Clinic update from Ortho Core
+After=network-online.target mariadb.service mysql.service
+
+[Service]
+Type=oneshot
+# --request: take what is in the request folder (without it the command is the operator's, decisions/0040).
+ExecStart=/usr/local/sbin/ortho-clinic-update --request
+# A backup, the switch and the health wait take minutes; a stuck installer must not hang forever.
+TimeoutStartSec=45min

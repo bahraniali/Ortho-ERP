@@ -58,10 +58,12 @@ export class OrthoIrAppError extends Error {
     }
 }
 
-/** Who the clinic acts for: the clinic user's id, for the Core `sub` and the doctor kind. */
-export interface Acting {
-    userId: number;
-}
+/**
+ * Who the clinic acts for: a clinic user (their Core `sub` and doctor kind are read from `users`), or a newcomer
+ * Core just signed in who has no user here yet, by their `sub` alone (only to ask who they are on Ortho.ir,
+ * decisions/0384).
+ */
+export type Acting = { userId: number } | { sub: string };
 
 /**
  * The Core `sub` the clinic sends for this user. Throws OrthoIrAppError `resident` for a
@@ -69,6 +71,7 @@ export interface Acting {
  * Side effect: may link the user to Core (`user.core_linked`, through ensureCoreLink).
  */
 export async function actingSub(acting: Acting): Promise<string> {
+    if ('sub' in acting) return acting.sub;
     const u = await db().selectFrom('users').select(['platform_sub', 'doctor_kind']).where('id', '=', acting.userId).executeTakeFirstOrThrow();
     if (u.doctor_kind === 'resident') throw new OrthoIrAppError('resident');
     if (u.platform_sub) return u.platform_sub;
@@ -120,7 +123,7 @@ export async function callOrthoIr<T>(acting: Acting, method: Method, path: strin
     }
     const json = (await res.json().catch(() => ({}))) as T & ErrorBody;
     if (!res.ok) throw toError(res.status, json, path);
-    if (method !== 'GET' && opts.audit !== false) await audit('ortho_ir.app_write', { type: 'user', id: acting.userId }, { method, route: routeOf(path) });
+    if (method !== 'GET' && opts.audit !== false && 'userId' in acting) await audit('ortho_ir.app_write', { type: 'user', id: acting.userId }, { method, route: routeOf(path) });
     return json;
 }
 
@@ -228,6 +231,28 @@ const CLINIC_PROFILE = z
 export async function orthoIrProfile(acting: Acting): Promise<Record<string, unknown>> {
     const json = await callOrthoIr<{ professional?: PublicRecord; clinic?: PublicRecord }>(acting, 'GET', '/profile');
     return json.clinic ?? json.professional ?? {};
+}
+
+/** An Ortho.ir doctor's page as a newcomer's arrival needs it: the id Ortho.ir keeps and the name on the page. */
+export interface OrthoIrPage {
+    id: string;
+    fullName: string;
+}
+
+/**
+ * Whether the person Core vouched for (`sub`) is a doctor with a page on Ortho.ir (decisions/0384). Ortho.ir links an
+ * unknown `sub` by the person's verified mobiles (its decisions/0002). Result: the doctor, or null for anyone else (no
+ * page, a secretary or a clinic manager). Throws OrthoIrAppError `off` or `unreachable`.
+ */
+export async function orthoIrDoctorOf(sub: string): Promise<OrthoIrPage | null> {
+    try {
+        const json = await callOrthoIr<{ professional?: { id?: unknown; fullName?: unknown } }>({ sub }, 'GET', '/profile');
+        const p = json.professional;
+        return p && typeof p.id === 'string' && p.id ? { id: p.id, fullName: typeof p.fullName === 'string' ? p.fullName : '' } : null;
+    } catch (e) {
+        if (e instanceof OrthoIrAppError && (e.state === 'not_linked' || e.state === 'forbidden')) return null;
+        throw e;
+    }
 }
 
 /**

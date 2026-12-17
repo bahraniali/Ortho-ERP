@@ -172,7 +172,7 @@ export async function loginLink(req: Request, res: Response) {
 }
 
 /** How a session began, for the `auth.login` audit line (spec §10). */
-type SignInMethod = 'otp' | 'password' | 'core_password' | 'core_otp' | 'core_migrated' | 'password_legacy' | 'offline_verifier' | 'core_register' | 'break_glass' | 'lab_arrival';
+type SignInMethod = 'otp' | 'password' | 'core_password' | 'core_otp' | 'core_migrated' | 'password_legacy' | 'offline_verifier' | 'core_register' | 'break_glass' | 'lab_arrival' | 'ortho_ir_arrival';
 
 /** A first arrival's own clinic, page and greeting, instead of the usual dashboard. */
 interface Arrival {

@@ -40,6 +40,8 @@ import { startDueBackup } from '../backup/schedule.js';
 import { pruneSpentRows, PRUNE_MINUTE } from './prune.js';
 import { workerLeaderLock, type LeaderLock } from './leaderLock.js';
 import { pushBusyTimes } from '../ortho/orthoIrBusy.js';
+import { pullOrthoIrLeads } from '../ortho/orthoIrLeads.js';
+import { pushOrthoIrWeeks } from '../ortho/orthoIrWeek.js';
 import type { ClinicPlugin } from '../../plugins/api.js';
 import { installedPlugins } from '../../plugins/registry.js';
 // ---- desktop: core-offline (decisions/0360) ----
@@ -103,6 +105,10 @@ export interface TickResult {
     backups: number;
     /** Clinics whose busy times Ortho.ir took (decisions/0350): sent when the calendar changed or every few minutes. */
     busyTimes: number;
+    /** Ortho.ir enquiries brought into «متقاضیان» by themselves (decisions/0383). */
+    orthoIrLeads: number;
+    /** Office weeks written to Ortho.ir from the clinic's hours (decisions/0383). */
+    orthoIrWeeks: number;
     /** Spent sign-in codes, links, request keys and delivered events deleted, once an hour (prune.ts). */
     pruned: number;
     /** A server without Ortho Core asked the public repository for its newest version (decisions/0376): 1 or 0. */
@@ -156,6 +162,8 @@ export async function tick(now = new Date()): Promise<TickResult | MirrorTickRes
     const coreQueued = await sendQueuedCoreMessages(now);
     const coreCache = await refreshCoreCache(now);
     const busyTimes = await pushBusyTimes(now);
+    const orthoIrLeads = await pullOrthoIrLeads(now);
+    const orthoIrWeeks = await pushOrthoIrWeeks(now);
     const backups = (await startDueBackup(now)) || (await startDueFilteredBackup(now)) || (await startDueRestoreTest(now)) ? 1 : 0;
     const pruned = now.getMinutes() === PRUNE_MINUTE ? await pruneSpentRows(now) : 0;
     // A slow or unreachable GitHub must not hold up the tick's beat: the check has its own timeout and never throws.
@@ -164,7 +172,7 @@ export async function tick(now = new Date()): Promise<TickResult | MirrorTickRes
     await beat('worker', now);
     // Started, not awaited: a dump takes minutes, longer than /health allows between beats.
     const desktopBackups = await runDueBackup(now, { background: true });
-    return { plugins, timers, expired, offered, reminders, notices, appMonths, corrections, ocr, receipts, incentives, club, attendance, nudges, installments, cheques, watched, appTasks, labReady, healthReports, notified, crmMessages, leads, rules: automation.acted + automation.closed, tasks, calls, busyTimes, events, stageTasks, backups, requeued, pruned, publicUpdate, coreQueued, coreCache, desktopBackups };
+    return { plugins, timers, expired, offered, reminders, notices, appMonths, corrections, ocr, receipts, incentives, club, attendance, nudges, installments, cheques, watched, appTasks, labReady, healthReports, notified, crmMessages, leads, rules: automation.acted + automation.closed, tasks, calls, busyTimes, orthoIrLeads, orthoIrWeeks, events, stageTasks, backups, requeued, pruned, publicUpdate, coreQueued, coreCache, desktopBackups };
 }
 
 /**

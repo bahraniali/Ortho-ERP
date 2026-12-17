@@ -210,6 +210,7 @@ server/migrations, each with its first comment line.
 - 0315_cloud_activation — The first full copy of a clinic server's data to its new cloud mirror (desktop edition, decisions/0366; contract
 - 0316_backups — Nightly backups of the desktop edition (docs/desktop/contract.md §13.4, decisions/0369). Both tables
 - 0317_public_updates — The newest public edition the server has seen (decisions/0376): one row (id 1), written by the worker on a server
+- 0318_ortho_ir_free — An Ortho.ir doctor's free clinic (decisions/0384, owner's decision 2026-12-17: «به پزشک ارتو ایرانی که کلینیک ندارد،
 
 ## Decisions
 
@@ -549,3 +550,5 @@ docs/decisions, each with its title.
 - 0380 — A lab doctor's clinic books its patients' visits from the record
 - 0381 — A lab order's patient starts with the lab's instructions
 - 0382 — Shared sign-in and the sign-in page's texts from Ortho Core
+- 0383 — One workspace for the doctor: Ortho.ir's enquiries and office week come from the clinic
+- 0384 — An Ortho.ir doctor gets a free light clinic on first sign-in

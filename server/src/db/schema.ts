@@ -136,6 +136,10 @@ export interface Clinics {
     /** The busy times last sent to Ortho.ir (decisions/0350): a SHA-256 of the intervals, and when (migration 0305). */
     ortho_ir_busy_hash: string | null;
     ortho_ir_busy_at: NullStamp;
+    /** The `ortho_ir` module free for an Ortho.ir doctor's clinic (decisions/0384). */
+    ortho_ir_free_at: NullStamp;
+    /** The Ortho.ir doctor this free clinic was made for; unique (decisions/0384). */
+    ortho_ir_doctor_id: string | null;
     /** «لبخند ارتو» (decisions/0037, migration 0034): listed in Smile's lead form, accepted treatments, the widget. */
     smile_listed: Generated<number>;
     smile_treatments: string | null;

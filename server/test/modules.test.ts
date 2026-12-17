@@ -72,8 +72,10 @@ describe('modules', () => {
         const type = await w.typeId('adjustment');
         const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
         const patient = await w.patient();
+        // A whole week, so the run's weekday never lands on a day the clinic is closed (it failed on Thursdays).
         const from = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
-        const slots = await owner.json(`/calendar/slots?type=${type}&from=${from}&to=${from}`);
+        const to = new Date(Date.now() + 13 * 86_400_000).toISOString().slice(0, 10);
+        const slots = await owner.json(`/calendar/slots?type=${type}&from=${from}&to=${to}`);
         expect(slots.status).toBe(200);
         const day = (slots.body as { day: string; slots: { start: number }[] }[]).find((d) => d.slots.length);
         expect(day).toBeDefined();

@@ -304,9 +304,10 @@ Index and how to read it: [../map.md](../map.md).
 ## domain/ortho
 
 - `domain/ortho/orthoIr` — Ortho.ir's first-visit bookings into the clinic (owner's scenario S8, decisions/0026). Exports: orthoIrConnection, connectOrthoIr, adoptOrthoIrWebhookSecret, disconnectOrthoIr, receiveOrthoIrHook, applyOrthoIrVisit, upcomingOrthoIrVisits. ← http: controllers/orthoIr, controllers/orthoIrApp
-- `domain/ortho/orthoIrApp` — The clinic's client of Ortho.ir's app API (`/api/v1/app`, decisions/0032): the doctor's, clinic manager's and secretary's Ortho.ir work, done from … Exports: orthoIrAppEnabled, OrthoIrState, OrthoIrAppError, Acting, actingSub, callOrthoIr, OrthoIrRole, OrthoIrMe, orthoIrMe, orthoIrProfile, saveOrthoIrProfile, WEEK_DAYS +34. ← http: controllers/colleagues, controllers/orthoIrApp
-- `domain/ortho/orthoIrBusy` — The clinic's busy times to Ortho.ir (decisions/0350, owner's decision 2026-11-15): Ortho.ir offers patients only the times the clinic's calendar has … Exports: BUSY_DAYS, REFRESH_MINUTES, feedName, busyFeed, pushBusyTimes.
-- `domain/ortho/orthoIrLeads` — The bridge between Ortho.ir's enquiries and the clinic's «متقاضیان» (decisions/0032, building on the webhook intake of decisions/0026). Exports: LEAD_WINDOW_DAYS, orthoIrLeadRef, leadWindowStart, clinicLeadsOf, bringOrthoIrLeads. ← http: controllers/orthoIrApp
+- `domain/ortho/orthoIrApp` — The clinic's client of Ortho.ir's app API (`/api/v1/app`, decisions/0032): the doctor's, clinic manager's and secretary's Ortho.ir work, done from … Exports: orthoIrAppEnabled, OrthoIrState, OrthoIrAppError, Acting, actingSub, callOrthoIr, OrthoIrRole, OrthoIrMe, orthoIrMe, orthoIrProfile, OrthoIrPage, orthoIrDoctorOf +36. ← http: controllers/colleagues, controllers/orthoIrApp
+- `domain/ortho/orthoIrBusy` — The clinic's busy times to Ortho.ir (decisions/0350, owner's decision 2026-11-15): Ortho.ir offers patients only the times the clinic's calendar has … Exports: BUSY_DAYS, REFRESH_MINUTES, feedName, busyFeed, sendingClinics, pushBusyTimes.
+- `domain/ortho/orthoIrLeads` — The bridge between Ortho.ir's enquiries and the clinic's «متقاضیان» (decisions/0032, building on the webhook intake of decisions/0026). Exports: LEAD_WINDOW_DAYS, orthoIrLeadRef, leadWindowStart, clinicLeadsOf, bringOrthoIrLeads, PULL_MINUTES, resetOrthoIrLeadPulls, pullOrthoIrLeads. ← http: controllers/orthoIrApp
+- `domain/ortho/orthoIrWeek` — The office week on Ortho.ir built from the clinic's own hours (decisions/0383, owner's decision 2026-12-17: the clinic is the doctor's only workspace, … Exports: WEEK_REFRESH_MINUTES, resetOrthoIrWeekSync, clinicWeek, mergeWeek, pushOrthoIrWeeks.
 
 ## domain/patients
 

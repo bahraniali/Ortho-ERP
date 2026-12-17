@@ -3,7 +3,7 @@
  * (its scheduleConfig): shifts per day, slot length, a daily cap, days off and whether new
  * patients are taken. Ortho.ir derives `availableDays` from the active days.
  */
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import JalaliDateInput from '@/Components/JalaliDateInput';
 import TimeInput from '@/Components/TimeInput';
 import { Card, Field, NumberInput, Toggle } from '@/Components/ui';
@@ -31,8 +31,20 @@ function weekOf(s: Schedule, days: string[]): Day[] {
     });
 }
 
-export default function OrthoIrSchedule({ ortho, schedule, days }: { ortho: OrthoIrFrame; schedule?: Schedule; days?: string[] }) {
-    return <OrthoIrShell ortho={ortho} title="برنامهٔ مطب در ارتو">{schedule && days && <ScheduleForm schedule={schedule} days={days} />}</OrthoIrShell>;
+export default function OrthoIrSchedule({ ortho, schedule, days, from_clinic }: { ortho: OrthoIrFrame; schedule?: Schedule; days?: string[]; from_clinic?: boolean }) {
+    return (
+        <OrthoIrShell ortho={ortho} title="برنامهٔ مطب در ارتو">
+            {from_clinic && (
+                // One set of hours for the doctor (decisions/0383): the clinic's hours are the source, this page only shows them.
+                <p className="mb-4 rounded-xl bg-subtle px-4 py-3 text-[13px]">
+                    شیفت‌های این کلینیک هر چند دقیقه خودکار از{' '}
+                    <Link href={route('settings.doctors')} className="font-bold text-brand-700 hover:underline">ساعت کاری پزشک در کلینیک</Link>{' '}
+                    و طول ویزیت مشاوره ساخته می‌شوند؛ ساعت‌ها را همان‌جا عوض کنید.
+                </p>
+            )}
+            {schedule && days && <ScheduleForm schedule={schedule} days={days} />}
+        </OrthoIrShell>
+    );
 }
 
 function ScheduleForm({ schedule, days }: { schedule: Schedule; days: string[] }) {

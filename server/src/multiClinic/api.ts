@@ -20,7 +20,7 @@ export interface Newcomer {
 }
 
 /** How the package signs a person in: http/controllers/auth.ts's `signIn`, handed over so the package never re-implements it. */
-export type SignInAs = (req: Request, res: Response, mobile: string, userId: number, method: 'core_register' | 'lab_arrival', passwordWeak?: boolean, arrival?: { clinicId: number; landing: string; welcome: string }) => Promise<void>;
+export type SignInAs = (req: Request, res: Response, mobile: string, userId: number, method: 'core_register' | 'lab_arrival' | 'ortho_ir_arrival', passwordWeak?: boolean, arrival?: { clinicId: number; landing: string; welcome: string }) => Promise<void>;
 
 /** One CLI command, as server/src/cli.ts runs them. */
 export type CliCommand = (args: string[]) => Promise<void>;

@@ -42,7 +42,7 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 - [domain/medical](map/domain.md#domainmedical) (1): medical
 - [domain/messaging](map/domain.md#domainmessaging) (5): core, coreOutbox, notices, reminders, visitText
 - [domain/notifications](map/domain.md#domainnotifications) (4): delivery, events, notify, watch
-- [domain/ortho](map/domain.md#domainortho) (4): orthoIr, orthoIrApp, orthoIrBusy, orthoIrLeads
+- [domain/ortho](map/domain.md#domainortho) (5): orthoIr, orthoIrApp, orthoIrBusy, orthoIrLeads, orthoIrWeek
 - [domain/patients](map/domain.md#domainpatients) (28): consulteeDocs, contractClauses, corrections, coverSheets, documentCatalogue, documentKinds, documentRequests, documentSlots, documentTexts, documentValidity, documents, followUp, generated, import, inbox, inboxOcr, intake, kindGuess, list, nextAction, openWork, patients, quickAccess, scanNotes, signatures, status, tags, timeline
 - [domain/payments](map/domain.md#domainpayments) (36): accountingExport, advances, bankAccounts, bookingLock, chequeNotices, cheques, claims, consultDeposit, contractCharge, coverage, doctorContracts, doctorTerms, earnings, extraCharges, gate, incentives, installmentNotices, insurance, insuranceChoice, insurerReport, invoices, issuedCheques, ledger, levelTariffs, money, patientCover, payLinks, payments, plans, receipts, receive, settlement, till, treatmentFees, treatmentProfit, zarinpal
 - [domain/payroll](map/domain.md#domainpayroll) (2): calc, payroll
@@ -138,8 +138,8 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 
 ## Schema and decisions — [map/history.md](map/history.md)
 
-- [Migrations](map/history.md#migrations) (202, server/migrations): number and first comment line; newest 0317.
-- [Decisions](map/history.md#decisions) (334, docs/decisions): number and title; newest 0382.
+- [Migrations](map/history.md#migrations) (203, server/migrations): number and first comment line; newest 0318.
+- [Decisions](map/history.md#decisions) (336, docs/decisions): number and title; newest 0384.
 
 ## Missing headers (0 modules without a header block; server/test/map.test.ts fails while any is listed)
 

@@ -91,8 +91,12 @@ export async function busyFeed(clinicId: number, clinicianId: number, now = new 
 /** The fingerprint of what Ortho.ir would be told; the moving window is left out so only a calendar change counts. */
 const fingerprint = (feed: OrthoIrBusyFeed): string => crypto.createHash('sha256').update(JSON.stringify(feed.busy)).digest('hex');
 
-/** The clinics that send: the module decides per clinic later; an active clinician chosen for Ortho.ir's visits. */
-function sendingClinics() {
+/**
+ * The clinics linked to Ortho.ir: active, with an active clinician chosen for Ortho.ir's visits («اتصال به ارتو»),
+ * whose Ortho.ir account the worker acts as. The `ortho_ir` module is checked per clinic by the caller. Also used by
+ * the automatic enquiry pull (orthoIrLeads.ts `pullOrthoIrLeads`).
+ */
+export function sendingClinics() {
     return db()
         .selectFrom('clinics as c')
         .innerJoin('staff as s', (j) => j.onRef('s.id', '=', 'c.ortho_ir_clinician_id').onRef('s.clinic_id', '=', 'c.id'))

@@ -32,14 +32,14 @@ export async function modulesView(clinicId: number): Promise<ModulesView> {
     if (!coreMessagingEnabled()) return { state: 'off' };
     const accountId = await accountOf(clinicId);
     if (!accountId) return { state: 'not_connected' };
-    const labFree = !!(await db().selectFrom('clinics').select('lab_free_at').where('id', '=', clinicId).executeTakeFirstOrThrow()).lab_free_at;
+    const free = await db().selectFrom('clinics').select(['lab_free_at', 'ortho_ir_free_at']).where('id', '=', clinicId).executeTakeFirstOrThrow();
     try {
         const [modules, { account }] = await Promise.all([
             coreModulesOf(accountId, true),
             callCore<{ account: { id: string; balance_rials: number } }>('GET', `/accounts/${encodeURIComponent(accountId)}`),
         ]);
         if (!modules) return { state: 'unreachable', cached: await coreCacheAge(clinicId) };
-        return { state: 'ready', modules: withLocalReasons(modules, labFree), balance_rials: account.balance_rials };
+        return { state: 'ready', modules: withLocalReasons(modules, !!free.lab_free_at, !!free.ortho_ir_free_at), balance_rials: account.balance_rials };
     } catch (e) {
         if (e instanceof CoreApiError) return { state: 'unreachable', cached: await coreCacheAge(clinicId) };
         throw e;

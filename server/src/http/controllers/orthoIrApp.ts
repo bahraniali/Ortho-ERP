@@ -43,7 +43,8 @@ import {
     WEEK_DAYS,
 } from '../../domain/ortho/orthoIrApp.js';
 import { adoptOrthoIrWebhookSecret, orthoIrConnection } from '../../domain/ortho/orthoIr.js';
-import { bringOrthoIrLeads, clinicLeadsOf, leadWindowStart, LEAD_WINDOW_DAYS } from '../../domain/ortho/orthoIrLeads.js';
+import { db } from '../../db/index.js';
+import { bringOrthoIrLeads, clinicLeadsOf, leadWindowStart, LEAD_WINDOW_DAYS, PULL_MINUTES } from '../../domain/ortho/orthoIrLeads.js';
 import { addDays, isIsoDate, localDate } from '../../lib/time.js';
 import { back, flash, render } from '../inertia.js';
 import { body, clinicOf, queryStr } from '../support.js';
@@ -124,7 +125,12 @@ export async function profileUpdate(req: Request, res: Response) {
 
 /** GET /ortho-ir/schedule — the office's week as Ortho.ir offers slots from it. */
 export async function schedule(req: Request, res: Response) {
-    await page(req, res, 'OrthoIr/Schedule', async (acting) => ({ schedule: await orthoIrSchedule(acting), days: WEEK_DAYS }));
+    const clinicId = clinicOf(req);
+    await page(req, res, 'OrthoIr/Schedule', async (acting) => {
+        const [clinic, modules] = await Promise.all([db().selectFrom('clinics').select('ortho_ir_clinician_id').where('id', '=', clinicId).executeTakeFirst(), clinicModules(clinicId)]);
+        // With the full clinic and a clinician chosen, the worker writes this clinic's shifts from its hours (decisions/0383).
+        return { schedule: await orthoIrSchedule(acting), days: WEEK_DAYS, from_clinic: modules.clinic && !!clinic?.ortho_ir_clinician_id };
+    });
 }
 
 /** PUT /ortho-ir/schedule — the whole schedule; 422 on the form. */
@@ -160,7 +166,11 @@ export async function leads(req: Request, res: Response) {
     const clinicId = clinicOf(req);
     const user = req.user();
     await page(req, res, 'OrthoIr/Leads', async (acting) => {
-        const [list, modules] = await Promise.all([orthoIrLeads(acting, leadWindowStart()), clinicModules(clinicId)]);
+        const [list, modules, clinic] = await Promise.all([
+            orthoIrLeads(acting, leadWindowStart()),
+            clinicModules(clinicId),
+            db().selectFrom('clinics').select('ortho_ir_clinician_id').where('id', '=', clinicId).executeTakeFirst(),
+        ]);
         const here = await clinicLeadsOf(clinicId, list);
         return {
             leads: list.map((l) => ({ ...l, clinic_lead_id: here.get(l.code) ?? null })),
@@ -168,6 +178,8 @@ export async function leads(req: Request, res: Response) {
             window_days: LEAD_WINDOW_DAYS,
             // «متقاضیان» is a screen of the full clinic (decisions/0017) and needs patients.manage to add to.
             can_bring: modules.clinic && user.can('patients.manage'),
+            // With a clinician chosen in «اتصال به ارتو» the worker brings new enquiries over by itself (decisions/0383).
+            auto_minutes: modules.clinic && clinic?.ortho_ir_clinician_id ? PULL_MINUTES : null,
         };
     });
 }

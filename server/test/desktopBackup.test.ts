@@ -169,7 +169,9 @@ describe('desktop backups', () => {
             const report = await inspectDump(newest.file, scratch);
             expect(report.complete).toBe(true);
             expect(report.tables).toBeGreaterThan(100);
-            expect(report.lastMigration).toBe('0317_public_updates');
+            // The newest migration on disk, so a new migration does not have to edit this test.
+            const newestMigration = fs.readdirSync(new URL('../migrations/', import.meta.url)).filter((f) => f.endsWith('.sql')).sort().at(-1)!.replace(/\.sql$/, '');
+            expect(report.lastMigration).toBe(newestMigration);
         });
 
         it('replaces every table of the target with the dump\'s', async () => {

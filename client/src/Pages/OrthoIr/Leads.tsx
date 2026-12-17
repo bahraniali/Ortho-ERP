@@ -26,7 +26,7 @@ const STATUS: Record<string, { label: string; tone: 'gray' | 'brand' | 'ok' | 'b
     DUPLICATE: { label: 'تکراری', tone: 'gray' },
 };
 
-export default function OrthoIrLeads({ ortho, leads, actions, window_days, can_bring }: { ortho: OrthoIrFrame; leads?: Lead[]; actions?: string[]; window_days?: number; can_bring?: boolean }) {
+export default function OrthoIrLeads({ ortho, leads, actions, window_days, can_bring, auto_minutes }: { ortho: OrthoIrFrame; leads?: Lead[]; actions?: string[]; window_days?: number; can_bring?: boolean; auto_minutes?: number | null }) {
     const refused = (usePage().props.errors as Record<string, string> | undefined)?.ortho_ir;
     const waiting = (leads ?? []).filter((l) => !l.clinic_lead_id && l.status !== 'DUPLICATE').length;
     return (
@@ -41,6 +41,14 @@ export default function OrthoIrLeads({ ortho, leads, actions, window_days, can_b
                             </button>
                         )}
                     </div>
+                    {auto_minutes ? (
+                        // One list for the doctor (decisions/0383): this page is only a look at Ortho.ir's side.
+                        <p className="rounded-xl bg-subtle px-4 py-3 text-[13px]">
+                            درخواست‌های تازه هر {faNum(auto_minutes)} دقیقه خودکار به{' '}
+                            <Link href={route('leads.index')} className="font-bold text-brand-700 hover:underline">متقاضیان</Link>{' '}
+                            می‌آیند و پیگیری از همان‌جا است.
+                        </p>
+                    ) : null}
                     {refused && <p className="text-bad">{refused}</p>}
                     <Card padded={leads.length === 0}>
                         {leads.length === 0 ? <EmptyState title="درخواستی نیامده است">درخواست‌هایی که بیماران در صفحهٔ شما در ارتو می‌فرستند اینجا دیده می‌شود.</EmptyState> : (

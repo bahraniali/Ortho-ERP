@@ -50,8 +50,8 @@ export interface CoreModule {
     label: string;
     pitch: string;
     state: 'active' | 'available' | 'not_for_residents';
-    /** `lab_free`: not Core's answer, the clinic's own free lab module (decisions/0035). */
-    via: 'pilot' | 'free' | 'package' | 'lab_free' | null;
+    /** `lab_free`, `ortho_ir_free`: not Core's answer, the clinic's own free module (decisions/0035, 0384). */
+    via: 'pilot' | 'free' | 'package' | 'lab_free' | 'ortho_ir_free' | null;
     plan: string | null;
     prices: Array<{ months: number; price_rials: number }>;
     ends_at: string | null;
@@ -150,6 +150,8 @@ export interface ModuleRow {
     core_account_id: string | null;
     /** Set: the lab module is on at no charge (a lab doctor's clinic, decisions/0035). */
     lab_free_at: Date | null;
+    /** Set: the Ortho.ir module is on at no charge (an Ortho.ir doctor's clinic, decisions/0384). */
+    ortho_ir_free_at?: Date | null;
     /** Read in the same query for the pages' shared `moneyUnit` (decisions/0074). */
     money_unit?: string;
     /** Read in the same query for the pages' shared `simpleMenu` (decisions/0126). */
@@ -160,7 +162,7 @@ export interface ModuleRow {
 
 /** The clinic's module columns, or undefined when there is no such clinic. One read of `clinics`. */
 export function loadModuleRow(clinicId: number): Promise<ModuleRow | undefined> {
-    return db().selectFrom('clinics').select(['modules', 'app_first', 'core_account_id', 'lab_free_at', 'money_unit', 'menu_mode', 'branches']).where('id', '=', clinicId).executeTakeFirst();
+    return db().selectFrom('clinics').select(['modules', 'app_first', 'core_account_id', 'lab_free_at', 'ortho_ir_free_at', 'money_unit', 'menu_mode', 'branches']).where('id', '=', clinicId).executeTakeFirst();
 }
 
 /** The modules this clinic has now. */
@@ -185,26 +187,32 @@ async function switchedModules(row: ModuleRow): Promise<Modules> {
     const local = parseModules(row.modules);
     const fullClinicAlways = !row.app_first;
     const labFree = labEnabled() && !!row.lab_free_at;
+    // The owner gave the Ortho.ir section free to an Ortho.ir doctor who had no clinic (2026-12-17, decisions/0384).
+    const orthoIrFree = !!row.ortho_ir_free_at;
     const fromCore = coreDecides(row.core_account_id) ? await coreModulesOf(row.core_account_id) : null;
-    if (!fromCore) return { ...local, app: local.app || labFree, lab: local.lab || labFree, clinic: true, ortho_ir: false, space: false };
+    if (!fromCore) return { ...local, app: local.app || labFree, lab: local.lab || labFree, clinic: true, ortho_ir: orthoIrFree, space: false };
     const on = (key: string) => fromCore.some((m) => m.key === key && m.state === 'active');
     return {
         app: labFree || (labEnabled() && on('app')),
         lab: labFree || (labEnabled() && on('lab')),
         clinic: fullClinicAlways || on('clinic'),
-        ortho_ir: on('ortho_ir'),
+        ortho_ir: orthoIrFree || on('ortho_ir'),
         space: on('space'),
     };
 }
 
 /**
  * Core's module list as the clinic's «امکانات» page shows it: with a free lab module
- * (`lab_free_at`), the lab and patient-app rows read active `via: 'lab_free'` and have nothing to buy, so the doctor
- * is never offered a package for what they already have free (decisions/0035).
+ * (`lab_free_at`), the lab and patient-app rows read active `via: 'lab_free'`, and with a free Ortho.ir module
+ * (`ortho_ir_free_at`, decisions/0384) its row reads active `via: 'ortho_ir_free'`; they have nothing to buy, so the
+ * doctor is never offered a package for what they already have free (decisions/0035).
  */
-export function withLocalReasons(modules: CoreModule[], labFree: boolean): CoreModule[] {
-    if (!labFree) return modules;
-    return modules.map((m) => ((m.key === 'lab' || m.key === 'app') && m.state !== 'active' ? { ...m, state: 'active', via: 'lab_free', prices: [], plan: null, ends_at: null } : m));
+export function withLocalReasons(modules: CoreModule[], labFree: boolean, orthoIrFree = false): CoreModule[] {
+    const freeVia = (key: string): CoreModule['via'] => (labFree && (key === 'lab' || key === 'app') ? 'lab_free' : orthoIrFree && key === 'ortho_ir' ? 'ortho_ir_free' : null);
+    return modules.map((m) => {
+        const via = freeVia(m.key);
+        return via && m.state !== 'active' ? { ...m, state: 'active', via, prices: [], plan: null, ends_at: null } : m;
+    });
 }
 
 /** Save the clinic's own switches (used only while Core does not decide). */

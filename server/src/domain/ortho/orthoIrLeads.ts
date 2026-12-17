@@ -11,6 +11,11 @@
  *   lead over finds the visit's lead by that column;
  * - failing both, an open lead with the same mobile takes it (recordExternalLead's rule).
  *
+ * Since the owner's decision 2026-12-17 (decisions/0383: the clinic is the doctor's only workspace) the worker
+ * brings every new enquiry over by itself every PULL_MINUTES (`pullOrthoIrLeads`), acting as the clinician chosen in
+ * «اتصال به ارتو», so the doctor keeps one list. Only for a clinic with the full clinic on: without it «متقاضیان» does
+ * not exist and the enquiries are followed in «ارتو ← درخواست‌ها» as before.
+ *
  * Guarantees: bringing the same enquiry over twice changes nothing; Ortho.ir's status only seeds a
  * new lead, it never undoes what reception did here; DUPLICATE enquiries are never brought over.
  * Never: create a patient record (reception does that with «تشکیل پرونده»), or change Ortho.ir.
@@ -19,7 +24,10 @@ import { db } from '../../db/index.js';
 import { HttpError } from '../../lib/errors.js';
 import { addDays, localDate } from '../../lib/time.js';
 import { type LeadStatus, recordExternalLead } from '../crm/leads.js';
-import { type Acting, type OrthoIrLead, orthoIrLeads } from './orthoIrApp.js';
+import { logger } from '../../lib/logger.js';
+import { clinicModules } from '../app/modules.js';
+import { type Acting, OrthoIrAppError, orthoIrAppEnabled, type OrthoIrLead, orthoIrLeads } from './orthoIrApp.js';
+import { sendingClinics } from './orthoIrBusy.js';
 
 /** How far back the section lists Ortho.ir's enquiries: older ones are long settled there. */
 export const LEAD_WINDOW_DAYS = 90;
@@ -83,6 +91,50 @@ export async function bringOrthoIrLeads(clinicId: number, acting: Acting, id?: s
             followStatus: false,
         });
         brought++;
+    }
+    return brought;
+}
+
+/**
+ * How often the worker asks Ortho.ir for new enquiries. A patient who just wrote waits at most this long to appear
+ * in «متقاضیان»; Ortho.ir answers the whole window in one or two pages, so a shorter beat would only add load.
+ */
+export const PULL_MINUTES = 5;
+
+/** When each clinic was last pulled, in this process: a restart pulls again at once, which is harmless (idempotent). */
+const lastPull = new Map<number, number>();
+
+/** Forgets the pull times (tests). */
+export function resetOrthoIrLeadPulls(): void {
+    lastPull.clear();
+}
+
+/**
+ * The worker's step (decisions/0383): for each clinic linked to Ortho.ir with the `ortho_ir` module and the full
+ * clinic (where «متقاضیان» exists), brings every
+ * enquiry not yet in «متقاضیان» over, acting as the chosen clinician, at most every PULL_MINUTES. Result: how many
+ * leads were created or linked. Never throws: Ortho.ir down is tried on the next beat; a refusal (no Ortho.ir page for
+ * the clinician, a wrong role) waits for the next beat like a success. Side effects: see bringOrthoIrLeads.
+ */
+export async function pullOrthoIrLeads(now = new Date()): Promise<number> {
+    if (!orthoIrAppEnabled()) return 0;
+    let brought = 0;
+    for (const c of await sendingClinics()) {
+        const last = lastPull.get(c.id);
+        if (last !== undefined && now.getTime() - last < PULL_MINUTES * 60_000) continue;
+        try {
+            // «متقاضیان» is a screen of the full clinic; a doctor without it (today most doctors, who use the clinic
+            // only for the lab, the patient app and Ortho.ir's «درخواست‌ها»: owner's note 2026-12-17) would never see them.
+            const modules = await clinicModules(c.id);
+            if (!modules.ortho_ir || !modules.clinic) continue;
+            brought += await bringOrthoIrLeads(c.id, { userId: c.userId });
+            lastPull.set(c.id, now.getTime());
+        } catch (err) {
+            // Ortho.ir down: not remembered, so the next beat tries again.
+            if (err instanceof OrthoIrAppError && err.state === 'unreachable') continue;
+            lastPull.set(c.id, now.getTime());
+            logger.info({ clinicId: c.id, reason: err instanceof OrthoIrAppError ? err.state : 'error' }, 'Ortho.ir enquiries were not pulled');
+        }
     }
     return brought;
 }

@@ -5,4 +5,4 @@
  * Never: list a file the app imports other than through server/src/multiClinic/index.ts.
  */
 export const MULTI_CLINIC_DIR = 'server/src/multiClinic';
-export const MULTI_CLINIC_PRIVATE = ['signup.ts', 'labArrival.ts', 'signUpPages.ts', 'handoverCloud.ts', 'handoverRoutes.ts'].map((f) => `${MULTI_CLINIC_DIR}/${f}`);
+export const MULTI_CLINIC_PRIVATE = ['signup.ts', 'labArrival.ts', 'orthoIrArrival.ts', 'signUpPages.ts', 'handoverCloud.ts', 'handoverRoutes.ts'].map((f) => `${MULTI_CLINIC_DIR}/${f}`);

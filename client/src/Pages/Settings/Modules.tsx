@@ -18,7 +18,7 @@ interface Module {
     label: string;
     pitch: string;
     state: 'active' | 'available' | 'not_for_residents';
-    via: 'pilot' | 'free' | 'package' | 'lab_free' | null;
+    via: 'pilot' | 'free' | 'package' | 'lab_free' | 'ortho_ir_free' | null;
     plan: string | null;
     prices: Array<{ months: number; price_rials: number }>;
     ends_at: string | null;
@@ -94,6 +94,7 @@ function ModuleBadge({ module: m }: { module: Module }) {
     if (m.state === 'not_for_residents') return <Badge tone="gray">برای رزیدنت‌ها نیست</Badge>;
     if (m.state === 'available') return <Badge tone="gray">خاموش</Badge>;
     if (m.via === 'lab_free') return <Badge tone="ok">فعال (رایگان برای پزشکان لابراتوار)</Badge>;
+    if (m.via === 'ortho_ir_free') return <Badge tone="ok">فعال (رایگان برای پزشکان ارتو ایران)</Badge>;
     if (m.via === 'pilot') return <Badge tone="ok">فعال (آزمایشی)</Badge>;
     if (m.via === 'package' && m.ends_at) return <Badge tone="ok">فعال تا {faDate(m.ends_at)}</Badge>;
     return <Badge tone="ok">فعال</Badge>;

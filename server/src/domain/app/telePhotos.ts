@@ -41,7 +41,7 @@ export async function savePhotoSet(user: AuthUser, setId: number): Promise<numbe
     const { sets } = await lab(actor).get<{ sets: LabSet[] }>('/photos/sets');
     const set = sets.find((s) => s.id === setId);
     if (!set || set.review !== 'ok') return 0;
-    const patient = await db().selectFrom('patients').select('id').where('clinic_id', '=', clinicId).where('app_account_id', '=', set.account_id).executeTakeFirst();
+    const patient = await db().selectFrom('patients').select('id').where('clinic_id', '=', clinicId).where('app_account_id', '=', set.account_id).where('app_link_conflict', '=', 0).executeTakeFirst();
     if (!patient) return 0;
     const refs = set.photos.map((p) => refOf(p.id));
     const have = new Set((await db().selectFrom('documents').select('source_ref').where('clinic_id', '=', clinicId).where('source_ref', 'in', refs).execute()).map((d) => d.source_ref));

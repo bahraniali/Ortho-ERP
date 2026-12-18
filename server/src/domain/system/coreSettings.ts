@@ -5,7 +5,8 @@
  * Core sends values only for the keys of the clinic's schema in Core
  * (Ortho-core server/src/domain/apps/settingsSchema.ts, slug `clinic`): SMS, ZarinPal sandbox, the
  * lab, Space and Ortho.ir links, the patient app's links (decisions/0033) and the session lifetime;
- * and, for every app, `UI_FONT`, the font family the team picked (Core's decisions/0039); and the backup defaults
+ * and, for every app, `UI_FONT`, the font family the team picked (Core's decisions/0039), and `UI_THEME`, the default
+ * colour palette (decisions/0385); and the backup defaults
  * (`BACKUP_*`, decisions/0342); and `CORE_SIGN_IN`, so the team switches shared sign-in from Core's panel
  * without SSH, and `SIGN_IN_PAGE`, the sign-in page's texts (owner's asks 2026-12-16, decisions/0382). Each key is the environment variable the clinic
  * already reads, so a value from Core simply stands where `.env`'s would.
@@ -30,6 +31,7 @@ import { db } from '../../db/index.js';
 import { open, seal } from '../../lib/crypto.js';
 import { logger } from '../../lib/logger.js';
 import { uiFontOf } from '../../lib/uiFont.js';
+import { uiThemeOf } from '../../lib/uiTheme.js';
 
 /** A value as Core types it. */
 type Value = string | number | boolean;
@@ -109,14 +111,8 @@ const KEYS: SettingKey[] = [
     },
     { key: 'SPACE_URL', live: true, read: () => config.space.url, write: (v) => void (config.space.url = String(v)), parse: url },
     { key: 'SPACE_SECRET', live: true, read: () => config.space.secret, write: (v) => void (config.space.secret = String(v)), parse: sharedKey },
-    // The switch that moves patients' links into the app (decisions/0033); Core's toggle, like ZARINPAL_SANDBOX.
-    {
-        key: 'PATIENT_LINKS_IN_APP',
-        live: true,
-        read: () => config.patientApp.linksInApp,
-        write: (v) => void (config.patientApp.linksInApp = v === true),
-        parse: (v) => (typeof v === 'boolean' ? { ok: true, value: v } : { ok: false, reason: 'not a boolean' }),
-    },
+    // PATIENT_LINKS_IN_APP is gone (decisions/0391): links always go to the app, so a value Core still sends is
+    // ignored like any key not in this list.
     {
         key: 'PATIENT_APP_URL',
         live: true,
@@ -140,6 +136,9 @@ const KEYS: SettingKey[] = [
     // The font family of every Ortho app, chosen once in Core (Core's decisions/0039). An unknown family falls
     // back to the default instead of refusing the set, so a family Core adds later never blocks the other keys.
     { key: 'UI_FONT', live: true, read: () => config.uiFont, write: (v) => void (config.uiFont = uiFontOf(v)), parse: (v) => ({ ok: true, value: uiFontOf(v) }) },
+    // The default colour palette of every Ortho app, chosen once in Core beside the font (decisions/0385, owner's ask
+    // 2026-12-18). Same rule as UI_FONT: an unknown palette falls back to the default instead of refusing the set.
+    { key: 'UI_THEME', live: true, read: () => config.uiTheme, write: (v) => void (config.uiTheme = uiThemeOf(v)), parse: (v) => ({ ok: true, value: uiThemeOf(v) }) },
     // The sign-in page's texts, the same JSON for every app (decisions/0382). Never refused: anything that is not a
     // JSON string is kept as '' (all defaults) and shared/signInPage.ts falls back field by field, so a text the team
     // mistypes can never hold back the other keys.

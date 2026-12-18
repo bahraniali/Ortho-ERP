@@ -6,7 +6,7 @@ import { connectClinicWallet } from '../src/domain/messaging/core.js';
 import { reminderToken, sendDueReminders } from '../src/domain/messaging/reminders.js';
 import { setPolicy } from '../src/domain/policies/policies.js';
 import { localDate } from '../src/lib/time.js';
-import { assetVersion } from '../src/http/inertia.js';
+import { signAppToken } from '../src/http/appApi.js';
 import { startFakeCore } from './fakeCore.js';
 import { World, xsrf } from './world.js';
 
@@ -32,10 +32,11 @@ describe('appointment reminders', () => {
     }
     const sentTo = (id: number) => [...core.api.messages.entries()].filter(([k]) => k.startsWith(`clinic-${w.clinicId}-appointment-${id}-`));
     const tokenOf = (id: number, starts: Date) => reminderToken(id, starts);
-    const page = (token: string) => request(w.app).get(`/r/${token}`).set('X-Inertia', 'true').set('X-Inertia-Version', assetVersion());
+    /** The reminder's view as the patient app gets it through the lab (decisions/0033; the clinic's page sends there, decisions/0391). */
+    const page = (token: string) => request(w.app).get(`/api/app/v1/links/r/${token}`).set('Authorization', `Bearer ${signAppToken({ clinic_id: w.clinicId, account_id: 0, mobile: '', scope: 'link' }, 'test-lab-secret')}`);
     async function act(token: string, action: 'confirm' | 'cancel') {
         const b = request.agent(w.app);
-        await b.get(`/r/${token}`);
+        await b.get('/login');
         return b.post(`/r/${token}/${action}`).set('X-XSRF-TOKEN', xsrf(b)).set('Accept', 'application/json');
     }
 
@@ -66,7 +67,7 @@ describe('appointment reminders', () => {
         expect(message.to).toBe('09350000000');
         expect(message.text).toContain('مطب نمونه');
         expect(message.text).toContain('مینا');
-        expect(message.text).toContain(`/r/${tokenOf(due.id, due.starts)}`);
+        expect(message.text).toContain(`/r/${w.clinicId}.${tokenOf(due.id, due.starts)}`);
         for (const other of [later, unpaid, justBooked]) expect(sentTo(other.id)).toHaveLength(0);
 
         expect(await sendDueReminders(now)).toBe(0);
@@ -122,11 +123,10 @@ describe('appointment reminders', () => {
         const v = await visit(new Date(), 30);
         const token = tokenOf(v.id, v.starts);
         const view = await page(token);
-        expect(view.body.component).toBe('Reminder');
-        expect(view.body.props).toMatchObject({ visit: { first_name: 'مینا' }, upcoming: true, confirmed_by_patient: false, can_cancel: false });
+        expect(view.body).toMatchObject({ visit: { first_name: 'مینا' }, upcoming: true, confirmed_by_patient: false, can_cancel: false });
         expect([302, 303]).toContain((await act(token, 'confirm')).status);
         expect((await db().selectFrom('appointments').select('patient_confirmed_at').where('id', '=', v.id).executeTakeFirstOrThrow()).patient_confirmed_at).not.toBeNull();
-        expect((await page(token)).body.props.confirmed_by_patient).toBe(true);
+        expect((await page(token)).body.confirmed_by_patient).toBe(true);
 
         const [id, starts, sig] = token.split('.');
         expect((await page(`${Number(id) + 1}.${starts}.${sig}`)).status).toBe(404);
@@ -142,6 +142,6 @@ describe('appointment reminders', () => {
         const early = await visit(new Date(), 72);
         expect([302, 303]).toContain((await act(tokenOf(early.id, early.starts), 'cancel')).status);
         expect((await db().selectFrom('appointments').select('status').where('id', '=', early.id).executeTakeFirstOrThrow()).status).toBe('cancelled_by_patient');
-        expect((await page(tokenOf(early.id, early.starts))).body.props.upcoming).toBe(false);
+        expect((await page(tokenOf(early.id, early.starts))).body.upcoming).toBe(false);
     });
 });

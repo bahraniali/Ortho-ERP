@@ -7,9 +7,10 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { lazy, type MouseEvent, type ReactNode, Suspense, useEffect, useState } from 'react';
 import ErrorBoundary from '@/Components/ErrorBoundary';
-import { AlertTriangle, Banknote, Book, BarChart, Bell, UserAlert, Building2, FileText, CheckIn, ClipboardCheck, Globe, Inbox, Calendar, CheckSquare, ChevronDown, Clock, Flask, Hourglass, Key, LayoutDashboard, ListCheck, LogOut, Menu, Message, Moon, Sun, Photo, Receipt, Scan, Search, Settings2, Smartphone, Stethoscope, Tooth, UserPlus, Users, Wallet, Warehouse } from '@/lib/icons';
+import { AlertTriangle, Banknote, Book, BarChart, Bell, UserAlert, FileText, CheckIn, ClipboardCheck, Globe, Inbox, Calendar, CheckSquare, Clock, Flask, Hourglass, Key, LayoutDashboard, ListCheck, LogOut, Menu, Message, Moon, Sun, Photo, Receipt, Scan, Search, Settings2, Smartphone, Stethoscope, Tooth, UserPlus, Users, Wallet, Warehouse } from '@/lib/icons';
 import { type AppBadges, useAppBadges } from '@/lib/live';
 import CallerId from '@/Components/CallerId';
+import ClinicSwitcher from '@/Components/ClinicSwitcher';
 // In the first-load file although it lives in rare/ (lib/chunks.ts): a toast right after a cold load's first action
 // must not wait for the background file (frontend review, 2026-11-15).
 import Toast, { type ToastMessage } from '@/Components/rare/Toast';
@@ -191,6 +192,7 @@ export default function AppLayout({ title, children, wide = false }: { title?: s
             <div data-sidebar aria-hidden className="fixed inset-0 -z-10 hidden bg-surface lg:block print:hidden" />
             <aside data-sidebar className="fixed inset-y-0 right-0 z-30 hidden w-60 flex-col bg-surface text-ink lg:flex print:hidden">
                 <Brand name={appName} clinic={auth!.clinic?.name} />
+                <ClinicSwitcher />
                 {searchOn && (
                     <div className="px-3 pt-3">
                         <button type="button" className="input flex items-center gap-2 text-right text-faint" onClick={() => setSearching(true)} aria-label="جستجو">
@@ -205,6 +207,7 @@ export default function AppLayout({ title, children, wide = false }: { title?: s
                 <div className="fade-in fixed inset-0 z-40 bg-ink/40 lg:hidden" onClick={() => setOpen(false)}>
                     <aside data-sidebar className="drawer-in absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col bg-surface text-ink" onClick={(e) => e.stopPropagation()}>
                         <Brand name={appName} clinic={auth!.clinic?.name} />
+                        <ClinicSwitcher />
                         <div className="flex-1 overflow-y-auto" onClick={() => setOpen(false)}>{nav}</div>
                         <UserBox />
                     </aside>
@@ -213,7 +216,7 @@ export default function AppLayout({ title, children, wide = false }: { title?: s
             <div className="lg:my-2 lg:mr-60 lg:ml-2 lg:min-h-[calc(100vh-1rem)] lg:rounded-[24px] lg:bg-canvas print:m-0 print:rounded-none">
                 <header className="sticky top-0 z-20 flex h-14 items-center gap-3 bg-canvas/85 px-4 backdrop-blur-md lg:hidden print:hidden">
                     <button className="btn-ghost min-h-11 min-w-11" onClick={() => setOpen(true)} aria-label="منو"><Menu size={20} /></button>
-                    <span className="flex-1 truncate font-semibold">{auth!.clinic?.name ?? appName}</span>
+                    {auth!.clinic ? <ClinicSwitcher compact /> : <span className="flex-1 truncate font-semibold">{appName}</span>}
                     {searchOn && <button type="button" className="btn-ghost min-h-11 min-w-11" onClick={() => setSearching(true)} aria-label="جستجو"><Search size={20} /></button>}
                     {!!auth?.clinic?.staffId && (
                         <Link href={route('notifications.index')} className="btn-ghost relative min-h-11 min-w-11" aria-label={unreadNotifications ? `اعلان‌ها، ${unreadNotifications} خوانده‌نشده` : 'اعلان‌ها'}>
@@ -311,29 +314,16 @@ function Brand({ name, clinic }: { name: string; clinic?: string }) {
     );
 }
 
+/** The person, their role here, the theme, their account and sign-out; the clinic and its switch are ClinicSwitcher. */
 function UserBox() {
     const { auth } = usePage<SharedProps>().props;
-    const [switching, setSwitching] = useState(false);
-    const others = auth!.memberships.filter((m) => m.id !== auth!.clinic?.id);
     return (
         <div className="m-3 rounded-2xl bg-canvas p-1.5 ps-3">
-            {switching && others.length > 0 && (
-                <div className="mb-2 flex flex-col gap-1">
-                    {others.map((m) => (
-                        <button key={m.id} type="button" className="btn-secondary justify-start" onClick={() => router.post(route('clinic.switch'), { clinic_id: m.id })}>
-                            <Building2 size={16} />{m.name}
-                        </button>
-                    ))}
-                </div>
-            )}
             <div className="flex items-center justify-between gap-2">
-                <button type="button" className="min-w-0 text-right" onClick={() => setSwitching(!switching)} disabled={!others.length} aria-expanded={switching}>
+                <div className="min-w-0 text-right">
                     <p className="truncate font-medium">{auth!.user.name}</p>
-                    <p className="flex items-center gap-1 truncate text-[12px] text-faint">
-                        {ROLE_LABELS[auth!.clinic?.role ?? ''] ?? ''}
-                        {others.length > 0 && <><span>· تغییر مطب</span><ChevronDown size={12} /></>}
-                    </p>
-                </button>
+                    <p className="truncate text-[12px] text-faint">{ROLE_LABELS[auth!.clinic?.role ?? ''] ?? ''}</p>
+                </div>
                 <span className="flex shrink-0">
                     <ThemeSwitch />
                     <Link href={route('account')} className="btn-ghost min-h-11 min-w-11" title="حساب من و رمز عبور" aria-label="حساب من"><Key size={18} /></Link>

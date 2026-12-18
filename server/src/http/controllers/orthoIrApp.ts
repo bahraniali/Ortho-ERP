@@ -44,7 +44,8 @@ import {
 } from '../../domain/ortho/orthoIrApp.js';
 import { adoptOrthoIrWebhookSecret, orthoIrConnection } from '../../domain/ortho/orthoIr.js';
 import { db } from '../../db/index.js';
-import { bringOrthoIrLeads, clinicLeadsOf, leadWindowStart, LEAD_WINDOW_DAYS, PULL_MINUTES } from '../../domain/ortho/orthoIrLeads.js';
+import { mainOfficeOf } from '../../domain/ortho/mainOffice.js';
+import { bringOrthoIrLeads, clinicLeadsOf, LeadBelongsElsewhere, leadsElsewhere, leadWindowStart, LEAD_WINDOW_DAYS, officeOwnerOf, PULL_MINUTES } from '../../domain/ortho/orthoIrLeads.js';
 import { addDays, isIsoDate, localDate } from '../../lib/time.js';
 import { back, flash, render } from '../inertia.js';
 import { body, clinicOf, queryStr } from '../support.js';
@@ -97,8 +98,9 @@ async function write<T>(req: Request, res: Response, run: (acting: Acting) => Pr
         const result = await run(actingOf(req));
         flash(req, { success: typeof done === 'string' ? done : done(result) });
     } catch (e) {
-        if (!(e instanceof OrthoIrAppError)) throw e;
-        flash(req, { error: STATE_MESSAGES[e.state] });
+        if (e instanceof LeadBelongsElsewhere) flash(req, { error: e.message });
+        else if (e instanceof OrthoIrAppError) flash(req, { error: STATE_MESSAGES[e.state] });
+        else throw e;
     }
     back(req, res);
 }
@@ -171,9 +173,12 @@ export async function leads(req: Request, res: Response) {
             clinicModules(clinicId),
             db().selectFrom('clinics').select('ortho_ir_clinician_id').where('id', '=', clinicId).executeTakeFirst(),
         ]);
-        const here = await clinicLeadsOf(clinicId, list);
+        const [here, elsewhere, office] = await Promise.all([clinicLeadsOf(clinicId, list), leadsElsewhere(clinicId, acting, list), officeOwnerOf(clinicId, acting).then(mainOfficeOf)]);
         return {
-            leads: list.map((l) => ({ ...l, clinic_lead_id: here.get(l.code) ?? null })),
+            // `elsewhere`: the clinic an enquiry belongs to when not this one (decisions/0393); it is not brought here.
+            leads: list.map((l) => ({ ...l, clinic_lead_id: here.get(l.code) ?? null, elsewhere: here.has(l.code) ? null : (elsewhere.get(l.code) ?? null) })),
+            // Where the doctor's own-office enquiries go, and whether that is their choice or the default.
+            main_office: office ? { name: office.name, chosen: office.chosen, here: office.clinicId === clinicId } : null,
             actions: LEAD_ACTIONS,
             window_days: LEAD_WINDOW_DAYS,
             // «متقاضیان» is a screen of the full clinic (decisions/0017) and needs patients.manage to add to.

@@ -2,7 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { config } from '../src/config.js';
 import { db } from '../src/db/index.js';
-import { deskCode } from '../src/domain/letters/access.js';
+import { deskCode, LETTER_SMS_CODES_PER_HOUR, sendCode } from '../src/domain/letters/access.js';
 import { createLetter, letterView, sendLetter, updateDraft, updateRequest } from '../src/domain/letters/letters.js';
 import { assetVersion } from '../src/http/inertia.js';
 import { startFakeCore } from './fakeCore.js';
@@ -110,6 +110,16 @@ describe('secure letter links and read-back', () => {
         expect(code.tries).toBe(5);
         expect((await request(w.app).get('/l/not-a-real-token-at-all-xx')).status).toBe(404);
         await expect(deskCode(await w.user(w.otherOwner), id)).rejects.toMatchObject({ status: 404 });
+    });
+
+    it('texts at most five codes an hour for one letter, from any address, and the clinic can still read one out', async () => {
+        const { token, id } = await sentByLink();
+        const texts = () => [...core.api.messages.values()].filter((m) => m.text.includes('کد باز کردن نامه')).length;
+        const before = texts();
+        for (let i = 0; i < LETTER_SMS_CODES_PER_HOUR; i++) await sendCode(token);
+        await expect(sendCode(token)).rejects.toMatchObject({ errors: { code: expect.any(String) } });
+        expect(texts() - before).toBe(LETTER_SMS_CODES_PER_HOUR);
+        await expect(deskCode(await w.user(w.owner), id)).resolves.toMatch(/^\d{6}$/);
     });
 
     it('never sends a letter to a colleague by link, and the staff page shows the link', async () => {

@@ -1,6 +1,6 @@
 {
   "name": "@ortho-clinic/server",
-  "version": "0.31.0",
+  "version": "0.34.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -25,7 +25,7 @@
     "jalaali-js": "^1.2.8",
     "kysely": "^0.28.2",
     "mysql2": "^3.14.1",
-    "node-forge": "1.4.0",
+    "node-forge": "1.4.5",
     "pino": "^9.6.0",
     "qrcode-generator": "2.0.4",
     "sharp": "0.35.5",

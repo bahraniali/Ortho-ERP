@@ -211,6 +211,9 @@ server/migrations, each with its first comment line.
 - 0316_backups — Nightly backups of the desktop edition (docs/desktop/contract.md §13.4, decisions/0369). Both tables
 - 0317_public_updates — The newest public edition the server has seen (decisions/0376): one row (id 1), written by the worker on a server
 - 0318_ortho_ir_free — An Ortho.ir doctor's free clinic (decisions/0384, owner's decision 2026-12-17: «به پزشک ارتو ایرانی که کلینیک ندارد،
+- 0319_user_clinic_choices — Two per-person clinic choices (owner's decisions 2026-12-18):
+- 0320_otp_purpose — One-time codes by purpose (decisions/0390, owner's go 2026-12-18; identity audit: staff sign-in codes and patient
+- 0321_app_link_per_patient — One app account per patient record in a clinic (decisions/0389, owner's go 2026-12-18; identity audit: the lab used
 
 ## Decisions
 
@@ -552,3 +555,13 @@ docs/decisions, each with its title.
 - 0382 — Shared sign-in and the sign-in page's texts from Ortho Core
 - 0383 — One workspace for the doctor: Ortho.ir's enquiries and office week come from the clinic
 - 0384 — An Ortho.ir doctor gets a free light clinic on first sign-in
+- 0385 — The default colour palette comes from Ortho Core
+- 0386 — Shared sign-in stays on once a password lives in Ortho Core
+- 0387 — Backup destinations reach only the internet, except on the desktop edition
+- 0388 — Each tab writes into the clinic it shows; sign-in opens the clinic used last
+- 0389 — One app account per patient record; no sibling ever sees another's file
+- 0390 — One-time codes carry their purpose
+- 0391 — The clinic's web portal is closed: every patient uses the patient app
+- 0392 — «شماره عوض شد»: staff record a patient's new mobile and the old number loses access
+- 0393 — An Ortho.ir enquiry lands in one clinic: the one the patient chose, or the doctor's «مطب اصلی»
+- 0394 — A custom colour from Ortho Core; every accent follows the brand tokens

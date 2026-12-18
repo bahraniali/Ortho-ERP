@@ -7,6 +7,15 @@ import { startWorker } from '../src/domain/system/worker.js';
  * decisions/0377: during a blue-green switch two versions run the worker against one database; only the holder of
  * the named lock may tick, and the next one takes over once the first lets go.
  */
+/** Resolves once `done()` is true, polling every 10 ms; rejects after `ms` so a real failure still fails. */
+async function waitFor(done: () => boolean, ms = 5000): Promise<void> {
+    const until = Date.now() + ms;
+    while (!done()) {
+        if (Date.now() > until) throw new Error(`condition not met within ${ms} ms`);
+        await new Promise((r) => setTimeout(r, 10));
+    }
+}
+
 describe('worker leader lock', () => {
     const { host, port, database, user, password } = config.db;
     const opened: LeaderLock[] = [];
@@ -43,14 +52,19 @@ describe('worker leader lock', () => {
 
     it('runs the ticks of the leading worker only, and hands over when it stops', async () => {
         const ticks = { blue: 0, green: 0 };
-        const stopBlue = startWorker(5, async () => void ticks.blue++, lock());
-        const stopGreen = startWorker(5, async () => void ticks.green++, lock());
+        const stop = {
+            blue: startWorker(5, async () => void ticks.blue++, lock()),
+            green: startWorker(5, async () => void ticks.green++, lock()),
+        };
+        // Either worker may take the lock first: both ask at once, and which connection is ready first is up to
+        // the database (on CI green sometimes won, 2026-12-18). Wait for the ticks, not a guessed pause.
+        await waitFor(() => ticks.blue > 0 || ticks.green > 0);
+        const leader = ticks.blue > 0 ? 'blue' : 'green';
+        const follower = leader === 'blue' ? 'green' : 'blue';
         await new Promise((r) => setTimeout(r, 120));
-        expect(ticks.blue).toBeGreaterThan(0);
-        expect(ticks.green).toBe(0);
-        await stopBlue();
-        await new Promise((r) => setTimeout(r, 120));
-        expect(ticks.green).toBeGreaterThan(0);
-        await stopGreen();
+        expect(ticks[follower]).toBe(0);
+        await stop[leader]();
+        await waitFor(() => ticks[follower] > 0);
+        await stop[follower]();
     });
 });

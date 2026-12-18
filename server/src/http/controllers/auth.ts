@@ -18,7 +18,8 @@ import { db } from '../../db/index.js';
 import { audit } from '../../domain/audit/audit.js';
 import { changeOwnPasswordInCore } from '../../domain/identity/coreAccounts.js';
 import { LOCAL_PASSWORD_MISSING, lacksLocalPassword } from '../../domain/identity/offlineSignIn.js';
-import { codeSignInThroughCore, coreSignInEnabled, coreSmsAvailable, passwordSignInThroughCore, requestCodeThroughCore, SIGN_IN_MESSAGES, type PasswordSignIn } from '../../domain/identity/coreSignIn.js';
+import { mainOfficeOf, officeChoices, setMainOffice } from '../../domain/ortho/mainOffice.js';
+import { codeSignInThroughCore, coreSignInEnabled, coreSmsAvailable, passwordSignInThroughCore, refreshCoreSignInLock, requestCodeThroughCore, SIGN_IN_MESSAGES, type PasswordSignIn } from '../../domain/identity/coreSignIn.js';
 import { useLoginLink } from '../../domain/identity/loginLinks.js';
 import { requireSms, sendOtp, TTL_SECONDS, verifyOtp } from '../../domain/identity/otp.js';
 import { changeOwnPassword, checkPassword } from '../../domain/identity/passwords.js';
@@ -76,6 +77,7 @@ export function mobileOf(req: Request): string {
  * the team set in Ortho Core (`SIGN_IN_PAGE`, decisions/0382) with this app's defaults for the rest.
  */
 export async function show(req: Request, res: Response) {
+    await refreshCoreSignInLock();
     await render(req, res, 'Auth/Login', { newClinic: multiClinicOn() && coreSignInEnabled(), signInPage: signInPageOf(config.signInPage, config.appName) });
 }
 
@@ -91,6 +93,7 @@ export function endUserOf(req: Request): EndUser {
  */
 export async function sendCode(req: Request, res: Response) {
     const mobile = mobileOf(req);
+    await refreshCoreSignInLock();
     if (coreSignInEnabled()) {
         const r = await requestCodeThroughCore(mobile, endUserOf(req));
         if (r.kind === 'sms_off') throw ValidationError.of('mobile', SIGN_IN_MESSAGES.smsOff);
@@ -98,7 +101,7 @@ export async function sendCode(req: Request, res: Response) {
     } else {
         requireSms();
         const user = await db().selectFrom('users').select(['id', 'is_active']).where('mobile', '=', mobile).executeTakeFirst();
-        if (user && user.is_active) await sendOtp(mobile, req.ip ?? null);
+        if (user && user.is_active) await sendOtp(mobile, req.ip ?? null, { purpose: 'staff_sign_in' });
     }
     flash(req, { otp_sent: { mobile, ttl: TTL_SECONDS } });
     back(req, res);
@@ -121,9 +124,10 @@ export async function verifyCode(req: Request, res: Response) {
     const mobile = mobileOf(req);
     const code = latinDigits(String(body(req).code ?? ''));
     checkAttempts(req, mobile);
+    await refreshCoreSignInLock();
     if (coreSignInEnabled()) return finishCoreSignIn(req, res, mobile, 'code', await codeSignInThroughCore(mobile, code, endUserOf(req)), 'core_otp');
     const user = await db().selectFrom('users').select(['id', 'is_active']).where('mobile', '=', mobile).executeTakeFirst();
-    if (!user || !user.is_active || !(await verifyOtp(mobile, code))) failedAttempt(req, mobile);
+    if (!user || !user.is_active || !(await verifyOtp(mobile, code, { purpose: 'staff_sign_in' }))) failedAttempt(req, mobile);
     await signIn(req, res, mobile, user.id, 'otp');
 }
 
@@ -137,6 +141,8 @@ export async function passwordLogin(req: Request, res: Response) {
     const mobile = mobileOf(req);
     checkAttempts(req, mobile, 'password');
     const password = String(body(req).password ?? '');
+    // Off again after passwords moved to Core would lock those people out (decisions/0386).
+    await refreshCoreSignInLock();
     if (coreSignInEnabled()) return finishCoreSignIn(req, res, mobile, 'password', await passwordSignInThroughCore(mobile, password, endUserOf(req)));
     const user = await checkPassword(mobile, password);
     if (!user) failedAttempt(req, mobile, 'password', (await lacksLocalPassword(mobile)) ? LOCAL_PASSWORD_MISSING : SIGN_IN_MESSAGES.invalid);
@@ -197,6 +203,7 @@ export async function signIn(req: Request, res: Response, mobile: string, userId
     }
     if (arrival) {
         req.session.clinicId = arrival.clinicId;
+        await rememberClinic(userId, arrival.clinicId);
         flash(req, { success: arrival.welcome });
         return redirect(req, res, arrival.landing);
     }
@@ -212,7 +219,30 @@ export async function account(req: Request, res: Response) {
         has_password: !!(u.password_hash || u.core_linked_at),
         core: coreSignInEnabled(),
         space: await spaceLinkOf(req.user().id),
+        mainOffice: await mainOfficeProps(req.user().id),
     });
+}
+
+/**
+ * «مطب اصلی» for a person in two or more clinics (decisions/0393): the clinic that receives the enquiries patients
+ * send to their own office on Ortho.ir. Null for one clinic, where there is nothing to choose.
+ */
+async function mainOfficeProps(userId: number) {
+    const choices = await officeChoices(userId);
+    if (choices.length < 2) return null;
+    const current = await mainOfficeOf(userId);
+    return { choices, clinicId: current?.clinicId ?? null, chosen: current?.chosen ?? false };
+}
+
+/**
+ * PUT /account/main-office — body { clinic_id } (empty: back to the default, the first clinic by creation). Throws
+ * HttpError 403 for a clinic the person does not work in. Side effect: audit `user.ortho_ir_main_office`.
+ */
+export async function accountMainOffice(req: Request, res: Response) {
+    const raw = body(req).clinic_id;
+    await setMainOffice(req.user().id, raw === '' || raw === null || raw === undefined ? null : Number(raw));
+    flash(req, { success: 'مطب اصلی ذخیره شد.' });
+    back(req, res);
 }
 
 /** DELETE /account/space — remove one's own link to Ortho Space; Space is told when reachable. Audited. */
@@ -242,12 +272,22 @@ export async function logout(req: Request, res: Response) {
     redirect(req, res, route('login'));
 }
 
-/** Work in another clinic this person belongs to. */
+/**
+ * POST /clinic/switch — body { clinic_id }: work in another clinic this person belongs to, remembered as the clinic
+ * the next sign-in opens (decisions/0388). Throws HttpError 403 for a clinic they are not in. Other tabs keep their
+ * page; their next write is refused with a reload (http/clinicTab.ts).
+ */
 export async function switchClinic(req: Request, res: Response) {
     const id = Number(body(req).clinic_id);
     if (!req.user().memberships.some((m) => m.clinicId === id)) throw new HttpError(403);
     req.session.clinicId = id;
+    await rememberClinic(req.user().id, id);
     redirect(req, res, route('dashboard'));
+}
+
+/** The clinic the person's next sign-in opens; the clinic server owns `users`, a mirror writes nothing (decisions/0364). */
+async function rememberClinic(userId: number, clinicId: number): Promise<void> {
+    if (isWriter()) await db().updateTable('users').set({ last_clinic_id: clinicId }).where('id', '=', userId).execute();
 }
 
 /** Whether the install key typed matches (constant time); the move from the cloud asks for it too (decisions/0367). */

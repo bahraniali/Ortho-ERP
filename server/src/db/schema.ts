@@ -28,6 +28,10 @@ export interface Users {
     space_username: string | null;
     space_linked_at: NullStamp;
     last_login_at: NullStamp;
+    /** The clinic the person worked in last; sign-in opens it (decisions/0388, migration 0319). */
+    last_clinic_id: number | null;
+    /** «مطب اصلی»: the clinic that receives this doctor's office enquiries from Ortho.ir (decisions/0393). */
+    ortho_ir_main_clinic_id: number | null;
     created_at: Stamp;
     updated_at: Stamp;
 }
@@ -45,6 +49,10 @@ export interface LoginLinks {
 export interface OtpCodes {
     id: Generated<number>;
     mobile: string;
+    /** What the code may be used for (domain/identity/otp.ts `OtpPurpose`); `legacy` rows never verify (decisions/0390). */
+    purpose: Generated<string>;
+    /** What the code is bound to within its purpose, e.g. `patient:12`; null for a sign-in code. */
+    subject: string | null;
     code_hash: string;
     attempts: Generated<number>;
     expires_at: Date;
@@ -605,6 +613,8 @@ export interface Patients {
     lab_patient_ref: string | null;
     import_batch_id: number | null;
     app_account_id: number | null;
+    /** 0 for a sound app link; the record's own id when its account is shared with another record here (decisions/0389). */
+    app_link_conflict: Generated<number>;
     app_doctor_user_id: number | null;
     app_treatment_type: string | null;
     app_attached_at: NullStamp;

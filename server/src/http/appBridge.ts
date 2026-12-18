@@ -13,7 +13,8 @@ import crypto from 'node:crypto';
 import net from 'node:net';
 import type { NextFunction, Request, Response } from 'express';
 import { HttpError, ValidationError } from '../lib/errors.js';
-import { logger } from '../lib/logger.js';
+import { errorSummary, logger } from '../lib/logger.js';
+import { routeLabel } from './timing.js';
 
 /** What the lab's token says. `scope: 'link'` carries `account_id: 0` and an empty mobile. */
 export interface AppClaims {
@@ -22,6 +23,11 @@ export interface AppClaims {
     clinic_id: number;
     account_id: number;
     mobile: string;
+    /**
+     * The clinic record the account was attached for, when the lab sends it (decisions/0389): the bridge then acts
+     * only if that record holds this account. Optional, so a lab that does not send it keeps working.
+     */
+    clinic_patient_id?: number;
     scope?: 'link';
     iat: number;
     exp: number;
@@ -33,7 +39,7 @@ const MAX_TTL_SECONDS = 300;
 const b64 = (s: string) => Buffer.from(s).toString('base64url');
 
 /** The lab's side of the handshake (used by the lab's code and by tests): HS256 over header.payload. */
-export function signAppToken(c: Pick<AppClaims, 'clinic_id' | 'account_id' | 'mobile' | 'scope'>, secret: string, ttlSeconds = 60, now = Math.floor(Date.now() / 1000)): string {
+export function signAppToken(c: Pick<AppClaims, 'clinic_id' | 'account_id' | 'mobile' | 'scope' | 'clinic_patient_id'>, secret: string, ttlSeconds = 60, now = Math.floor(Date.now() / 1000)): string {
     const head = b64(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
     const body = b64(JSON.stringify({ iss: 'ortho-lab', aud: 'ortho-clinic-app', ...c, iat: now, exp: now + ttlSeconds }));
     return `${head}.${body}.${crypto.createHmac('sha256', secret).update(`${head}.${body}`).digest('base64url')}`;
@@ -51,6 +57,7 @@ export function verifyAppToken(token: string, secret: string, now = Math.floor(D
         if (c.iss !== 'ortho-lab' || c.aud !== 'ortho-clinic-app') return null;
         if (!Number.isInteger(c.clinic_id) || !Number.isInteger(c.account_id) || typeof c.mobile !== 'string') return null;
         if (c.scope !== undefined && c.scope !== 'link') return null;
+        if (c.clinic_patient_id !== undefined && !(Number.isInteger(c.clinic_patient_id) && c.clinic_patient_id > 0)) return null;
         // A missing or non-numeric iat made `exp - iat` NaN, which passed the TTL check (security audit 2026-11-09).
         if (!Number.isInteger(c.iat) || !Number.isInteger(c.exp) || c.exp < now || c.iat > now + 60 || c.exp - c.iat > MAX_TTL_SECONDS) return null;
         return c;
@@ -80,6 +87,8 @@ export function bridgeErrors(err: unknown, req: Request, res: Response, _next: N
     if (err instanceof HttpError) return void res.status(err.status).json({ message: err.message === String(err.status) ? null : err.message });
     if ((err as { type?: string })?.type === 'entity.parse.failed') return void res.status(400).json({ message: 'bad_json' });
     if ((err as { type?: string })?.type === 'entity.too.large') return void res.status(413).json({ message: 'too_large' });
-    logger.error({ err, url: req.originalUrl }, 'app api error');
+    // Never the URL or the raw error: the bridge's paths carry tokens and a database message can name a mobile
+    // (security review 2026-12-18).
+    logger.error({ route: routeLabel(req), ...errorSummary(err) }, 'app api error');
     res.status(500).json({ message: 'Server Error' });
 }

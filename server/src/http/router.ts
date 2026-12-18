@@ -1,5 +1,5 @@
 /**
- * Route registration and the guards routes use: who may enter (staff, guests, portal patients), permissions,
+ * Route registration and the guards routes use: who may enter (staff, guests), permissions,
  * modules, branches, uploads and throttling.
  * Rules it guarantees: every route has a name, used by route() on the client; a guard answers before the handler
  * runs.
@@ -32,18 +32,6 @@ export const auth: RequestHandler = (req, res, next) => {
 export const guest: RequestHandler = (req, res, next) => {
     if (!req.authUser) return next();
     redirect(req, res, route('dashboard'));
-};
-
-/** A patient or guardian signed in to the portal, with a clinic chosen. */
-export const portalAuth: RequestHandler = (req, res, next) => {
-    if (req.portal) return next();
-    if (expectsJson(req)) return void res.status(401).json({ message: 'Unauthenticated.' });
-    redirect(req, res, req.session.portal ? route('portal.clinics') : route('portal.login'));
-};
-
-export const portalGuest: RequestHandler = (req, res, next) => {
-    if (!req.portal) return next();
-    redirect(req, res, route('portal'));
 };
 
 /** A file sent as the raw request body (images and PDFs; checked by their bytes later). */

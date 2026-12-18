@@ -11,7 +11,6 @@ import { acceptOffer, addToWaitlist, declineOffer, offerToken, runWaitlist } fro
 import { portalJoinWaitlist } from '../src/domain/portal/portal.js';
 import { ValidationError } from '../src/lib/errors.js';
 import { addDays } from '../src/lib/time.js';
-import { assetVersion } from '../src/http/inertia.js';
 import { startFakeCore } from './fakeCore.js';
 import { nextWeekday, World, xsrf } from './world.js';
 
@@ -81,7 +80,7 @@ describe('patient notices and the waitlist', () => {
             await expireBookings();
             expect(await kinds(paid)).toEqual(['payment_due', 'payment_received']);
             expect(await kinds(unpaid)).toEqual(['payment_due', 'expired']);
-            expect((await notices(unpaid))[0].text).toContain('/portal');
+            expect((await notices(unpaid))[0].text).toContain('my.ortho.ir/');
             await db().updateTable('appointment_types').set({ fee: 0 }).where('id', '=', type).execute();
         });
 
@@ -228,12 +227,12 @@ describe('patient notices and the waitlist', () => {
             expect((await assistant.post('/waitlist', { patient_id: 1 })).status).toBe(403);
 
             const offer = await db().selectFrom('waitlist_offers').select('id').orderBy('id').executeTakeFirstOrThrow();
-            const view = await request(w.app).get(`/w/${tokenOf(offer.id)}`).set('X-Inertia', 'true').set('X-Inertia-Version', assetVersion());
-            expect(view.body.component).toBe('WaitlistOffer');
-            expect(view.body.props.can_answer).toBe(false);
+            // A genuine link is sent on to the patient app (decisions/0391); a forged one is refused here.
+            const view = await request(w.app).get(`/w/${tokenOf(offer.id)}`);
+            expect(view.headers.location).toBe(`${config.patientApp.url}/w/${w.clinicId}.${tokenOf(offer.id)}`);
             expect((await request(w.app).get(`/w/${offer.id}.${'A'.repeat(22)}`)).status).toBe(404);
             const agent = request.agent(w.app);
-            await agent.get(`/w/${tokenOf(offer.id)}`);
+            await agent.get('/login');
             expect((await agent.post(`/w/${offer.id + 1}.${'B'.repeat(22)}/accept`).set('X-XSRF-TOKEN', xsrf(agent)).set('Accept', 'application/json')).status).toBe(404);
         });
     });

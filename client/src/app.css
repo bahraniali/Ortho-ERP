@@ -201,7 +201,114 @@
     --color-brand-700: #63a6a1;
 }
 
-/* shadcn/ui variables with the platform's names and values, for components shared with Ortho Platform. */
+/*
+ * Ortho Core's palette (`UI_THEME`, decisions/0385, owner's ask 2026-12-18): the team picks every app's default colours
+ * once in Core, as it picks the font. The page shell writes it as <html data-palette> (server/src/lib/uiTheme.ts); teal
+ * is the tokens above and has no block. Only brand-* changes: status colours, ink, paper, lines and the menu stay, so
+ * every screen stays readable. Night shades are shared/theme.ts nightShades(<600>), the menu's selected item
+ * menuTokens(DEFAULT_MENU / DEFAULT_NIGHT_MENU, <600>), checked by server/test/theme.test.ts.
+ * Precedence, lowest first: Tailwind's @theme (a layer) < these blocks < the clinic's own colours (<style
+ * id="clinic-theme">, shared/theme.ts themeCss), so a clinic's own colour always wins:
+ * - by day `:where()` weighs nothing, under the clinic's `:root`;
+ * - at night `:root:where(…)[data-theme=dark]` weighs what `:root[data-theme=dark]` above weighs and comes after it,
+ *   so it replaces the teal night shades, and stays under the clinic's `html:root[data-theme=dark]`;
+ * - the menu's blocks weigh nothing and come after the default menu's, under the clinic's `[data-sidebar]`.
+ * The attribute is not `data-theme`, which carries day or night here (decisions/0284).
+ */
+:where(html[data-palette='blue']) {
+    --color-brand-50: #eff6ff;
+    --color-brand-100: #dbeafe;
+    --color-brand-200: #bfdbfe;
+    --color-brand-300: #93c5fd;
+    --color-brand-400: #60a5fa;
+    --color-brand-500: #3b82f6;
+    --color-brand-600: #2563eb;
+    --color-brand-700: #1d4ed8;
+    --color-brand-hover: #1d4ed8;
+}
+:root:where([data-palette='blue'])[data-theme=dark] {
+    --color-brand-50: #192c48;
+    --color-brand-100: #1b396e;
+    --color-brand-200: #2b4d8f;
+    --color-brand-300: #3c62af;
+    --color-brand-400: #4c76d0;
+    --color-brand-500: #5c8af0;
+    --color-brand-600: #2563eb;
+    --color-brand-700: #719af2;
+    --color-brand-hover: #3f76ed;
+}
+:where(:root[data-palette='blue'] [data-sidebar]) {
+    --color-brand-50: #1f355a;
+    --color-brand-700: #719af2;
+}
+:where(:root[data-palette='blue'][data-theme=dark] [data-sidebar]) {
+    --color-brand-50: #102449;
+    --color-brand-700: #719af2;
+}
+:where(html[data-palette='violet']) {
+    --color-brand-50: #f5f3ff;
+    --color-brand-100: #ede9fe;
+    --color-brand-200: #ddd6fe;
+    --color-brand-300: #c4b5fd;
+    --color-brand-400: #a78bfa;
+    --color-brand-500: #8b5cf6;
+    --color-brand-600: #7c3aed;
+    --color-brand-700: #6d28d9;
+    --color-brand-hover: #6d28d9;
+}
+:root:where([data-palette='violet'])[data-theme=dark] {
+    --color-brand-50: #2c2348;
+    --color-brand-100: #3e296e;
+    --color-brand-200: #563a8f;
+    --color-brand-300: #6e4ab0;
+    --color-brand-400: #855bd1;
+    --color-brand-500: #9d6bf2;
+    --color-brand-600: #7c3aed;
+    --color-brand-700: #aa7ff3;
+    --color-brand-hover: #8c52ef;
+}
+:where(:root[data-palette='violet'] [data-sidebar]) {
+    --color-brand-50: #38295a;
+    --color-brand-700: #aa7ff3;
+}
+:where(:root[data-palette='violet'][data-theme=dark] [data-sidebar]) {
+    --color-brand-50: #28184a;
+    --color-brand-700: #aa7ff3;
+}
+:where(html[data-palette='emerald']) {
+    --color-brand-50: #ecfdf5;
+    --color-brand-100: #d1fae5;
+    --color-brand-200: #a7f3d0;
+    --color-brand-300: #6ee7b7;
+    --color-brand-400: #34d399;
+    --color-brand-500: #10b981;
+    --color-brand-600: #047857;
+    --color-brand-700: #065f46;
+    --color-brand-hover: #065f46;
+}
+:root:where([data-palette='emerald'])[data-theme=dark] {
+    --color-brand-50: #113127;
+    --color-brand-100: #0e4132;
+    --color-brand-200: #1b5746;
+    --color-brand-300: #296e5a;
+    --color-brand-400: #36846d;
+    --color-brand-500: #439a81;
+    --color-brand-600: #047857;
+    --color-brand-700: #5ca792;
+    --color-brand-hover: #22886b;
+}
+:where(:root[data-palette='emerald'] [data-sidebar]) {
+    --color-brand-50: #163b30;
+    --color-brand-700: #5ca792;
+}
+:where(:root[data-palette='emerald'][data-theme=dark] [data-sidebar]) {
+    --color-brand-50: #072a20;
+    --color-brand-700: #5ca792;
+}
+
+/* shadcn/ui variables with the platform's names and values, for components shared with Ortho Platform. The accent ones
+ * point at the brand tokens, so Ortho Core's palette or custom colour and the clinic's own colour reach them too
+ * (owner's ask 2026-12-18: the sign-in page still showed teal, decisions/0394). */
 :root {
     --background: #f4f1ea;
     --foreground: #1a1f1d;
@@ -209,10 +316,10 @@
     --card-foreground: #1a1f1d;
     --popover: #fffdf9;
     --popover-foreground: #1a1f1d;
-    --primary: #0f766e;
-    --primary-hover: #115e59;
+    --primary: var(--color-brand-600);
+    --primary-hover: var(--color-brand-hover);
     --primary-foreground: #ffffff;
-    --primary-subtle: #f0fdfa;
+    --primary-subtle: var(--color-brand-50);
     --brand: #1d2321;
     --brand-hover: #2a312e;
     --brand-foreground: #ffffff;
@@ -233,7 +340,7 @@
     --info-subtle: #eff6ff;
     --border: #e8e2d7;
     --input: #d4ccbf;
-    --ring: #0d9488;
+    --ring: var(--color-brand-500);
     --radius: 0.75rem;
     --size-control-sm: 2rem;
     --size-control-md: 2.25rem;

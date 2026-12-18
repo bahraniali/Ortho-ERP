@@ -1,7 +1,7 @@
 /**
- * The mirror's side of the entry points that become commands (decisions/0365, contract §10.4): a portal or app
- * booking becomes a request the clinic server confirms, a note written from home goes to the record through the
- * clinic server, and the patient sees their requests while they wait. Payments, Smile's leads, Ortho.ir's hook
+ * The mirror's side of the entry points that become commands (decisions/0365, contract §10.4): an app booking
+ * becomes a request the clinic server confirms, and a note written from home goes to the record through the
+ * clinic server (the web portal that listed a patient's waiting requests is closed, decisions/0391). Payments, Smile's leads, Ortho.ir's hook
  * and app photos queue their commands in their own modules (payments.ts, smile.ts, orthoIr.ts, telePhotos.ts).
  *
  * Rules: on a mirror nothing here writes anything but `sync_commands`; what a mirror can check without writing
@@ -15,7 +15,7 @@ import { db } from '../../db/index.js';
 import { open } from '../../lib/crypto.js';
 import { readJson } from '../../db/json.js';
 import { HttpError, ValidationError } from '../../lib/errors.js';
-import { hhmm, jalaliLabel } from '../../lib/time.js';
+import { hhmm } from '../../lib/time.js';
 import { isMirror } from '../edition/edition.js';
 import type { AuthUser } from '../identity/users.js';
 import { appendPatientNote } from '../patients/patients.js';
@@ -36,7 +36,7 @@ export const SLOT_TAKEN = 'این نوبت دیگر آزاد نیست؛ لطفا
  * outside the guard; their writes are queued commands too.
  */
 export const COMMAND_WRITE_ENTRY_POINTS: { routeNames: string[]; pathPrefixes: string[] } = {
-    routeNames: ['portal.book', 'portal.pay.online', 'app.photos.review', 'app.photos.save'],
+    routeNames: ['app.photos.review', 'app.photos.save'],
     pathPrefixes: [],
 };
 
@@ -76,44 +76,6 @@ export async function requestPortalBooking(who: PortalIdentity, input: BookingRe
             // The app acts for one attached patient with its own rights (decisions/0025, 0033); the clinic server needs them to act the same.
             ...(who.appPatientId ? { app_patient_id: who.appPatientId, app_rights: who.appRights ?? null } : {}),
         },
-    });
-}
-
-/** A booking request the patient is waiting on, or one the clinic refused, as the portal lists it. */
-export interface BookingRequestView {
-    id: string;
-    patient_id: number;
-    day: string;
-    day_label: string;
-    start: string;
-    status: 'pending' | 'rejected';
-    reason: string | null;
-}
-
-/** How far back the portal lists requests; a refused one is told by SMS too. */
-const REQUESTS_DAYS = 14;
-
-/**
- * The booking requests this person made at this clinic on the mirror in the last two weeks that are still
- * waiting or were refused (an accepted one shows as a visit once it syncs back), newest first.
- */
-export async function portalBookingRequests(who: PortalIdentity): Promise<BookingRequestView[]> {
-    const rows = await db()
-        .selectFrom('sync_commands as c')
-        .leftJoin('sync_command_results as r', 'r.command_id', 'c.id')
-        .select(['c.id', 'c.payload_sealed', 'r.status as result_status', 'r.reason'])
-        .where('c.clinic_id', '=', who.clinicId)
-        .where('c.type', '=', 'portal.booking')
-        .where('c.created_at', '>=', new Date(Date.now() - REQUESTS_DAYS * 86400_000))
-        .where(sql<string>`JSON_VALUE(c.actor, '$.mobile')`, '=', who.mobile)
-        .where((eb) => eb.or([eb('r.status', 'is', null), eb('r.status', '=', 'rejected')]))
-        .orderBy('c.id', 'desc')
-        .limit(20)
-        .execute();
-    return rows.map((r) => {
-        const p = readJson<{ patient_id?: number; day?: string; start?: string }>(open(r.payload_sealed), {});
-        const day = p.day ?? '';
-        return { id: r.id, patient_id: Number(p.patient_id), day, day_label: day ? jalaliLabel(day) : '', start: p.start ?? '', status: r.result_status === 'rejected' ? 'rejected' : 'pending', reason: r.reason ?? null };
     });
 }
 

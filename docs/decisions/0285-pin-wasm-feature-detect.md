@@ -13,3 +13,8 @@
   and nothing was published. 1.9.0 is the version the lockfile and the tests use.
 - An override for the one library is the smallest change; the install itself stays as it is. Drop the pin once
   tesseract.js or Node moves past it and check-ocr passes without it.
+
+## Later (2026-12-18)
+- Security review (owner's go): releases now install the lockfile's versions (`npm ci`, scripts/locked-server-deps.sh),
+  so a new upstream release can no longer reach a package untested. The override stays harmless (npm reads
+  `overrides` only from the root package.json) and can go with the next tesseract.js update.

@@ -12,9 +12,15 @@ import { coreDecides } from './modules.js';
 import { appBillingBlocked, noteActive } from './usage.js';
 
 /**
- * Patients in the app («اپلیکیشن بیمار»): a clinic patient is attached once to a lab account (keyed by the
- * patient's mobile and the doctor's mobile), then the lab holds the app data and this side keeps the
- * ids. Everything here goes through the clinic API (docs/lab-api.md, `/patients`).
+ * Patients in the app («اپلیکیشن بیمار»): a clinic patient is attached once to a lab account, then the lab holds the
+ * app data and this side keeps the ids. Everything here goes through the clinic API (docs/lab-api.md, `/patients`).
+ *
+ * Rules it guarantees (decisions/0389, owner's go 2026-12-18): one app account belongs to one patient record of a
+ * clinic (unique key `patients_app_link`); the lab finds the account by the record (`clinic_patient_id`), never by
+ * the mobile alone, so two children of one parent get two accounts; an answer that hands back an account another
+ * record here already holds is refused, never written over it; links the migration found shared stay recorded
+ * (`app_link_conflict` = the record's id) but sign no one in until staff detach them.
+ * Never: match a patient to an app account by mobile.
  */
 
 export const TREATMENT_TYPES = ['aligner', 'fixed', 'retainer', 'removable_kids'] as const;
@@ -119,7 +125,7 @@ export function labFailure(e: unknown): never {
 export async function clinicPatient(user: AuthUser, id: number) {
     const p = await db()
         .selectFrom('patients')
-        .select(['id', 'clinic_id', 'first_name', 'last_name', 'mobile', 'app_account_id', 'app_doctor_user_id', 'app_treatment_type', 'app_attached_at'])
+        .select(['id', 'clinic_id', 'first_name', 'last_name', 'mobile', 'app_account_id', 'app_link_conflict', 'app_doctor_user_id', 'app_treatment_type', 'app_attached_at'])
         .where('id', '=', id)
         .where('clinic_id', '=', user.clinic!.clinicId)
         .executeTakeFirst();
@@ -171,15 +177,62 @@ export async function attachPatient(user: AuthUser, patientId: number, input: un
     } catch (e) {
         labFailure(e);
     }
-    await db()
-        .updateTable('patients')
-        .set({ app_account_id: r.account_id, app_doctor_user_id: actor.doctorUserId, app_treatment_type: plan.treatment_type, app_attached_at: new Date(), app_finished_at: null, updated_at: new Date() })
-        .where('id', '=', p.id)
-        .execute();
+    await keepAccountOwnLink(clinicId, p.id, r.account_id);
+    try {
+        await db()
+            .updateTable('patients')
+            .set({ app_account_id: r.account_id, app_link_conflict: 0, app_doctor_user_id: actor.doctorUserId, app_treatment_type: plan.treatment_type, app_attached_at: new Date(), app_finished_at: null, updated_at: new Date() })
+            .where('id', '=', p.id)
+            .execute();
+    } catch (e) {
+        // Another attach of the same account won the race: the unique key keeps the first record's link.
+        if (isDuplicateKey(e)) await keepAccountOwnLink(clinicId, p.id, r.account_id);
+        throw e;
+    }
     await noteActive(clinicId, p.id, !!r.lab_case);
     await adoptLabStartingList(clinicId, p.id, instructions, r.instructions, user.id);
     await audit('app.attached', { type: 'patient', id: p.id }, { account_id: r.account_id, treatment_type: plan.treatment_type, invited: r.invited, tier: r.tier });
     return r;
+}
+
+/** MariaDB's duplicate-key error (ER_DUP_ENTRY). */
+const isDuplicateKey = (e: unknown) => (e as { errno?: number })?.errno === 1062;
+
+/**
+ * Refuse an app account another record of this clinic already holds (decisions/0389): a lab that still keys accounts
+ * by mobile hands a second child the first child's account, and writing it here would let one see the other's file.
+ * Throws ValidationError on `_` naming the record that holds it. Side effect: audit `app.attach_conflict` (ids only).
+ */
+async function keepAccountOwnLink(clinicId: number, patientId: number, accountId: number): Promise<void> {
+    const holder = await db()
+        .selectFrom('patients')
+        .select(['id', 'first_name', 'last_name'])
+        .where('clinic_id', '=', clinicId)
+        .where('app_account_id', '=', accountId)
+        .where('id', '!=', patientId)
+        .executeTakeFirst();
+    if (!holder) return;
+    await audit('app.attach_conflict', { type: 'patient', id: patientId }, { account_id: accountId, held_by: holder.id });
+    throw ValidationError.of('_', `اپلیکیشن برای این بیمار حساب جدا نساخت و حساب «${holder.first_name} ${holder.last_name}» را برگرداند؛ اتصال انجام نشد. با پشتیبانی ارتو تماس بگیرید.`);
+}
+
+/**
+ * The other records of this clinic with the same mobile that already have the app, by name, for the warning before
+ * linking («این شماره برای … هم اپ دارد», decisions/0389). Empty when the patient has no mobile. This clinic only.
+ */
+export async function appSiblingsOnMobile(clinicId: number, patientId: number): Promise<string[]> {
+    const p = await db().selectFrom('patients').select('mobile').where('id', '=', patientId).where('clinic_id', '=', clinicId).executeTakeFirst();
+    if (!p?.mobile) return [];
+    const rows = await db()
+        .selectFrom('patients')
+        .select(['first_name', 'last_name'])
+        .where('clinic_id', '=', clinicId)
+        .where('mobile', '=', p.mobile)
+        .where('id', '!=', patientId)
+        .where('app_account_id', 'is not', null)
+        .orderBy('id')
+        .execute();
+    return rows.map((r) => `${r.first_name} ${r.last_name}`);
 }
 
 /** The plan with the treatment's app type filled in when the form left it out (decisions/0289). */
@@ -225,7 +278,7 @@ export async function detachPatient(user: AuthUser, patientId: number): Promise<
     } catch (e) {
         if (!(e instanceof LabError && e.status === 404)) labFailure(e);
     }
-    await db().updateTable('patients').set({ app_account_id: null, app_doctor_user_id: null, app_treatment_type: null, app_attached_at: null, app_finished_at: null, updated_at: new Date() }).where('id', '=', p.id).execute();
+    await db().updateTable('patients').set({ app_account_id: null, app_link_conflict: 0, app_doctor_user_id: null, app_treatment_type: null, app_attached_at: null, app_finished_at: null, updated_at: new Date() }).where('id', '=', p.id).execute();
     await audit('app.detached', { type: 'patient', id: p.id }, { account_id: p.app_account_id });
 }
 

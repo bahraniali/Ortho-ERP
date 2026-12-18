@@ -16,7 +16,7 @@ import { loadAuthUser } from '../domain/identity/users.js';
 import { needsInstall } from '../domain/system/install.js';
 import { runWithContext } from '../lib/context.js';
 import { HttpError, ValidationError } from '../lib/errors.js';
-import { logger } from '../lib/logger.js';
+import { errorSummary, logger } from '../lib/logger.js';
 import { compressResponses, precompressedAssets } from './compress.js';
 import { assetVersion, back, expectsJson, flash, redirect, render, setInertiaDev } from './inertia.js';
 import { appApi } from './appApi.js';
@@ -35,7 +35,8 @@ import { mirrorWriteGuard, refuseOnMirror } from './mirrorGuard.js';
 import { registerRoutes } from './routes.js';
 import { assertPluginsValid } from '../plugins/registry.js';
 import { DbSessionStore } from './sessionStore.js';
-import { timeRequest } from './timing.js';
+import { routeLabel, timeRequest } from './timing.js';
+import { sameClinicAsTab } from './clinicTab.js';
 import './types.js';
 
 export const SESSION_COOKIE = 'ortho_clinic_session';
@@ -254,6 +255,9 @@ export function createApp(opts: AppOptions = {}): express.Express {
         }
     });
 
+    // A write from a tab drawn for another clinic than the session's is refused (decisions/0388).
+    app.use(sameClinicAsTab);
+
     // cloud-to-desktop: a clinic on hold or moved to its clinic server is read-only here (decisions/0367).
     app.use(handoverGuard);
 
@@ -316,7 +320,9 @@ async function errorHandler(err: unknown, req: Request, res: Response, _next: Ne
         else if (err instanceof NoResultError) status = 404;
         else if ((err as { type?: string })?.type === 'entity.too.large') status = 413;
         else if ((err as { type?: string })?.type === 'entity.parse.failed') status = 400;
-        else logger.error({ err, url: req.originalUrl }, 'unhandled error');
+        // The route's name, never its concrete URL (tokens and ids) nor the raw error (a duplicate-key message names
+        // the mobile it clashed on): security review 2026-12-18.
+        else logger.error({ route: routeLabel(req), ...errorSummary(err) }, 'unhandled error');
         if (status === 401) {
             if (expectsJson(req)) return void res.status(401).json({ message: 'Unauthenticated.' });
             return redirect(req, res, '/login');

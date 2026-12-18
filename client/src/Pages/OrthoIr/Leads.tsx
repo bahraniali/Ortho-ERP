@@ -10,7 +10,9 @@ import OrthoIrShell, { type OrthoIrFrame } from '@/Components/OrthoIrShell';
 import { faDateOrText, faNum } from '@/lib/format';
 import { UserPlus } from '@/lib/icons';
 
-interface Lead { id: string; code: string; patientName: string; phone?: string | null; city?: string | null; treatmentName?: string | null; message?: string | null; status: string; createdAt: string; clinic_lead_id: number | null }
+interface Lead { id: string; code: string; patientName: string; phone?: string | null; city?: string | null; treatmentName?: string | null; message?: string | null; status: string; createdAt: string; clinic_lead_id: number | null; elsewhere: string | null }
+/** Where the doctor's own-office enquiries go (decisions/0393): their «مطب اصلی», chosen or the first clinic by default. */
+interface MainOffice { name: string; chosen: boolean; here: boolean }
 
 /** Ortho.ir's lead statuses in Persian; the tone says whether it is still open there. */
 const STATUS: Record<string, { label: string; tone: 'gray' | 'brand' | 'ok' | 'bad' | 'warn' }> = {
@@ -26,9 +28,9 @@ const STATUS: Record<string, { label: string; tone: 'gray' | 'brand' | 'ok' | 'b
     DUPLICATE: { label: 'تکراری', tone: 'gray' },
 };
 
-export default function OrthoIrLeads({ ortho, leads, actions, window_days, can_bring, auto_minutes }: { ortho: OrthoIrFrame; leads?: Lead[]; actions?: string[]; window_days?: number; can_bring?: boolean; auto_minutes?: number | null }) {
+export default function OrthoIrLeads({ ortho, leads, actions, window_days, can_bring, auto_minutes, main_office }: { ortho: OrthoIrFrame; leads?: Lead[]; actions?: string[]; window_days?: number; can_bring?: boolean; auto_minutes?: number | null; main_office?: MainOffice | null }) {
     const refused = (usePage().props.errors as Record<string, string> | undefined)?.ortho_ir;
-    const waiting = (leads ?? []).filter((l) => !l.clinic_lead_id && l.status !== 'DUPLICATE').length;
+    const waiting = (leads ?? []).filter((l) => !l.clinic_lead_id && !l.elsewhere && l.status !== 'DUPLICATE').length;
     return (
         <OrthoIrShell ortho={ortho} title="درخواست‌های ارتو">
             {leads && (
@@ -41,6 +43,16 @@ export default function OrthoIrLeads({ ortho, leads, actions, window_days, can_b
                             </button>
                         )}
                     </div>
+                    {main_office && (
+                        // One enquiry, one clinic (owner's decision 2026-12-18): say where the office's enquiries go.
+                        <p className="rounded-xl bg-subtle px-4 py-3 text-[13px]">
+                            درخواست‌هایی که بیمار برای مطب شخصی دکتر فرستاده (نه برای کلینیک) فقط به «مطب اصلی» می‌رود:{' '}
+                            <b>{main_office.name}</b>
+                            {main_office.chosen ? '' : ' (پیش‌فرض: اولین مطبی که ساخته شده)'}
+                            {main_office.here ? '.' : '؛ اینجا فقط درخواست‌های کلینیکی که بیمار انتخاب کرده می‌آید.'}{' '}
+                            <Link href={route('account')} className="font-bold text-brand-700 hover:underline">تغییر مطب اصلی</Link>
+                        </p>
+                    )}
                     {auto_minutes ? (
                         // One list for the doctor (decisions/0383): this page is only a look at Ortho.ir's side.
                         <p className="rounded-xl bg-subtle px-4 py-3 text-[13px]">
@@ -73,6 +85,8 @@ export default function OrthoIrLeads({ ortho, leads, actions, window_days, can_b
                                             </select>
                                             {l.clinic_lead_id ? (
                                                 <Link href={route('leads.show', l.clinic_lead_id)} className="btn-ghost text-[13px]">در متقاضیان</Link>
+                                            ) : l.elsewhere ? (
+                                                <span className="text-[13px] text-muted">در مطب «{l.elsewhere}»</span>
                                             ) : can_bring && l.status !== 'DUPLICATE' ? (
                                                 <button type="button" className="btn-ghost text-[13px]" onClick={() => router.post(route('ortho_ir.leads.bring', l.id), {}, { preserveScroll: true })}><UserPlus size={16} />به متقاضیان</button>
                                             ) : null}

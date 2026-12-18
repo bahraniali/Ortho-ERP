@@ -12,7 +12,6 @@ import { resetModuleCache } from '../src/domain/app/modules.js';
 import { completeStage } from '../src/domain/bpms/engine.js';
 import { resetPackageCatalog } from '../src/domain/clinic/packages.js';
 import { saveSyncLink, setClinicMode } from '../src/domain/edition/edition.js';
-import { lastLoggedCode } from '../src/domain/identity/sms.js';
 import { bookAppointment } from '../src/domain/scheduling/booking.js';
 import { startTreatment } from '../src/domain/services/store.js';
 import { handleSmileAction } from '../src/domain/smile/smile.js';
@@ -23,9 +22,9 @@ import { ValidationError } from '../src/lib/errors.js';
 import { signedHeaders, verifySyncRequest } from '../src/domain/sync/signature.js';
 import { open, openBuffer, sealBuffer } from '../src/lib/crypto.js';
 import { syncApi } from '../src/http/syncApi.js';
-import { assetVersion } from '../src/http/inertia.js';
+import { signAppToken } from '../src/http/appApi.js';
 import { startFakeCore } from './fakeCore.js';
-import { World, xsrf } from './world.js';
+import { World } from './world.js';
 
 /**
  * Commands from the cloud (decisions/0365). One database plays both sides: the mode switches between `mirror`
@@ -54,22 +53,18 @@ afterEach(async () => {
     await db().deleteFrom('sync_commands').where('type', '=', 'audit.event').execute();
 });
 
-/** A patient signed in to the portal. */
-async function portalAs(mobile: string) {
-    const agent = request.agent(w.app);
-    await agent.get('/portal/login').expect(200);
-    lastLoggedCode.delete(mobile);
-    await agent.post('/portal/login/code').set('X-XSRF-TOKEN', xsrf(agent)).set('Accept', 'application/json').send({ mobile });
-    await agent.post('/portal/login').set('X-XSRF-TOKEN', xsrf(agent)).set('Accept', 'application/json').send({ mobile, code: lastLoggedCode.get(mobile) });
+/** A patient in the patient app (the lab's bridge, /api/app/v1): the web portal is closed (decisions/0391). */
+async function appAs(patient: number, mobile: string) {
+    const account = 9000 + patient;
+    await db().updateTable('patients').set({ app_account_id: account }).where('id', '=', patient).execute();
+    const auth = () => `Bearer ${signAppToken({ clinic_id: w.clinicId, account_id: account, mobile }, 'test-lab-secret')}`;
     return {
-        page: (url: string) => agent.get(url).set('X-Inertia', 'true').set('X-Inertia-Version', assetVersion()),
-        json: (url: string) => agent.get(url).set('Accept', 'application/json'),
-        post: (url: string, data: object = {}) => agent.post(url).set('X-XSRF-TOKEN', xsrf(agent)).set('Accept', 'application/json').send(data),
-        get: (url: string) => agent.get(url),
+        json: (url: string) => request(w.app).get(`/api/app/v1${url}`).set('Authorization', auth()),
+        post: (url: string, data: object = {}) => request(w.app).post(`/api/app/v1${url}`).set('Authorization', auth()).send(data),
+        get: (url: string) => request(w.app).get(url),
     };
 }
 
-/** A patient on the fixed-appliance process with the monthly visit (self-bookable) open. */
 async function patientAtAdjustment(name: string, mobile: string) {
     const owner = await w.user(w.owner);
     const r = await db().insertInto('patients').values({ clinic_id: w.clinicId, first_name: name, last_name: 'رضایی', mobile, birth_date: '2009-01-01' }).executeTakeFirstOrThrow();
@@ -149,24 +144,22 @@ describe('the queue on the mirror', () => {
     });
 });
 
-describe('portal booking through the cloud copy', () => {
-    it('queues the request, books it on the clinic server once, and lists it until then', async () => {
+describe('app booking through the cloud copy', () => {
+    it('queues the request and books it on the clinic server once', async () => {
         const { patient, stage } = await patientAtAdjustment('آوا', '09351120001');
         await db().updateTable('appointment_types').set({ fee: 0 }).where('id', '=', await w.typeId('adjustment')).execute();
-        const p = await portalAs('09351120001');
-        const slots = await p.json(`/portal/slots?stage=${stage}`).expect(200);
+        const p = await appAs(patient, '09351120001');
+        const slots = await p.json(`/stages/${stage}/slots`).expect(200);
         const day = slots.body.days[0].day as string;
         const start = slots.body.days[0].times[0] as string;
 
         await asMirror();
-        const sent = await p.post('/portal/appointments', { stage_instance_id: stage, day, start, idempotency_key: 'client-key-1' });
-        expect([302, 303]).toContain(sent.status);
-        await p.post('/portal/appointments', { stage_instance_id: stage, day, start, idempotency_key: 'client-key-1' });
+        const sent = await p.post('/visits', { stage_instance_id: stage, day, start, idempotency_key: 'client-key-1' });
+        expect(sent.status).toBe(202);
+        await p.post('/visits', { stage_instance_id: stage, day, start, idempotency_key: 'client-key-1' });
         expect(await db().selectFrom('appointments').select('id').where('patient_id', '=', patient).execute()).toEqual([]);
         // A time that is plainly not free is refused at once.
-        expect((await p.post('/portal/appointments', { stage_instance_id: stage, day, start: '03:00' })).status).toBe(422);
-        const home = await p.page('/portal').expect(200);
-        expect(home.body.props.requests).toEqual([expect.objectContaining({ patient_id: patient, day, start, status: 'pending', reason: null })]);
+        expect((await p.post('/visits', { stage_instance_id: stage, day, start: '03:00' })).status).toBe(422);
 
         const wire = await pulled('portal:09351120001:client-key-1');
         expect(wire.payload).toMatchObject({ patient_id: patient, stage_instance_id: stage, day, start, mobile: '09351120001' });
@@ -180,19 +173,16 @@ describe('portal booking through the cloud copy', () => {
         await db().deleteFrom('sync_command_results').where('command_id', '=', wire.id).execute();
         expect(await applyCommand(commandFromWire(wire))).toBe('applied');
         expect((await db().selectFrom('appointments').select('id').where('patient_id', '=', patient).execute()).length).toBe(1);
-
-        await asMirror();
-        expect((await p.page('/portal').expect(200)).body.props.requests).toEqual([]);
     });
 
     it('rejects a request whose time was taken meanwhile with the fixed sentence, and tells the patient', async () => {
         const { patient, stage } = await patientAtAdjustment('رها', '09351120002');
-        const p = await portalAs('09351120002');
-        const slots = await p.json(`/portal/slots?stage=${stage}`).expect(200);
+        const p = await appAs(patient, '09351120002');
+        const slots = await p.json(`/stages/${stage}/slots`).expect(200);
         const day = slots.body.days[0].day as string;
         const start = slots.body.days[0].times[0] as string;
         await asMirror();
-        await p.post('/portal/appointments', { stage_instance_id: stage, day, start });
+        await p.post('/visits', { stage_instance_id: stage, day, start });
         const wire = await pulled(`portal:09351120002:${stage}:${day}:${start}`);
 
         // Reception fills every chair at that time on the clinic server before the request arrives.
@@ -205,8 +195,6 @@ describe('portal booking through the cloud copy', () => {
         expect(await applyCommand(commandFromWire(wire))).toBe('rejected');
         expect(await commandStatus(wire.id)).toMatchObject({ status: 'rejected', reason: SLOT_TAKEN });
         expect(await db().selectFrom('appointments').select('id').where('patient_id', '=', patient).execute()).toEqual([]);
-        await asMirror();
-        expect((await p.page('/portal').expect(200)).body.props.requests).toEqual([expect.objectContaining({ status: 'rejected', reason: SLOT_TAKEN })]);
     });
 });
 
@@ -214,21 +202,21 @@ describe('online payment through the cloud copy', () => {
     it('verifies on the mirror, records once on the clinic server and confirms the visit', async () => {
         const { patient, stage } = await patientAtAdjustment('نیلا', '09351120003');
         await db().updateTable('appointment_types').set({ fee: 500_000 }).where('id', '=', await w.typeId('adjustment')).execute();
-        const p = await portalAs('09351120003');
-        const slots = await p.json(`/portal/slots?stage=${stage}`).expect(200);
-        await p.post('/portal/appointments', { stage_instance_id: stage, day: slots.body.days[0].day, start: slots.body.days[0].times[0] });
+        const p = await appAs(patient, '09351120003');
+        const slots = await p.json(`/stages/${stage}/slots`).expect(200);
+        await p.post('/visits', { stage_instance_id: stage, day: slots.body.days[0].day, start: slots.body.days[0].times[0] });
         const a = await db().selectFrom('appointments').select('id').where('patient_id', '=', patient).executeTakeFirstOrThrow();
 
         await asMirror();
-        const go = await p.post(`/portal/appointments/${a.id}/pay/online`);
-        expect(go.status).toBe(303);
-        const back = new URL(go.headers.location);
+        const go = await p.post(`/visits/${a.id}/pay`, { return_url: 'http://127.0.0.1:3200/app/clinic' });
+        expect(go.status).toBe(200);
+        const back = new URL(go.body.url);
         const authority = back.searchParams.get('Authority')!;
         expect(await db().selectFrom('payments').select('id').where('appointment_id', '=', a.id).execute()).toEqual([]);
         expect((await commandsToPull('', 100)).some((c) => c.idempotency_key === `zarinpal:${authority}`)).toBe(false);
 
         const returned = await p.get(back.pathname + back.search);
-        expect(returned.status).toBe(302);
+        expect(returned.status).toBe(303);
         await p.get(back.pathname + back.search);
         const wire = await pulled(`zarinpal:${authority}`);
         expect(wire.payload).toMatchObject({ appointment_id: a.id, patient_id: patient, amount_rials: 500_000, authority, ref_id: authority.slice(4, 14) });

@@ -20,7 +20,7 @@
  */
 import { randomBytes, randomInt } from 'node:crypto';
 import { config } from '../../config.js';
-import { db, transaction, type Conn } from '../../db/index.js';
+import { db, sql, transaction, type Conn } from '../../db/index.js';
 import { readJson } from '../../db/json.js';
 import { blindIndex, open, seal } from '../../lib/crypto.js';
 import { HttpError, ValidationError } from '../../lib/errors.js';
@@ -38,6 +38,13 @@ const CODE_MINUTES = 15;
 const CODE_TRIES = 5;
 /** How long a browser that gave the right code keeps the letter open. */
 export const OPEN_HOURS = 12;
+/**
+ * At most this many codes by SMS for one letter in an hour, whoever asks and from whatever address.
+ * The per-address limit on the route alone let someone holding a leaked link, from many addresses,
+ * empty the clinic's wallet and flood the recipient's phone (security review 2026-12-18, owner's
+ * ask). Five covers a recipient who mistypes or loses a few codes; the clinic can still read one out.
+ */
+export const LETTER_SMS_CODES_PER_HOUR = 5;
 
 const tokenHash = (token: string) => blindIndex(`letter:${token}`)!;
 const codeHash = (letterId: number, code: string) => blindIndex(`letter-code:${letterId}:${code}`)!;
@@ -94,14 +101,28 @@ async function newCode(letterId: number, via: 'sms' | 'desk'): Promise<string> {
     return code;
 }
 
+/** Codes sent by SMS for this letter in the last hour (the clinic's read-out codes do not count). */
+async function smsCodesLastHour(letterId: number): Promise<number> {
+    const r = await db()
+        .selectFrom('letter_codes')
+        .select((eb) => eb.fn.countAll<number>().as('n'))
+        .where('letter_id', '=', letterId)
+        .where('via', '=', 'sms')
+        .where('created_at', '>', sql<Date>`NOW() - INTERVAL 1 HOUR`)
+        .executeTakeFirst();
+    return Number(r?.n ?? 0);
+}
+
 /**
  * The recipient asks for a code: it goes by SMS to the letter's recipient mobile. Errors: 404; 422
- * (field `code`) when the letter has no mobile or the clinic's SMS is not connected or refused.
+ * (field `code`) when the letter has no mobile, has had LETTER_SMS_CODES_PER_HOUR codes by SMS in the
+ * last hour, or the clinic's SMS is not connected or refused.
  * Side effects: an SMS from the clinic's wallet; audit `letter.code_sent`.
  */
 export async function sendCode(token: string): Promise<string> {
     const row = await byToken(token);
     if (!row.recipient_mobile) throw ValidationError.of('code', 'برای این نامه شمارهٔ همراهی ثبت نشده است؛ کد را از مطب بگیرید.');
+    if ((await smsCodesLastHour(row.id)) >= LETTER_SMS_CODES_PER_HOUR) throw ValidationError.of('code', 'برای این نامه کد زیادی فرستاده شده است؛ یک ساعت دیگر تلاش کنید یا کد را از مطب بگیرید.');
     const code = await newCode(row.id, 'sms');
     const clinic = await db().selectFrom('clinics').select('name').where('id', '=', row.clinic_id).executeTakeFirstOrThrow();
     try {

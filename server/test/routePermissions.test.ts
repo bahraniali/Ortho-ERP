@@ -28,6 +28,7 @@ const OPEN_TO_ALL_STAFF: Record<string, string> = {
     'POST /clinic/switch': 'a person moves between their own clinics (checked in the controller)',
     'GET /account': 'a person\'s own account',
     'PUT /account/password': 'a person\'s own password',
+    'PUT /account/main-office': 'a person\'s own «مطب اصلی», only among their own clinics (domain/ortho/mainOffice.ts)',
     'DELETE /account/space': 'a person\'s own Ortho Space link',
     'GET /settings': 'only links to the settings screens, each guarded on its own',
     'GET /lab/finance/return': 'only a flash message and a redirect after the lab\'s gateway',
@@ -430,7 +431,7 @@ async function fillClinicA(w: World): Promise<void> {
     ok(await owner.post('/settings/message-templates', { title: 'پس از تماس', body: '{name} عزیز، ممنونیم.', is_active: true }), 'message template');
     ok(await owner.post(`/patients/${patient}/receive`, { amount: 1_000_000, method: 'cheque', sayad_id: '1234567890123456', bank: 'ملت', due_on: '2026-12-01' }), 'received cheque');
     ok(await owner.post('/bank-accounts', { title: 'حساب جاری', bank: 'ملت' }), 'bank account');
-    ok(await owner.post('/settings/backup/destinations', { label: 'پوشهٔ پشتیبان', enabled: true, config: { kind: 'folder', path: '/mnt/backup' } }), 'backup destination');
+    ok(await owner.post('/settings/backup/destinations', { label: 'فضای ابری', enabled: true, config: { kind: 's3', endpoint: 'https://s3.example.com', region: 'ir', bucket: 'clinic', accessKey: 'AK', secretKey: 'very-secret' } }), 'backup destination');
     ok(await owner.post('/settings/backup/filters', { name: 'بیماران', schedule: 'none', choice: { sets: { patients: {} }, files: true } }), 'saved backup filter');
     const bankAccount = (await db().selectFrom('bank_accounts').select('id').where('clinic_id', '=', w.clinicId).executeTakeFirstOrThrow()).id;
     ok(await owner.post('/chequebooks', { bank_account_id: bankAccount, first_serial: '100', sheets: 10 }), 'chequebook');

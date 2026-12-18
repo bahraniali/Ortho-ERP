@@ -5,7 +5,7 @@ Start here if you are new to the code. The rules every change follows are in `DE
 ## What the app is
 
 A hosted, multi-clinic practice app for orthodontists: reception, scheduling, treatment
-workflows (BPMS), patient portal and payments. One install at clinic.ortho.ir serves many
+workflows (BPMS), the patient app's bridge and payments. One install at clinic.ortho.ir serves many
 clinics; every clinic's data is separated by `clinic_id`. It is part of the Ortho ecosystem
 (Ortho Core, ORTHO Lab, the patient app, Ortho.ir, Ortho Space, Ortho Smile); see
 `decisions/` for how they relate.
@@ -581,9 +581,10 @@ it is stale. The table below is the overview.
   app's visits, booking and payments here with a signed token; portal rules apply to the one patient.
 - **Portal in the app.** decisions/0033: the app also gets documents, card-to-card with receipt and
   a guardian's children (`X-Clinic-Patient`, `GET /people`); the reminder and offer screens come
-  through `http/appLinks.ts` (`/api/app/v1/links`, lab token with `scope: 'link'`). With
-  `PATIENT_LINKS_IN_APP` on, `domain/portal/patientLinks.ts` points new SMS links to
-  `my.ortho.ir/r|w/<clinic>.<token>` and old /r, /w and /portal pages redirect there.
+  through `http/appLinks.ts` (`/api/app/v1/links`, lab token with `scope: 'link'`).
+  `domain/portal/patientLinks.ts` points every SMS link to `my.ortho.ir/r|w/<clinic>.<token>` and old /r and /w
+  pages redirect there; the web portal itself is closed (decisions/0391): /portal shows the way to the app, its
+  sign-in and writes are gone.
 - **Lab status push.** `http/labEventsApi.ts` (`/api/lab/v1/case-status`, decisions/0352): ORTHO Lab sends each new
   state of a case this clinic ordered (own token audience, body hash); `domain/lab/statusPush.ts` applies it once per
   event, `statusHistory.ts` keeps each step with its time (`lab_order_steps`) and tells the doctor (`lab.step`); the

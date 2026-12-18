@@ -46,7 +46,7 @@ export default function Login({ newClinic = false, signInPage }: { newClinic?: b
                 </div>
                 {newClinic && <p className="text-center text-[13px] text-muted">کد دعوت ساخت مطب از تیم ارتو دارید؟ <Link href={route('clinic.new')} className="font-bold text-brand-700">ساخت مطب</Link></p>}
                 <div className="flex flex-col gap-2.5 border-t border-line pt-4 text-center text-[13px] text-muted">
-                    <p>بیمار یا ولی بیمار هستید؟ <Link href={route('portal.login')} className="font-bold text-brand-700">ورود به صفحهٔ بیمار</Link></p>
+                    <p>بیمار یا ولی بیمار هستید؟ <Link href={route('portal.login')} className="font-bold text-brand-700">رفتن به اپ بیمار</Link></p>
                     <p className="flex justify-center gap-4 text-[12px] text-faint"><Link href={route('terms')} className="hover:text-ink">شرایط استفاده</Link><Link href={route('privacy')} className="hover:text-ink">حریم خصوصی</Link></p>
                 </div>
             </div>

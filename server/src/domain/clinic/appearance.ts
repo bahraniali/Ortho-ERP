@@ -18,6 +18,8 @@ import { parse, z } from '../../lib/validate.js';
 import { audit } from '../audit/audit.js';
 import { sniff } from '../files/files.js';
 import type { AuthUser } from '../identity/users.js';
+import { config } from '../../config.js';
+import { uiThemeMain } from '../../lib/uiTheme.js';
 import { isHex, NO_THEME, themeCss, type ClinicTheme } from '../../../../shared/theme.js';
 
 /** A logo is small on paper; 512 KB keeps every issued page that embeds it light. */
@@ -104,10 +106,13 @@ export interface Brand {
     css: string;
 }
 
-/** The clinic's brand for its screens. One indexed read. No side effects. */
+/**
+ * The clinic's brand for its screens. One indexed read. No side effects. The clinic's colours are drawn over Ortho
+ * Core's palette (`UI_THEME`, decisions/0385): the palette is only the default under them.
+ */
 export async function clinicBrand(clinicId: number): Promise<Brand> {
     const row = await db().selectFrom('clinic_appearance').select(['logo_id', 'logo_dark_id', 'theme']).where('clinic_id', '=', clinicId).executeTakeFirst();
-    return { logo: row?.logo_id ?? null, logo_dark: row?.logo_dark_id ?? null, css: themeCss(readTheme(row?.theme)) };
+    return { logo: row?.logo_id ?? null, logo_dark: row?.logo_dark_id ?? null, css: themeCss(readTheme(row?.theme), uiThemeMain(config.uiTheme)) };
 }
 
 const colour = z

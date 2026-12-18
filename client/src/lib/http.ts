@@ -1,4 +1,6 @@
-/** Small JSON calls beside Inertia visits (slot search, pickers, simulation). */
+/** Small JSON calls beside Inertia visits (slot search, pickers, simulation); every write names the tab's clinic. */
+import { clinicHeader } from './clinicTab';
+
 /** The session's CSRF token, from the cookie the server sets. */
 export function xsrf(): string {
     const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
@@ -27,13 +29,14 @@ async function call<T>(method: string, url: string, body?: unknown, { signal }: 
         method,
         signal,
         credentials: 'same-origin',
-        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...(body === undefined ? {} : { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrf() }) },
+        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', ...(body === undefined ? {} : { 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrf(), ...clinicHeader() }) },
         body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = await r.json().catch(() => ({}));
     // An abort while the body is read rejects r.json(), which the line above turns into `{}`; without
     // this the caller would get an empty object as if it were the answer.
     signal?.throwIfAborted();
+    reloadIfClinicChanged(r.status, data);
     if (!r.ok) throw new JsonError(r.status, data.errors ?? {}, data.message ?? 'اتصال برقرار نشد؛ دوباره امتحان کنید');
     return data as T;
 }
@@ -53,10 +56,19 @@ export async function uploadFile<T>(url: string, file: File): Promise<T> {
     const r = await fetch(url, {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': file.type || 'application/octet-stream', 'X-XSRF-TOKEN': xsrf() },
+        headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': file.type || 'application/octet-stream', 'X-XSRF-TOKEN': xsrf(), ...clinicHeader() },
         body: file,
     });
     const data = await r.json().catch(() => ({}));
+    reloadIfClinicChanged(r.status, data);
     if (!r.ok) throw new JsonError(r.status, data.errors ?? {}, r.status === 413 ? 'حجم فایل زیاد است.' : data.message ?? 'خطا در ارسال فایل');
     return data as T;
+}
+
+/**
+ * Another tab switched clinic, so the server refused this write (decisions/0388): reload the tab, which then shows
+ * the session's clinic and the server's message. The caller still gets the error, so nothing looks saved.
+ */
+function reloadIfClinicChanged(status: number, data: { clinic_changed?: boolean }): void {
+    if (status === 409 && data.clinic_changed) window.setTimeout(() => window.location.reload(), 50);
 }

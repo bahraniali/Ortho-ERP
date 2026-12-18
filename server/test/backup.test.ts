@@ -274,6 +274,15 @@ describe('clinic backups', () => {
         await owner.put(`/settings/backup/destinations/${row.id}`).send({ label: 'ابر', enabled: false, config: { kind: 's3', endpoint: 'https://s3.ir-thr-at1.arvanstorage.ir', region: 'ir-thr-at1', bucket: 'clinic', accessKey: 'AK', secretKey: '' } });
         expect((await owner.page('/settings/backup')).body.props.destinations[0]).toMatchObject({ enabled: false, secrets: ['secretKey'] });
         expect(await db().selectFrom('backup_destinations').select('id').where('clinic_id', '=', w.otherClinicId).execute()).toEqual([]);
+
+        // Off the desktop edition: no folder on the server, no plain http, no local hosts (security review 2026-12-18).
+        const refused = async (config: object) => (await owner.post('/settings/backup/destinations').set('Accept', 'application/json').send({ label: 'x', enabled: true, config })).body.errors ?? {};
+        expect((await refused({ kind: 'folder', path: '/mnt/backup' }))['config.kind']).toContain('ویندوز');
+        expect((await refused({ kind: 's3', endpoint: 'http://s3.example.com', region: 'ir', bucket: 'clinic', accessKey: 'AK', secretKey: 's' }))['config.endpoint']).toContain('https://');
+        expect((await refused({ kind: 's3', endpoint: 'https://169.254.169.254', region: 'ir', bucket: 'clinic', accessKey: 'AK', secretKey: 's' }))['config.endpoint']).toContain('شبکهٔ داخلی');
+        expect((await refused({ kind: 'sftp', host: 'localhost', username: 'u', password: 'p', path: '/b' }))['config.host']).toContain('شبکهٔ داخلی');
+        expect((await refused({ kind: 'sftp', host: '10.0.0.5', username: 'u', password: 'p', path: '/b' }))['config.host']).toContain('شبکهٔ داخلی');
+        expect((await owner.page('/settings/backup')).body.props.folderAllowed).toBe(false);
     });
 });
 

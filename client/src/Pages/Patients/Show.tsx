@@ -3,6 +3,7 @@ import PatientInstructions, { type Instruction, type InstructionTemplate } from 
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import AppPatientCard from '@/Components/AppPatientCard';
+import MobileChange from '@/Components/patient/MobileChange';
 import BookingModal, { type BookingType } from '@/Components/BookingModal';
 import LabOrdersCard, { type LabServiceOption } from '@/Components/LabOrders';
 import MouthPanel, { type Mouth } from '@/Components/clinical/MouthPanel';
@@ -69,7 +70,7 @@ const NewConsultationModal = lazy(() => import('@/Components/rare/NewConsultatio
 const StartTreatment = lazy(() => import('@/Components/rare/StartTreatment'));
 const NextStepCard = lazy(() => import('@/Components/rare/NextStepCard'));
 
-interface Patient { id: number; first_name: string; last_name: string; mobile: string | null; national_code: string | null; birth_date: string | null; notes: string | null; app_account_id: number | null; app_treatment_type: string | null; app_attached_at: string | null; file_no: number | null }
+interface Patient { id: number; first_name: string; last_name: string; mobile: string | null; national_code: string | null; birth_date: string | null; notes: string | null; app_account_id: number | null; app_link_conflict?: number; app_treatment_type: string | null; app_attached_at: string | null; file_no: number | null }
 /** The orthodontic section of a treatment's tab (domain/clinical/chart.ts, decisions/0067). */
 interface Chart {
     mouth: Mouth;
@@ -101,7 +102,7 @@ function formValue(f: Treatment['form'][number]): string {
     return Array.isArray(f.value) ? f.value.map(label).join('، ') : f.type === 'date' ? faDayShort(String(f.value)) : label(f.value);
 }
 
-export default function PatientShow({ patient, guardians, documents, treatments, processes, appointments, services, clinicians, document_kinds, types, medical, can_review_medical, payments, plans, ledger, booking_lock, lab, lab_services, instructions, instruction_templates, app_default_type, timeline, letter_templates, treatment_links, letter_work, lab_jobs, dental_labs, patient_tags, intake, forms, club, retention, insurance, tooth_chart, offers, next_action, open_work, bundles, can_reopen_bundles, consultation, suggested_lead, consult_treatments }: {
+export default function PatientShow({ patient, guardians, documents, treatments, processes, appointments, services, clinicians, document_kinds, types, medical, can_review_medical, payments, plans, ledger, booking_lock, lab, lab_services, instructions, instruction_templates, app_default_type, app_siblings, mobile_change, timeline, letter_templates, treatment_links, letter_work, lab_jobs, dental_labs, patient_tags, intake, forms, club, retention, insurance, tooth_chart, offers, next_action, open_work, bundles, can_reopen_bundles, consultation, suggested_lead, consult_treatments }: {
     patient: Patient;
     guardians: Array<{ id: number; name: string; mobile: string; relation: string | null }>;
     documents: DocumentRow[];
@@ -158,6 +159,8 @@ export default function PatientShow({ patient, guardians, documents, treatments,
     instruction_templates: InstructionTemplate[];
     /** The app type the patient's treatment is connected to (decisions/0289): the default when joining the app. */
     app_default_type: string | null;
+    app_siblings?: string[];
+    mobile_change?: { by_code: boolean } | null;
     /** domain/patients/timeline.ts; left out of partial reloads that do not ask for it. */
     timeline?: TimelineEvent[];
 }) {
@@ -289,6 +292,7 @@ export default function PatientShow({ patient, guardians, documents, treatments,
                         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                             {patient.file_no ? <span>پروندهٔ {faNum(patient.file_no)}</span> : <span title="فقط برای مشاوره آمده؛ با شروع اولین درمان شمارهٔ پرونده می‌گیرد."><Badge tone="warn">مراجعه‌کننده</Badge></span>}
                             {patient.mobile && <CallButton number={patient.mobile} patientId={patient.id} />}
+                            {patient.mobile && mobile_change && <MobileChange patientId={patient.id} byCode={mobile_change.by_code} />}
                             {age(patient.birth_date) && <span>{age(patient.birth_date)}</span>}
                             {patient.national_code && <span>کد ملی {toPersianDigits(patient.national_code)}</span>}
                             <PatientTags patientId={patient.id} tags={patient_tags.tags} known={patient_tags.known} canEdit={can('patients.manage')} />
@@ -427,7 +431,7 @@ export default function PatientShow({ patient, guardians, documents, treatments,
                 )}
                 {tab === 'app' && (
                     <div className="grid gap-5 lg:grid-cols-2">
-                        {modules?.app && <AppPatientCard patient={patient} canManage={can('patients.manage')} defaultType={app_default_type} />}
+                        {modules?.app && <AppPatientCard patient={patient} canManage={can('patients.manage')} defaultType={app_default_type} siblings={app_siblings ?? []} />}
                         <PatientInstructions patientId={patient.id} instructions={instructions} templates={instruction_templates ?? []} inApp={!!patient.app_account_id} canEdit={can('patients.manage') || can('stages.work')} />
                     </div>
                 )}

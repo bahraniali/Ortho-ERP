@@ -17,7 +17,10 @@
  * not exist and the enquiries are followed in «ارتو ← درخواست‌ها» as before.
  *
  * Guarantees: bringing the same enquiry over twice changes nothing; Ortho.ir's status only seeds a
- * new lead, it never undoes what reception did here; DUPLICATE enquiries are never brought over.
+ * new lead, it never undoes what reception did here; DUPLICATE enquiries are never brought over; one enquiry lands in
+ * one clinic only, the one the patient chose or, for the doctor's own office, the doctor's «مطب اصلی» (owner's
+ * decision D4 2026-12-18, decisions/0393: before it the worker copied a doctor's enquiries into every clinic that
+ * chose them).
  * Never: create a patient record (reception does that with «تشکیل پرونده»), or change Ortho.ir.
  */
 import { db } from '../../db/index.js';
@@ -27,6 +30,7 @@ import { type LeadStatus, recordExternalLead } from '../crm/leads.js';
 import { logger } from '../../lib/logger.js';
 import { clinicModules } from '../app/modules.js';
 import { type Acting, OrthoIrAppError, orthoIrAppEnabled, type OrthoIrLead, orthoIrLeads } from './orthoIrApp.js';
+import { mainOfficeOf } from './mainOffice.js';
 import { sendingClinics } from './orthoIrBusy.js';
 
 /** How far back the section lists Ortho.ir's enquiries: older ones are long settled there. */
@@ -66,20 +70,79 @@ export async function clinicLeadsOf(clinicId: number, leads: Pick<OrthoIrLead, '
     return found;
 }
 
+/** Why one enquiry is not brought into this clinic: its doctor's «مطب اصلی» is another clinic, or it already lives in one. */
+export class LeadBelongsElsewhere extends HttpError {
+    constructor(clinicName: string) {
+        super(409, `این درخواست به مطب «${clinicName}» می‌رود و آنجا پیگیری می‌شود؛ هر درخواست ارتو فقط در یک مطب ثبت می‌شود.`);
+    }
+}
+
+/**
+ * Where each enquiry belongs (owner's decision D4 2026-12-18, decisions/0393): an enquiry for a clinic goes to the
+ * clinic here that sees it on Ortho.ir as that clinic (Ortho.ir answers a clinic manager only their clinic's); an
+ * enquiry to the doctor's own office goes only to the doctor's «مطب اصلی». And whatever the rule says, an enquiry
+ * already brought into another clinic here stays there. Result: per enquiry code, the other clinic's name when it is
+ * not this clinic's to bring; absent when it is.
+ */
+export async function leadsElsewhere(clinicId: number, acting: Acting, leads: Pick<OrthoIrLead, 'code' | 'clinicId'>[]): Promise<Map<string, string>> {
+    const elsewhere = new Map<string, string>();
+    if (!leads.length) return elsewhere;
+    if (leads.some((l) => !l.clinicId)) {
+        const office = await mainOfficeOf(await officeOwnerOf(clinicId, acting));
+        if (office && office.clinicId !== clinicId) for (const l of leads) if (!l.clinicId) elsewhere.set(l.code, office.name);
+    }
+    const codes = leads.map((l) => l.code).filter((c) => c && !elsewhere.has(c));
+    if (codes.length) {
+        const taken = await db()
+            .selectFrom('leads as l')
+            .innerJoin('clinics as c', 'c.id', 'l.clinic_id')
+            .select(['l.external_ref', 'c.name'])
+            .where('l.clinic_id', '!=', clinicId)
+            .where('l.external_ref', 'in', codes.map(orthoIrLeadRef))
+            .execute();
+        for (const t of taken) elsewhere.set(t.external_ref!.slice(orthoIrLeadRef('').length), t.name);
+    }
+    return elsewhere;
+}
+
+/**
+ * Whose «مطب اصلی» decides the doctor's office enquiries in this clinic: the clinician chosen in «اتصال به ارتو» (the
+ * doctor whose Ortho.ir page the clinic follows), else the person acting. Result: a user id (0 for nobody here).
+ */
+export async function officeOwnerOf(clinicId: number, acting: Acting): Promise<number> {
+    const chosen = await db()
+        .selectFrom('clinics as c')
+        .innerJoin('staff as s', (j) => j.onRef('s.id', '=', 'c.ortho_ir_clinician_id').onRef('s.clinic_id', '=', 'c.id'))
+        .select('s.user_id')
+        .where('c.id', '=', clinicId)
+        .executeTakeFirst();
+    if (chosen?.user_id) return chosen.user_id;
+    if ('userId' in acting) return acting.userId;
+    const user = await db().selectFrom('users').select('id').where('platform_sub', '=', acting.sub).executeTakeFirst();
+    return user?.id ?? 0;
+}
+
 /**
  * Bring Ortho.ir enquiries into «متقاضیان»: the one with `id`, or every one not here yet when `id`
- * is omitted (DUPLICATE ones never). Result: how many leads were created or linked.
- * Throws HttpError 404 when `id` is not among the user's enquiries on Ortho.ir (or is a duplicate), and whatever
- * orthoIrLeads throws (OrthoIrAppError). Side effects: leads, their status log, `lead.created`.
+ * is omitted (DUPLICATE ones never, nor those that belong to another clinic: leadsElsewhere). Result: how many leads
+ * were created or linked.
+ * Throws HttpError 404 when `id` is not among the user's enquiries on Ortho.ir (or is a duplicate), LeadBelongsElsewhere
+ * (409) when it belongs to another clinic, and whatever orthoIrLeads throws (OrthoIrAppError). Side effects: leads,
+ * their status log, `lead.created`.
  */
 export async function bringOrthoIrLeads(clinicId: number, acting: Acting, id?: string): Promise<number> {
     const all = await orthoIrLeads(acting, leadWindowStart());
     const chosen = all.filter((l) => l.status !== 'DUPLICATE' && (id === undefined || l.id === id));
     if (id !== undefined && !chosen.length) throw new HttpError(404);
-    const here = await clinicLeadsOf(clinicId, chosen);
+    const [here, elsewhere] = await Promise.all([clinicLeadsOf(clinicId, chosen), leadsElsewhere(clinicId, acting, chosen)]);
     let brought = 0;
     for (const l of chosen) {
         if (id === undefined && here.has(l.code)) continue;
+        const other = elsewhere.get(l.code);
+        if (other !== undefined) {
+            if (id !== undefined) throw new LeadBelongsElsewhere(other);
+            continue;
+        }
         await recordExternalLead(clinicId, {
             ref: orthoIrLeadRef(l.code),
             leadId: here.get(l.code) ?? null,

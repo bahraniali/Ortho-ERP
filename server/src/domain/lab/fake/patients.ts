@@ -210,6 +210,18 @@ export function registerPatients(f: FakeLab): void {
         return { ok: true };
     });
 
+    // «شماره عوض شد» (the lab's contract of 2026-12-18 (d)): the account leaves the old number; devices signed out.
+    f.on('PUT', '/patients/:account/mobile', ({ actor, params, body }) => {
+        const a = findLinked(actor.clinic.id, params.account);
+        const mobile = ((body ?? {}) as { mobile?: unknown }).mobile;
+        if (mobile !== null && !(typeof mobile === 'string' && /^09\d{9}$/.test(mobile))) throw new LabError(422, 'validation', { mobile: 'invalid' });
+        fakeAccounts().delete(a.mobile);
+        a.mobile = mobile ?? '';
+        if (mobile) fakeAccounts().set(mobile, a);
+        a.log.push({ method: 'PUT', path: `/patients/${a.account_id}/mobile`, body });
+        return { ok: true, mobile, devices_revoked: 0 };
+    });
+
     f.on('DELETE', '/patients/:account/link', ({ actor, params }) => {
         const a = findLinked(actor.clinic.id, params.account);
         a.clinic_id = null;

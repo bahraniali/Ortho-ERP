@@ -8,9 +8,16 @@ import { coreAccountOf, coreDestination } from './core.js';
 import { folderDestination } from './folder.js';
 import { s3Destination } from './s3.js';
 import { sftpDestination, type SftpHooks } from './sftp.js';
-import type { BackupDestination, DestinationConfig } from './types.js';
+import { isDesktop } from '../../edition/edition.js';
+import type { BackupDestination, DestinationConfig, NetworkPolicy } from './types.js';
 
 export type { BackupDestination, DestinationConfig } from './types.js';
+
+/** Why a `folder` destination is refused off the desktop edition. */
+export const FOLDER_DESKTOP_ONLY = 'پوشه روی سرور فقط در نسخهٔ ویندوز مطب پذیرفته است؛ اینجا فضای ارتو، فضای ابری S3 یا SFTP را انتخاب کنید.';
+
+/** The networks S3 and SFTP may reach here: the clinic's LAN only on the desktop edition (types.ts NetworkPolicy). */
+export const networkPolicy = (): NetworkPolicy => ({ privateAllowed: isDesktop() });
 
 /** The folder every key of a clinic lives under at a destination. */
 export const clinicPrefix = (clinicId: number) => `clinic-${clinicId}/`;
@@ -45,10 +52,13 @@ async function unscoped(config: DestinationConfig, clinicId: number, hooks: Sftp
             return coreDestination(account);
         }
         case 's3':
-            return s3Destination(config);
+            return s3Destination(config, networkPolicy());
         case 'sftp':
-            return sftpDestination(config, hooks);
+            return sftpDestination(config, hooks, networkPolicy());
         case 'folder':
+            // A folder on the server itself is the desktop's own disk; on a shared server it would let one clinic's
+            // manager write where they choose (security review 2026-12-18). A row saved before is refused here too.
+            if (!isDesktop()) throw ValidationError.of('destination', FOLDER_DESKTOP_ONLY);
             return folderDestination(config);
     }
 }

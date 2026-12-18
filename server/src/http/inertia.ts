@@ -19,6 +19,7 @@ import { canPlaceCalls } from '../domain/telephony/settings.js';
 import { clinicBrand } from '../domain/clinic/appearance.js';
 import { NO_PLUGIN_MENUS, pluginMenus } from '../plugins/menus.js';
 import { PAGE_DAY, PAGE_NIGHT } from '../../../shared/theme.js';
+import { uiThemeAttr, uiThemeCss } from '../lib/uiTheme.js';
 import { routeTable } from './routeTable.js';
 import type { Flash } from './types.js';
 
@@ -219,11 +220,16 @@ export function renderShell(req: Request, res: Response, shell: { component: str
     res.type('html').send(htmlDocument(req, page, null, chunkTags([shell.chunk])));
 }
 
-/** The first visit's HTML: the page object in #app and the build's tags for its component. */
+/**
+ * The first visit's HTML: the page object in #app and the build's tags for its component. `<html>` carries Ortho Core's
+ * font (`data-font`) and palette (`data-palette`, decisions/0385), so the first paint already has both; a custom colour
+ * from Core (decisions/0394) is `data-palette="custom"` with its scale in #ui-theme; the clinic's own colours
+ * (#clinic-theme, sent after it) are drawn over either.
+ */
 function htmlDocument(req: Request, page: { component: string }, brand: unknown, extraTags = ''): string {
     const title = escapeHtml(config.appName);
     return `<!DOCTYPE html>
-<html lang="fa" dir="rtl" data-font="${config.uiFont}">
+<html lang="fa" dir="rtl" data-font="${config.uiFont}" data-palette="${uiThemeAttr(config.uiTheme)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -231,6 +237,7 @@ function htmlDocument(req: Request, page: { component: string }, brand: unknown,
 <meta name="theme-color" content="${PAGE_DAY}">
 <title data-app="${title}">${title}</title>
 <script nonce="${req.cspNonce}">${THEME_BOOT}</script>
+<style id="ui-theme">${uiThemeCss(config.uiTheme)}</style>
 ${themeStyle(brand)}
 <script nonce="${req.cspNonce}">window.__ROUTES__=${JSON.stringify(routeTable()).replace(/</g, '\\u003c')};</script>
 ${assetTags(req.cspNonce, page.component)}

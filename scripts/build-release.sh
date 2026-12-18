@@ -52,10 +52,10 @@ node -e '
   require("fs").writeFileSync(process.argv[1], JSON.stringify(p, null, 2) + "\n");
 ' "$P/server/package.json" "$VERSION"
 cp -R client/dist "$P/client/"
-# Installed without the lockfile, so a library's new release can reach a package untested: server/package.json
-# `overrides` pins the ones that broke a build (wasm-feature-detect 1.10.0, published 2026-11-09, uses syntax Node
-# 22 cannot read and stopped tesseract's OCR; decisions/0285). check-ocr.mjs below is the guard that catches it.
-(cd "$P/server" && npm install --omit=dev --no-audit --no-fund --ignore-scripts --no-package-lock --loglevel=error)
+# Exactly the lockfile's versions, the ones the tests ran on (security review 2026-12-18; before, an install
+# without the lockfile let wasm-feature-detect 1.10.0 stop tesseract's OCR, decisions/0285). check-ocr.mjs below
+# still runs a real OCR in the package.
+scripts/locked-server-deps.sh "$P/server/node_modules"
 find "$P/server/node_modules" -type f \( -name '*.md' -o -name '*.map' -o -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' \) -delete
 # Files no server ever loads (owner's report 2026-11-02: each clinic package was 35 MB since OCR came in 0.6.0):
 # - tesseract.js-core's *.wasm.js are the browser builds with the wasm inlined as base64 (about 24 MB);

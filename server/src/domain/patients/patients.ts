@@ -244,10 +244,21 @@ export async function fillNationalCode(tx: Tx, clinicId: number, patientId: numb
     await audit('patient.updated', { type: 'patient', id: patientId }, { national_code: 'filled' }, tx);
 }
 
+/**
+ * A patient in the app changes number only through «شماره عوض شد» (decisions/0392): the form would leave the app
+ * account on the old number. Throws ValidationError on `mobile` when the form changes an app patient's number.
+ */
+async function keepAppNumber(clinicId: number, id: number, mobile: string | null): Promise<void> {
+    const p = await db().selectFrom('patients').select(['mobile', 'app_account_id']).where('id', '=', id).where('clinic_id', '=', clinicId).executeTakeFirst();
+    if (p?.app_account_id && p.mobile !== mobile) throw ValidationError.of('mobile', 'این بیمار اپ دارد؛ برای عوض کردن شماره از «شماره عوض شد» در پرونده استفاده کنید تا اپ هم به شمارهٔ تازه برود.');
+}
+
+/** Save the record's form. Throws 404 for another clinic's record, ValidationError for bad fields. Audit `patient.updated`. */
 export async function updatePatient(user: AuthUser, id: number, input: unknown): Promise<void> {
     const p = parse(patientSchema, input);
     const clinicId = user.clinic!.clinicId;
     await checkNationalCode(clinicId, p.national_code, id);
+    await keepAppNumber(clinicId, id, p.mobile);
     const r = await db()
         .updateTable('patients')
         .set({ first_name: p.first_name, last_name: p.last_name, mobile: p.mobile, national_code: seal(p.national_code), national_code_hash: blindIndex(p.national_code), birth_date: p.birth_date || null, gender: p.gender ?? null, notes: seal(p.notes), ...(p.notify_channel === undefined ? {} : { notify_channel: p.notify_channel }), updated_at: new Date() })

@@ -3,8 +3,6 @@ import type { Request, Response } from 'express';
 import request from 'supertest';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { config } from '../src/config.js';
-import { db } from '../src/db/index.js';
-import { lastLoggedCode } from '../src/domain/identity/sms.js';
 import { logger } from '../src/lib/logger.js';
 import { MANY_QUERIES, routeLabel, serverTimingValue, timeRequest } from '../src/http/timing.js';
 import { World, xsrf } from './world.js';
@@ -42,27 +40,10 @@ describe('request timing', () => {
     it('never sends it to guests: the query count of the code forms would tell which mobiles are known', async () => {
         const guest = request.agent(w.app);
         expect((await guest.get('/')).headers['server-timing']).toBeUndefined();
-        await guest.get('/portal/login').expect(200);
-        const known = await guest.post('/portal/login/code').set('X-XSRF-TOKEN', xsrf(guest)).set('Accept', 'application/json').send({ mobile: '09350000000' });
-        const unknown = await guest.post('/portal/login/code').set('X-XSRF-TOKEN', xsrf(guest)).set('Accept', 'application/json').send({ mobile: '09359999999' });
-        const staffForm = await guest.post('/login/code').set('X-XSRF-TOKEN', xsrf(guest)).set('Accept', 'application/json').send({ mobile: '09120000002' });
-        for (const r of [known, unknown, staffForm]) expect(r.headers['server-timing']).toBeUndefined();
-    });
-
-    it('never sends it to a signed-in portal patient', async () => {
-        await w.patient();
-        const mobile = '09350000000';
-        const agent = request.agent(w.app);
-        await agent.get('/portal/login').expect(200);
-        await db().updateTable('otp_codes').set({ created_at: new Date(Date.now() - 3600_000) }).where('mobile', '=', mobile).execute();
-        lastLoggedCode.delete(mobile);
-        await agent.post('/portal/login/code').set('X-XSRF-TOKEN', xsrf(agent)).set('Accept', 'application/json').send({ mobile });
-        const login = await agent.post('/portal/login').set('X-XSRF-TOKEN', xsrf(agent)).set('Accept', 'application/json').send({ mobile, code: lastLoggedCode.get(mobile) });
-        expect([302, 303]).toContain(login.status);
-        expect(login.headers.location).not.toContain('login');
-        const page = await agent.get(login.headers.location as string);
-        expect(page.status).toBeLessThan(400);
-        expect(page.headers['server-timing']).toBeUndefined();
+        await guest.get('/login').expect(200);
+        const known = await guest.post('/login/code').set('X-XSRF-TOKEN', xsrf(guest)).set('Accept', 'application/json').send({ mobile: '09120000002' });
+        const unknown = await guest.post('/login/code').set('X-XSRF-TOKEN', xsrf(guest)).set('Accept', 'application/json').send({ mobile: '09359999999' });
+        for (const r of [known, unknown]) expect(r.headers['server-timing']).toBeUndefined();
     });
 
     it('sends nothing while the operator switch is off', async () => {

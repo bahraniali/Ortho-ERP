@@ -95,9 +95,22 @@ function firstSheetPath(files: Record<string, Uint8Array>): string {
     const wb = files['xl/workbook.xml'] ? strFromU8(files['xl/workbook.xml']) : '';
     const rels = files['xl/_rels/workbook.xml.rels'] ? strFromU8(files['xl/_rels/workbook.xml.rels']) : '';
     const rid = /<sheet\b[^>]*\br:id="([^"]+)"/.exec(wb)?.[1];
-    const target = rid ? new RegExp(`<Relationship\\b[^>]*Id="${rid}"[^>]*Target="([^"]+)"`).exec(rels)?.[1] ?? new RegExp(`<Relationship\\b[^>]*Target="([^"]+)"[^>]*Id="${rid}"`).exec(rels)?.[1] : undefined;
+    const target = rid ? relationshipTarget(rels, rid) : undefined;
     if (target) return target.startsWith('/') ? target.slice(1) : `xl/${target}`;
     return Object.keys(files).filter((n) => n.startsWith('xl/worksheets/')).sort()[0] ?? '';
+}
+
+/**
+ * The Target of the relationship whose Id is `id`. The id comes from the uploaded file, so it is
+ * compared as plain text and never built into a pattern: a crafted id such as `(` or `(a+)+$` must
+ * not break the import with a server error or stall the server on backtracking (security review
+ * 2026-12-18, owner's ask).
+ */
+function relationshipTarget(rels: string, id: string): string | undefined {
+    for (const [tag] of rels.matchAll(/<Relationship\b[^>]*>/g)) {
+        if (/\bId="([^"]*)"/.exec(tag)?.[1] === id) return /\bTarget="([^"]+)"/.exec(tag)?.[1];
+    }
+    return undefined;
 }
 
 const unescapeXml = (s: string) =>

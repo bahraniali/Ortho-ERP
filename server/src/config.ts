@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { uiFontOf } from './lib/uiFont.js';
+import { uiThemeOf } from './lib/uiTheme.js';
 
 /** server/ — the directory holding migrations/, dist/ and (in a release) the built client. */
 export const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -95,6 +96,8 @@ export const config = {
     sessionLifetimeMinutes: Number(str('SESSION_LIFETIME', '480')),
     /** The font family of every page (lib/uiFont.ts); Ortho Core's `UI_FONT` setting replaces it. */
     uiFont: uiFontOf(str('UI_FONT')),
+    /** The default colour palette of every page (lib/uiTheme.ts); Ortho Core's `UI_THEME` setting replaces it. */
+    uiTheme: uiThemeOf(str('UI_THEME')),
     /**
      * The sign-in page's texts as one JSON string (shared/signInPage.ts, decisions/0382); Ortho Core's `SIGN_IN_PAGE`
      * replaces it. Empty = the app's own defaults.
@@ -201,15 +204,13 @@ export const config = {
             .filter(Boolean),
     },
     /**
-     * The patient app at my.ortho.ir (decisions/0033). With PATIENT_LINKS_IN_APP on, new SMS links
-     * point into the app (`<url>/r/<clinic>.<token>`, `<url>/w/<clinic>.<token>`) and the old
-     * /r, /w and /portal pages answer with a redirect there. Off by default: the clinic's own pages
-     * keep serving patients until the app's screens ship (owner's decision 2026-10-25). Both can
-     * be set in Core (domain/system/coreSettings.ts).
+     * The patient app at my.ortho.ir: every patient link points into it (`<url>/r/<clinic>.<token>`,
+     * `<url>/w/<clinic>.<token>`) and the old /r and /w pages send the patient there; the clinic's web portal
+     * is closed (owner's decision 2026-12-18, D2; decisions/0391, which retired PATIENT_LINKS_IN_APP of
+     * decisions/0033). The address can be set in Core (domain/system/coreSettings.ts).
      */
     patientApp: {
         url: str('PATIENT_APP_URL', 'https://my.ortho.ir').replace(/\/$/, ''),
-        linksInApp: bool('PATIENT_LINKS_IN_APP', false),
     },
     /** Ortho Space: doctors link their Space membership to the clinic (decisions/0027). Off while either is empty;
      *  the key is the one Space's admin saves for the clinic in «اتصال به سامانه‌ها» (32+ characters). */

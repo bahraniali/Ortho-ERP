@@ -13,7 +13,15 @@ import { getJson, JsonError, postJson } from '@/lib/http';
 import { Inbox, Loader2, QrCode, RefreshCw, Smartphone } from '@/lib/icons';
 import type { SharedProps } from '@/types';
 
-export interface AppPatientFields { id: number; mobile: string | null; app_account_id: number | null; app_treatment_type: string | null; app_attached_at: string | null }
+export interface AppPatientFields {
+    id: number;
+    mobile: string | null;
+    app_account_id: number | null;
+    /** Non-zero when this record shares its app account with another record here (decisions/0389). */
+    app_link_conflict?: number;
+    app_treatment_type: string | null;
+    app_attached_at: string | null;
+}
 
 interface CardData {
     account_id: number;
@@ -29,8 +37,10 @@ export const TIER_LABEL = { full: 'کامل', basic: 'پایه' } as const;
 /**
  * The «اپلیکیشن بیمار» card on the patient page: attach with a plan, or the live state and the actions on the link.
  * `defaultType`: the app type the patient's treatment is connected to (decisions/0289), preselected on attach.
+ * `siblings`: this clinic's other records on the same mobile that already have the app, warned about before linking
+ * (decisions/0389): each record gets its own account, so staff check the number is this patient's.
  */
-export default function AppPatientCard({ patient, canManage, defaultType }: { patient: AppPatientFields; canManage: boolean; defaultType?: string | null }) {
+export default function AppPatientCard({ patient, canManage, defaultType, siblings = [] }: { patient: AppPatientFields; canManage: boolean; defaultType?: string | null; siblings?: string[] }) {
     const { errors } = usePage<SharedProps>().props;
     const [attaching, setAttaching] = useState(false);
     const [editing, setEditing] = useState(false);
@@ -55,6 +65,7 @@ export default function AppPatientCard({ patient, canManage, defaultType }: { pa
             <Card title={title}>
                 <p className="text-[13px] text-muted">با فعال کردن اپلیکیشن، بیمار پیامک دعوت می‌گیرد و برنامه درمان، عکس‌ها و پیام‌هایش از اینجا دنبال می‌شود.</p>
                 {!patient.mobile && <p className="mt-2 text-[12px] text-warn">برای فعال کردن اپلیکیشن، پرونده باید شماره موبایل داشته باشد.</p>}
+                {siblings.length > 0 && <SiblingsWarning names={siblings} />}
                 {canManage && <button type="button" className="btn-primary mt-3" disabled={!patient.mobile} onClick={() => setAttaching(true)}><Smartphone size={16} />فعال کردن اپلیکیشن</button>}
                 <PlanDialog open={attaching} onClose={() => setAttaching(false)} patientId={patient.id} mode="attach" initial={emptyPlan((defaultType as TreatmentType | null) ?? undefined)} />
             </Card>
@@ -77,6 +88,11 @@ export default function AppPatientCard({ patient, canManage, defaultType }: { pa
                     <div><dt className="text-faint">مشکل باز</dt><dd className={`font-medium ${incidents ? 'text-bad' : ''}`}>{faNum(incidents)}</dd></div>
                 </dl>
             )}
+            {!!patient.app_link_conflict && (
+                <p className="mt-2 rounded-xl bg-peach px-3 py-2 text-[12px] text-peach-ink" role="alert">
+                    این حساب اپ با پروندهٔ دیگری در همین مطب مشترک مانده است و تا درست نشود بیمار با آن وارد نمی‌شود. اتصال را قطع کنید و دوباره فعال کنید تا هر بیمار حساب خودش را بگیرد.
+                </p>
+            )}
             <p className="mt-2 text-[12px] text-faint">متصل از {faDate(patient.app_attached_at)}</p>
             <div className="mt-3 flex flex-wrap gap-2">
                 <a href={inboxUrl(patient.app_account_id)} className="btn-secondary text-[13px]"><Inbox size={16} />پیام‌ها</a>
@@ -98,6 +114,15 @@ export default function AppPatientCard({ patient, canManage, defaultType }: { pa
             {pairing && <PairDialog patientId={patient.id} onClose={() => setPairing(false)} />}
             {data && <PlanDialog open={editing} onClose={() => setEditing(false)} patientId={patient.id} mode="plan" initial={planFromLab(data.plan, (data.treatment_type ?? patient.app_treatment_type) as TreatmentType | null)} />}
         </Card>
+    );
+}
+
+/** «این شماره برای … هم اپ دارد»: the warning before linking a second record on one mobile (decisions/0389). */
+function SiblingsWarning({ names }: { names: string[] }) {
+    return (
+        <p className="mt-2 rounded-xl bg-peach px-3 py-2 text-[12px] text-peach-ink" role="status">
+            این شماره برای {names.join('، ')} هم اپ دارد. این بیمار حساب جدای خودش را می‌گیرد؛ مطمئن شوید شماره همین بیمار است.
+        </p>
     );
 }
 

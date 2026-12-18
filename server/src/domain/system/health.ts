@@ -14,6 +14,7 @@ import { sql } from 'kysely';
 import { config } from '../../config.js';
 import { db } from '../../db/index.js';
 import { coreBase, coreMessagingEnabled } from '../messaging/core.js';
+import { refreshCoreSignInLock } from '../identity/coreSignIn.js';
 
 /** The worker ticks every minute; five quiet minutes mean it stopped. */
 const WORKER_STALE_MS = 5 * 60_000;
@@ -27,6 +28,12 @@ export interface Health {
     version: string;
     checks: { database: CheckState; worker: CheckState; disk: CheckState };
     depends: { core: CheckState; lab: CheckState };
+    /**
+     * Present only when something needs the operator's eye without making the server unhealthy. Today one:
+     * `core_sign_in_locked`, CORE_SIGN_IN switched off while staff passwords already live in Ortho Core, so sign-in
+     * stays on Core (decisions/0386). A code, never a name or a count.
+     */
+    warnings?: string[];
 }
 
 /** The worker says it ran; called at the end of each tick. */
@@ -43,7 +50,8 @@ export async function health(now = new Date()): Promise<Health> {
         coreConfigured() ? answers(`${coreBase()}/up`) : Promise.resolve<CheckState>('off'),
         config.lab.driver === 'http' ? answers(`${config.lab.url}/up`) : Promise.resolve<CheckState>('off'),
     ]);
-    return { ok: database === 'ok' && worker === 'ok' && disk !== 'bad', version: config.version, checks: { database, worker, disk }, depends: { core, lab } };
+    const warnings = database === 'ok' && !config.core.signIn && (await refreshCoreSignInLock()) ? ['core_sign_in_locked'] : [];
+    return { ok: database === 'ok' && worker === 'ok' && disk !== 'bad', version: config.version, checks: { database, worker, disk }, depends: { core, lab }, ...(warnings.length ? { warnings } : {}) };
 }
 
 /**

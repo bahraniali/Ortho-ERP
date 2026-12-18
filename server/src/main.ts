@@ -24,6 +24,7 @@ import { sealLegacyPatients } from './domain/patients/patients.js';
 import { moveRecordAlerts } from './domain/medical/medical.js';
 import { startCoreAgent } from './domain/system/coreAgent.js';
 import { loadCachedCoreSettings } from './domain/system/coreSettings.js';
+import { refreshCoreSignInLock } from './domain/identity/coreSignIn.js';
 import { startDataKeys } from './domain/system/dataKeys.js';
 import { ensureLanCertificates } from './domain/system/lan.js';
 import { startLanAnnouncement } from './domain/system/mdns.js';
@@ -102,6 +103,8 @@ if (isWriter()) {
 }
 // Core's last applied settings go over .env before the app is built, so they hold while Core is away.
 const coreSettingsVersion = config.core.agentKey ? await loadCachedCoreSettings() : null;
+// Passwords already in Core keep sign-in on Core whatever CORE_SIGN_IN says (decisions/0386); warns once if so.
+await refreshCoreSignInLock();
 
 let vite: { middlewares: import('express').RequestHandler; close(): Promise<void> } | undefined;
 if (!config.isProduction && process.env.VITE_DEV !== '0') {

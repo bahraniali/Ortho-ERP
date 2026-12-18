@@ -14,6 +14,7 @@ import { watchBusyButtons } from './lib/busy';
 import { startPageTiming } from './lib/timing';
 import { setMoneyUnit } from './lib/format';
 import { followDeviceTheme, setClinicColours } from './lib/theme';
+import { followClinicOfTab } from './lib/clinicTab';
 import type { ScopeAuth } from './lib/offline/boot';
 
 const pages = import.meta.glob<{ default: ComponentType }>('./Pages/**/*.tsx');
@@ -42,6 +43,8 @@ createInertiaApp({
         router.on('success', (event) => setMoneyUnit(event.detail.page.props.moneyUnit));
         // The clinic's colours follow a switch of clinic without a full reload (decisions/0284).
         router.on('success', (event) => setClinicColours((event.detail.page.props as { brand?: { css?: string } | null }).brand?.css ?? ''));
+        // Each write says which clinic its tab shows; another tab's switch then cannot misplace it (decisions/0388).
+        followClinicOfTab(props.initialPage.props);
         followDeviceTheme();
         // Every button that sends something shows busy the same way and cannot send twice (lib/busy.ts).
         watchBusyButtons();

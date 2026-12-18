@@ -8,6 +8,8 @@ export interface SetupStep {
     route: string | null;
     markable: boolean;
     available: boolean;
+    /** Built, but its module is off here: «خاموش», not «به‌زودی». */
+    moduleOff: boolean;
     done: boolean;
     marked: boolean;
 }

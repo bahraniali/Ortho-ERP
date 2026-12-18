@@ -7,7 +7,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sftpDestination } from '../src/domain/backup/destinations/sftp.js';
+
+/** The fake SFTP server listens on 127.0.0.1: allowed only as the desktop edition allows its LAN (security review 2026-12-18). */
+const LAN = { privateAllowed: true };
 import { db } from '../src/db/index.js';
+import { config } from '../src/config.js';
 import { startFakeSftp } from './fakeSftp.js';
 import { World } from './world.js';
 
@@ -19,7 +23,7 @@ describe('sftpDestination', () => {
     const destination = (overrides: Record<string, unknown> = {}) => sftpDestination({
         kind: 'sftp', host: '127.0.0.1', port: fake.port, username: 'backup', password: 'nas-password-123',
         path: '/volume1/ortho/', ...overrides,
-    });
+    }, {}, LAN);
 
     it('puts into new folders, overwrites atomically, reads, lists and removes', async () => {
         const store = destination();
@@ -69,7 +73,7 @@ describe('sftpDestination', () => {
         expect((error as Error).message).toContain(fake.hostKeySha256);
         expect((error as Error).message).not.toContain('nas-password-123');
         const seen: string[] = [];
-        await sftpDestination({ kind: 'sftp', host: '127.0.0.1', port: fake.port, username: 'backup', password: 'nas-password-123', path: 'tofu' }, { onHostKey: (fp) => seen.push(fp) }).check();
+        await sftpDestination({ kind: 'sftp', host: '127.0.0.1', port: fake.port, username: 'backup', password: 'nas-password-123', path: 'tofu' }, { onHostKey: (fp) => seen.push(fp) }, LAN).check();
         expect(seen).toEqual([fake.hostKeySha256]);
         expect(() => destination({ hostKeySha256: 'not-a-fingerprint' })).toThrow('اثر انگشت');
     });
@@ -86,13 +90,19 @@ describe('sftpDestination', () => {
 
 /** Trust on first use through the settings page (decisions/0346): the first good check pins the server's key. */
 describe('SFTP host key pinning', () => {
+    const savedEdition = (config as { edition?: string }).edition;
     let fake: Awaited<ReturnType<typeof startFakeSftp>>;
     let w: World;
     beforeAll(async () => {
         fake = await startFakeSftp('backup', 'nas-password-123');
         w = await World.build();
+        // The fake listens on 127.0.0.1, a NAS on the clinic's LAN: only the desktop edition reaches it.
+        (config as { edition?: string }).edition = 'desktop';
     });
-    afterAll(() => fake.stop());
+    afterAll(() => {
+        (config as { edition?: string }).edition = savedEdition;
+        return fake.stop();
+    });
 
     it('pins the key seen at the first successful check, shows it, and refuses a server with another key', async () => {
         const owner = await w.as(w.owner);
@@ -112,5 +122,13 @@ describe('SFTP host key pinning', () => {
         expect(refused.fields.hostKeySha256).toBe('B'.repeat(43));
         const bad = await owner.put(`/settings/backup/destinations/${row.id}`).set('Accept', 'application/json').send({ label: 'NAS', enabled: true, config: { ...config, hostKeySha256: 'xyz' } });
         expect(bad.status).toBe(422);
+    });
+});
+
+describe('sftpDestination off the desktop edition (security review 2026-12-18)', () => {
+    it('refuses a host that resolves to a private or loopback address, before connecting', async () => {
+        const store = sftpDestination({ kind: 'sftp', host: 'nas.example.com', username: 'backup', password: 'pw-123456', path: '/b' }, {}, { privateAllowed: false, resolve: async () => ['192.168.1.10'] });
+        await expect(store.check()).rejects.toThrow('شبکهٔ داخلی');
+        await expect(sftpDestination({ kind: 'sftp', host: '127.0.0.1', username: 'backup', password: 'pw-123456', path: '/b' }).check()).rejects.toThrow('شبکهٔ داخلی');
     });
 });

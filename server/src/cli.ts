@@ -64,7 +64,8 @@ const commands: Record<string, (args: string[]) => Promise<void>> = {
     async password(args) {
         const { normalizeMobile } = await import('./lib/text.js');
         const { passwordField, setPassword } = await import('./domain/identity/passwords.js');
-        const { coreSignInEnabled } = await import('./domain/identity/coreSignIn.js');
+        const { coreSignInEnabled, refreshCoreSignInLock } = await import('./domain/identity/coreSignIn.js');
+        await refreshCoreSignInLock();
         const mobile = normalizeMobile(args[0] ?? '');
         const user = mobile ? await db().selectFrom('users').select(['id', 'name']).where('mobile', '=', mobile).executeTakeFirst() : undefined;
         if (!user) throw new Error('No account with this mobile.');

@@ -19,12 +19,13 @@ import { db } from '../../db/index.js';
 import { open, seal } from '../../lib/crypto.js';
 import { HttpError, ValidationError } from '../../lib/errors.js';
 import { logger } from '../../lib/logger.js';
+import { isLocalName, nonPublicHostError } from '../../lib/publicAddress.js';
 import { optionalText, parse, z } from '../../lib/validate.js';
 import { audit } from '../audit/audit.js';
 import type { AuthUser } from '../identity/users.js';
 import { keyFromText, keyToText, newBackupKey, type BackupKey } from './cipher.js';
 import { coreAccountOf } from './destinations/core.js';
-import { destinationFor, type BackupDestination, type DestinationConfig } from './destinations/index.js';
+import { destinationFor, FOLDER_DESKTOP_ONLY, networkPolicy, type BackupDestination, type DestinationConfig } from './destinations/index.js';
 import { normalizeFingerprint } from './destinations/sftp.js';
 
 /** Retention: how many daily, weekly and monthly snapshots each destination keeps. */
@@ -160,7 +161,8 @@ const configSchema = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('core') }),
     z.object({
         kind: z.literal('s3'),
-        endpoint: required(300).regex(/^https?:\/\/[^\s]+$/, 'نشانی باید با https:// شروع شود.'),
+        // https only: the keys and the encrypted backups must not cross the network in the clear (security review 2026-12-18).
+        endpoint: required(300).regex(/^https:\/\/[^\s]+$/i, 'نشانی باید با https:// شروع شود.'),
         region: text(60),
         bucket: required(100),
         accessKey: required(200),
@@ -183,6 +185,26 @@ const configSchema = z.discriminatedUnion('kind', [
 const destinationSchema = z.object({ label: required(100), enabled: z.boolean().default(true), config: configSchema });
 
 /**
+ * The destination's place, by its spelling alone (no DNS: nothing is contacted when saving; every connection checks
+ * the resolved address again, destinations/index.ts): off the desktop edition no `folder`, and no S3 endpoint or SFTP
+ * host that is the server itself or a local network (security review 2026-12-18). Throws ValidationError.
+ */
+function assertReachableFromHere(place: DestinationConfig): void {
+    if (networkPolicy().privateAllowed) return;
+    if (place.kind === 'folder') throw ValidationError.of('config.kind', FOLDER_DESKTOP_ONLY);
+    const host = place.kind === 's3' ? hostOf(place.endpoint) : place.kind === 'sftp' ? place.host : null;
+    if (host !== null && isLocalName(host)) throw ValidationError.of(place.kind === 's3' ? 'config.endpoint' : 'config.host', nonPublicHostError(host).message);
+}
+
+function hostOf(endpoint: string): string {
+    try {
+        return new URL(endpoint).hostname;
+    } catch {
+        return endpoint;
+    }
+}
+
+/**
  * Adds (`id` null) or edits a destination. A secret left blank keeps the saved one. Errors: HttpError 404 for
  * another clinic's or an unknown destination; ValidationError for a
  * field (keys `label`, `config.<field>`), a second `core` destination, or an SFTP destination with neither a
@@ -198,6 +220,7 @@ export async function saveDestination(user: AuthUser, id: number | null, input: 
     for (const k of SECRET_FIELDS) if (k in merged && !merged[k] && previous[k]) merged[k] = previous[k];
     for (const [k, val] of Object.entries(merged)) if (val === '' || val === undefined) delete merged[k];
     if (merged.kind === 'sftp' && !merged.password && !merged.privateKey) throw ValidationError.of('config.password', 'رمز یا کلید SSH لازم است.');
+    assertReachableFromHere(v.config);
     if (merged.kind === 'core') {
         const other = await db().selectFrom('backup_destinations').select('id').where('clinic_id', '=', clinicId).where('kind', '=', 'core').where('id', '!=', id ?? 0).executeTakeFirst();
         if (other) throw ValidationError.of('config.kind', 'فضای ارتو یک بار اضافه شده است.');

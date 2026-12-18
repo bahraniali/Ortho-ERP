@@ -10,7 +10,8 @@
  */
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { assertSafeKey, assertSafePrefix } from '../../../lib/objectKeys.js';
-import type { BackupDestination, DestinationConfig } from './types.js';
+import { publicAddressOf } from '../../../lib/publicAddress.js';
+import { type BackupDestination, type DestinationConfig, type NetworkPolicy, PUBLIC_ONLY } from './types.js';
 
 type S3Config = Extract<DestinationConfig, { kind: 's3' }>;
 
@@ -87,15 +88,19 @@ export function s3RequestTarget(config: S3Config, objectPath: string): { url: UR
  * The S3-compatible destination for `config`.
  * @throws Error (Persian) at once when the endpoint, bucket or prefix cannot be used.
  */
-export function s3Destination(config: S3Config): BackupDestination {
+export function s3Destination(config: S3Config, network: NetworkPolicy = PUBLIC_ONLY): BackupDestination {
     const prefix = normalisedPrefix(config.prefix);
     validate(config, prefix);
+    if (!network.privateAllowed && !/^https:\/\//i.test(config.endpoint.trim())) throw new Error('نشانی فضای ابری باید با https:// شروع شود.');
     const fullKey = (key: string) => {
         assertSafeKey(key);
         return prefix ? `${prefix}/${key}` : key;
     };
-    const send = (method: string, objectPath: string, options: SendOptions = {}) =>
-        sendSigned(config, method, objectPath, options);
+    const send = async (method: string, objectPath: string, options: SendOptions = {}) => {
+        // fetch cannot be told which address to connect to, so the name is checked right before each request.
+        if (!network.privateAllowed) await publicAddressOf(s3RequestTarget(config, objectPath).url.hostname, network.resolve);
+        return sendSigned(config, method, objectPath, options);
+    };
 
     return {
         kind: 's3',

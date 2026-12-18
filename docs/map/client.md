@@ -85,13 +85,10 @@ Page name = path under client/src/Pages; `←` the controllers that render it.
 - `Pages/Payroll/Mine` — «فیش‌های حقوق من» (decisions/0337): a colleague's own final and paid payslips, each opened to read or print. ← controllers/payroll
 - `Pages/Payroll/Slip` — A payslip (decisions/0337): its earnings and deductions as computed, the attendance it used, printed for the colleague. ← controllers/payroll
 - `Pages/Plans/Show` — «پروندهٔ درمان» (decisions/0298, 0305; owner's decision 2 of 2026-11-10: «طرح درمان، ترتیب درمان‌های لازم رو در یک پرونده درمان جمع می‌کنه»): the … ← controllers/plans
-- `Pages/Portal/Clinics` — The number is on file in more than one clinic: pick one. ← controllers/portal
 - `Pages/Portal/Deposit` — What a patient sees after tapping the deposit link of a consultation (decisions/0308): the one visit, the deposit still due and «پرداخت» through the … ← controllers/consultations
-- `Pages/Portal/Home` — The patient portal's home: the people this mobile may act for, their visits, booking and moving a visit, paying what is due and their documents, each … ← controllers/portal
 - `Pages/Portal/Intake` — «فرم پیش‌پذیرش» as the patient sees it (/f/<token>, decisions/0106): no sign-in, the signed link is the permission for this one form. ← controllers/intake
-- `Pages/Portal/Login` — Patients and guardians sign in with the mobile number the clinic has on file. ← controllers/portal
+- `Pages/Portal/Moved` — What /portal shows since the clinic's web portal closed (decisions/0391, owner's decision 2026-12-18): one short page that sends the patient to the … ← controllers/portal
 - `Pages/Portal/PatientForm` — One of the clinic's own forms as the patient sees it (/pf/<token>, decisions/0331): no sign-in, the signed link is the permission for this one copy. ← controllers/forms
-- `Pages/Portal/Pay` — Paying for a portal visit: the fee, what is paid, the choices the clinic allows, and the gateway. ← controllers/portal
 - `Pages/Portal/PayLink` — What a patient sees after tapping «لینک پرداخت» from the clinic (decisions/0351, owner's decision 2026-11-15): the amount still asked of their balance … ← controllers/payLinks
 - `Pages/Portal/Referral` — A friend's form from a patient's referral link (/i/<token>, decisions/0112): name and mobile, which become a lead in the clinic's «متقاضیان». ← controllers/surveys
 - `Pages/Portal/Survey` — The survey after a visit (/s/<token>, decisions/0112): five stars and a comment, once. ← controllers/surveys
@@ -99,7 +96,6 @@ Page name = path under client/src/Pages; `←` the controllers that render it.
 - `Pages/Processes/Automation` — «قانون‌های پیگیری خودکار» (decisions/0134): each rule reads as one sentence, «وقتی … اگر … آن‌وقت …», with an optional «پیگیری تا انجام». ← controllers/automation
 - `Pages/Processes/Edit` — The process editor: a treatment path's stages, their conditions and actions, drafts and publishing a new version. ← controllers/catalog
 - `Pages/Processes/Index` — «مسیرهای درمان»: every treatment's path in one list, named by its treatment (decisions/0287). ← controllers/catalog
-- `Pages/Reminder` — What a patient sees after tapping the link in a reminder (decisions/0008): the one visit, and «می‌آیم» or «لغو نوبت» while still allowed. ← controllers/reminders
 - `Pages/Reports/Builder` — «گزارش‌ساز» (decisions/0345): pick a list the person may read, its filters, up to two groupings (a day by week or month too), what to count or add up … ← controllers/reports
 - `Pages/Reports/Consultations` — «گزارش مشاوره‌ها» (decisions/0236, owner's ask 2026-11-03): how the window's consultations went: the funnel, why sales were lost with the revenue of … ← controllers/consultationReport
 - `Pages/Reports/Index` — «گزارش‌ها» (decisions/0345): the catalogue of reports the person may see, by audience (ready reports and the existing report pages), then the saved … ← controllers/reports
@@ -159,7 +155,6 @@ Page name = path under client/src/Pages; `←` the controllers that render it.
 - `Pages/Today` — A visit as domain/visits/visits.ts `dayVisits` sends it. ← controllers/visits
 - `Pages/TreatmentProfit` — «سود هر درمان» (phase 7.8, decisions/0100): each treatment's billed and collected amounts, what its signed sessions took from stock, what dental labs … ← controllers/earnings
 - `Pages/Waitlist` — The waitlist (decisions/0009): who wants a visit or an earlier one, best first, and the offer each one has open. ← controllers/waitlist
-- `Pages/WaitlistOffer` — What a waitlisted patient sees after tapping the link in an offer (decisions/0009): the one freed time, and «قبول» or «نمی‌خواهم» while the offer … ← controllers/waitlist
 
 ## Components, layouts and lib
 
@@ -171,10 +166,10 @@ Page name = path under client/src/Pages; `←` the controllers that render it.
 - `Components/CallButton` — A phone number that can be called, the one way the clinic's screens dial (decisions/0139, 0300). Exports: default.
 - `Components/CallerId` — «شناسهٔ تماس‌گیرنده» on the desk (phase 11.7, decisions/0122): while the page is in front, it asks every few seconds for calls the clinic's phone … Exports: default.
 - `Components/CheckInButton` — «پذیرش شد» for one appointment. Exports: default, MissingDocs.
+- `Components/ClinicSwitcher` — The clinic this page works in, always in sight, with the switch beside it (identity audit 2026-12-18, decisions/0388): before, «تغییر مطب» was small … Exports: default.
 - `Components/CoreCacheNote` — The note shown while Ortho Core does not answer (desktop edition, decisions/0360): how old the last answer kept on this server is, and a warning once … Exports: CoreCacheAge, default.
 - `Components/DictateButton` — «دیکته» (phase 11.6, decisions/0121): a microphone button that turns Persian speech into text and appends it to a note, through the browser's own … Exports: canDictate, appendDictated, default.
 - `Components/DocumentUpload` — The two upload paths of phase 3.2 (decisions/0065): one slot per document a treatment asks for, whose kind is known from the slot, and several files … Exports: DocumentSlot, sendDocument, uploadError, DocumentSlots, MultiUpload.
-- `Components/Documents` — A patient's files: uploads go as raw bytes (images and PDFs, up to 15 MB), files open in a new tab through the app (never a public address). Exports: DocumentsCard.
 - `Components/ErrorBoundary` — The error boundary around each page: a screen that throws while drawing shows a way back instead of a blank page. Exports: default.
 - `Components/ExportButton` — «خروجی اکسل» (decisions/0341): the button at the end of a list that downloads the same list, with the filters the page has now, as an Excel file (GET … Exports: default.
 - `Components/ExtraCharges` — «هزینه‌های در انتظار تأیید» in «دفتر بیمار» (decisions/0185): extras the doctor's signature found beyond what the treatment's price covers. Exports: ExtraCharge, default.
@@ -205,7 +200,6 @@ Page name = path under client/src/Pages; `←` the controllers that render it.
 - `Components/ServiceForm` — A service's treatment form, drawn field by field from the service's definition, with each field's default. Exports: ServiceField, formDefaults, default.
 - `Components/SettingsTabs` — The follow-up settings in two pages (decisions/0320, owner's go 2026-11-13; the earlier panel's «پنج صفحه به دو»): «یادآورها و پیگیری‌ها» holds the … Exports: default.
 - `Components/SetupSteps` — One row per setup step (decisions/0012): done or not, why it matters, the page that does it and, where allowed, a tick for "checked it" or "not … Exports: default.
-- `Components/SlotPicker` — The free-time picker for booking a treatment visit: days in the visit's window, each with its free times, a week at a time. Exports: SlotPage, SlotPicker.
 - `Components/StageCard` — «ساخت سند» is opened from a button; it comes with the background file (lib/chunks.ts, decisions/0332). Exports: OpenStage, default.
 - `Components/TimeInput` — A time of day as two selects, hour and minute, in Persian digits. Exports: default.
 - `Components/Timeline` — The patient's timeline (phase 3.5, decisions/0068): the events domain/patients/timeline.ts reads from the same records as the page's sections (since … Exports: TimelineEvent, default.
@@ -260,6 +254,7 @@ Page name = path under client/src/Pages; `←` the controllers that render it.
 - `Components/patient/BundleCards` — «دور درمان» cards (decisions/0199): each bundle of the patient file as the owner sketched it (2026-11-01): T, the treatments done or under way (wide), … Exports: Bundle, BundleItem, bundleTitle, StateChip, default.
 - `Components/patient/CareTeam` — «تیم درمان» on a treatment (decisions/0202): who fills each role its service names (e.g. «جراح» and «پروتز» of an implant), and, for whoever manages … Exports: TeamMember, default.
 - `Components/patient/GuardiansEditor` — «همراهان و سرپرست» on the patient's edit page (decisions/0200): moved off the record's summary at the owner's ask (2026-11-01). Exports: Guardian, default.
+- `Components/patient/MobileChange` — «شماره عوض شد» on the patient page (owner's decision 2026-12-18, D5; decisions/0392): staff enter the new number, the patient reads back the code the … Exports: default.
 - `Components/patient/PathChange` — «تغییر مسیر این بیمار» on a running treatment's card (decisions/0312, owner's go 2026-11-11): the doctor adds a step (a visit or a companion treatment … Exports: default.
 - `Components/patient/PatientGlance` — The patient at a glance in the calendar's appointment panel (decisions/0204): labels, last and next visit, balance, open bundles with their state, … Exports: default.
 - `Components/patient/PatientTags` — «برچسب بیمار» (decisions/0204): the patient's labels in the page header, with a small editor for whoever may change the record. Exports: default.
@@ -356,7 +351,6 @@ Page name = path under client/src/Pages; `←` the controllers that render it.
 - `Components/ui` — The shared UI primitives every page builds from (headers, fields, cards, badges, modals, side panels, toggles, number and password inputs, choices), … Exports: PageHeader, Field, Badge, StatusDot, Card, Disclosure, EmptyState, Modal, SidePanel, Pagination, Toggle, PasswordInput +3.
 - `Layouts/AppLayout` — The staff layout: the dark menu frame with the items the person may see, the page sheet, the phone bar, the toasts and the mirror banner. Exports: default.
 - `Layouts/GuestLayout` — The layout of the pages before sign-in (sign-in, install): one centred card with the app's name. Exports: default.
-- `Layouts/PortalLayout` — The patient portal's layout: one column for phones, the clinic's name on top, and the mirror banner when the portal is served from a cloud copy. Exports: default.
 - `Layouts/SignInLayout` — The staff sign-in page's frame, design «الف · حلقهٔ شب» (owner's choice 2026-12-16, decisions/0382). Exports: default.
 - `app` — The client's entry: finds each Inertia page's file (the app's own or a plugin's), wraps it in the error boundary and starts the app.
 - `lib/appointments` — Appointment shapes and status tones shared by the calendar, the dashboard and the patient page. Exports: STATUS_TONE, CalendarAppointment, ToBook.
@@ -365,11 +359,12 @@ Page name = path under client/src/Pages; `←` the controllers that render it.
 - `lib/chartPatient` — Whose chart the tooth pickers draw on (decisions/0322): a page about one patient wraps its content in `ChartPatient`, and every tooth picker inside … Exports: ChartPatient, useChartPatient, usePrintableChart.
 - `lib/chartView` — The two views of a patient's odontogram (decisions/0322, owner's ask 2026-11-12): «معمولی» (teeth and restorations) and «پریو» (the periodontal … Exports: ChartView, CHART_VIEW_LABELS.
 - `lib/chunks` — Which build file each module goes to (read by vite.config.ts and app.tsx). Exports: isSetupScreen, isChartModule, chunkFor.
+- `lib/clinicTab` — The clinic this tab's page was drawn for (decisions/0388). Exports: CLINIC_HEADER, rememberPageClinic, clinicHeader, followClinicOfTab.
 - `lib/confirm` — An in-app yes/no question in place of the browser's confirm(), which shows the site address, left-to-right buttons and the phone's own styling. Exports: ask.
 - `lib/flip` — A tiny FLIP for live lists (owner's decisions 2026-11-15, decisions/0347): when a board refreshes, a row that moved slides from where it was to where … Exports: useFlip.
 - `lib/format` — Formatting for the screens: Persian dates and numbers in Tehran's time, money in the clinic's unit (toman or rial; amounts arrive in rials), times of … Exports: faDate, faDateTime, faDateOrText, faDay, faDayShort, faNum, MoneyUnit, setMoneyUnit, moneyUnit, moneyUnitLabel, money, toman +5.
 - `lib/guessKind` — A first guess of a document's kind for the multi-file upload (phase 3.2, decisions/0065): from the file name, then from simple traits of the picture … Exports: guessKind.
-- `lib/http` — Small JSON calls beside Inertia visits (slot search, pickers, simulation). Exports: xsrf, JsonError, CallOptions, isAbort, getJson, postJson, putJson, deleteJson, uploadFile.
+- `lib/http` — Small JSON calls beside Inertia visits (slot search, pickers, simulation); every write names the tab's clinic. Exports: xsrf, JsonError, CallOptions, isAbort, getJson, postJson, putJson, deleteJson, uploadFile.
 - `lib/icons` — The app's icon set: Tabler (MIT, tabler.io/icons), under the names the screens use, as in ORTHO Lab. Exports: AlertCircle, AlertTriangle, ArrowRight, ArrowLeft, ArrowUp, ArrowDown, GripVertical, ClipboardText, ClipboardCheck, Move, Ban, Bell +128.
 - `lib/inbox` — What the unfiled inbox (decisions/0069) and the review page (decisions/0071) share: an inbox file as the server sends it, its preview's address, and … Exports: Suggestion, Sheet, InboxFile, fileUrl, suggestionSource.
 - `lib/jalali` — Jalali ⇄ Gregorian conversion (Borkowski's algorithm, as used by jalaali-js). Exports: toGregorian, toJalali, monthLength, JALALI_MONTHS, todayIso.
@@ -405,4 +400,4 @@ Imported as `@shared/*` on the client.
 - `shared/kindGuess` — The first guess of a document's kind (decisions/0065, and for «مدارک بی‌پرونده» decisions/0120): from the file name, then from simple traits of the … Exports: PictureTraits, kindFromName, kindFromTraits, pickKind.
 - `shared/processWords` — The words for a treatment process's stage kinds and roles, in one place for the server (the process language, the editor's vocabulary, the treatment … Exports: STAGE_KIND_LABELS, STAGE_KIND_HINTS, STAGE_ROLE_LABELS.
 - `shared/signInPage` — The texts of the staff sign-in page, set by the Ortho team in Ortho Core for every app at once (decisions/0382, owner's decision 2026-12-16): Core … Exports: SignInPage, signInPageOf.
-- `shared/theme` — The clinic's colours on screen (decisions/0284, owner's ask 2026-11-09): from the one or two colours a clinic picks, the shades every screen uses, for … Exports: ClinicTheme, NO_THEME, APP_PRIMARY, PAGE_DAY, PAGE_NIGHT, DEFAULT_MENU, DEFAULT_NIGHT_MENU, isHex, mix, luminance, contrast, isDark +5.
+- `shared/theme` — The clinic's colours on screen (decisions/0284, owner's ask 2026-11-09): from the one or two colours a clinic picks, the shades every screen uses, for … Exports: ClinicTheme, NO_THEME, APP_PRIMARY, PAGE_DAY, PAGE_NIGHT, DEFAULT_MENU, DEFAULT_NIGHT_MENU, isHex, mix, luminance, contrast, isDark +6.

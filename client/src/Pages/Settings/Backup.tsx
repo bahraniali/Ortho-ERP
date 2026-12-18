@@ -69,6 +69,8 @@ interface Props {
     filters: SavedFilter[];
     filterOptions: FilterOptions;
     restoreTest: RestoreTest;
+    /** A folder on the server: the desktop edition only (security review 2026-12-18). */
+    folderAllowed: boolean;
 }
 
 const KINDS: Record<Kind, string> = { core: 'فضای ارتو', s3: 'فضای ابری (S3)', sftp: 'سرور دیگر (SFTP)', folder: 'پوشه‌ای روی همین سرور' };
@@ -89,7 +91,7 @@ function size(bytes: number): string {
     return `${faNum(i === 0 ? v : Math.round(v * 10) / 10)} ${units[i]}`;
 }
 
-export default function BackupSettings({ settings, destinations, runs, coreConnected, isOwner, filters, filterOptions, restoreTest }: Props) {
+export default function BackupSettings({ settings, destinations, runs, coreConnected, isOwner, filters, filterOptions, restoreTest, folderAllowed }: Props) {
     const running = runs[0]?.status === 'running';
     useEffect(() => {
         if (!running) return;
@@ -103,7 +105,7 @@ export default function BackupSettings({ settings, destinations, runs, coreConne
             <div className="grid max-w-3xl gap-5">
                 <StatusCard settings={settings} runs={runs} running={running} hasPlace={destinations.some((d) => d.enabled) || (settings.defaults.central && coreConnected)} />
                 <RestoreTestCard test={restoreTest} />
-                <DestinationsCard destinations={destinations} central={settings.defaults.central} coreConnected={coreConnected} />
+                <DestinationsCard destinations={destinations} central={settings.defaults.central} coreConnected={coreConnected} folderAllowed={folderAllowed} />
                 <FilteredCard options={filterOptions} saved={filters} isOwner={isOwner} hour={settings.hour} />
                 <ScheduleCard settings={settings} />
                 <KeyCard settings={settings} isOwner={isOwner} />
@@ -158,7 +160,7 @@ function StatusCard({ settings, runs, running, hasPlace }: { settings: Settings;
 }
 
 /** The places backups go, each with its last check. */
-function DestinationsCard({ destinations, central, coreConnected }: { destinations: Destination[]; central: boolean; coreConnected: boolean }) {
+function DestinationsCard({ destinations, central, coreConnected, folderAllowed }: { destinations: Destination[]; central: boolean; coreConnected: boolean; folderAllowed: boolean }) {
     const [editing, setEditing] = useState<Destination | 'new' | null>(null);
     const hasCoreRow = destinations.some((d) => d.kind === 'core');
     return (
@@ -194,13 +196,13 @@ function DestinationsCard({ destinations, central, coreConnected }: { destinatio
                     ))}
                 </ul>
             )}
-            {editing && <DestinationForm destination={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
+            {editing && <DestinationForm destination={editing === 'new' ? null : editing} folderAllowed={folderAllowed} onClose={() => setEditing(null)} />}
         </Card>
     );
 }
 
 /** Add or edit a place: the fields of its kind; saved secrets are never shown, and left blank they stay. */
-function DestinationForm({ destination, onClose }: { destination: Destination | null; onClose: () => void }) {
+function DestinationForm({ destination, folderAllowed, onClose }: { destination: Destination | null; folderAllowed: boolean; onClose: () => void }) {
     const f = destination?.fields ?? {};
     const str = (k: string) => (typeof f[k] === 'string' || typeof f[k] === 'number' ? String(f[k]) : '');
     const form = useForm({
@@ -244,7 +246,7 @@ function DestinationForm({ destination, onClose }: { destination: Destination | 
     return (
         <Modal open onClose={onClose} title={destination ? 'ویرایش محل نگهداری' : 'محل نگهداری تازه'}>
             <div className="grid gap-3">
-                {!destination && <ChoiceCards options={(Object.keys(KINDS) as Kind[]).map((k) => ({ value: k, label: KINDS[k] }))} value={d.kind} onChange={(v) => form.setData('kind', v as Kind)} columns={2} size="sm" />}
+                {!destination && <ChoiceCards options={(Object.keys(KINDS) as Kind[]).filter((k) => k !== 'folder' || folderAllowed).map((k) => ({ value: k, label: KINDS[k] }))} value={d.kind} onChange={(v) => form.setData('kind', v as Kind)} columns={2} size="sm" />}
                 <Field label="نام" error={form.errors.label}>
                     <input className="input" value={d.label} onChange={(e) => form.setData('label', e.target.value)} placeholder="مثلاً فضای ابری آروان" />
                 </Field>

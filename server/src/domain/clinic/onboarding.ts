@@ -54,7 +54,8 @@ export const STEPS = [
     { key: 'tasks', group: 'features', title: 'کارهای تکراری مطب', why: 'بستن صندوق، تست اتوکلاو، سرویس دستگاه‌ها، شمارش انبار و مهلت بیمه و مالیات خودشان سر وقت در «کارهای من» می‌آیند.', route: 'tasks.recurring', markable: true, available: true },
     { key: 'import', group: 'features', title: 'آوردن بیماران از نرم‌افزار قبلی', why: 'بیماران و نوبت‌ها از خروجی اکسل یا CSV.', route: 'settings.import', markable: true, available: true },
     { key: 'lab', group: 'lab', title: 'اتصال به لابراتوار ارتو', why: 'ثبت سفارش لابراتوار از پروندهٔ بیمار و دیدن وضعیت آن.', route: 'lab.orders', markable: false, available: true },
-    { key: 'ortho_ir', group: 'network', title: 'نوبت مشاورهٔ اول از ارتو', why: 'بیمارانی که در ortho.ir نوبت می‌گیرند مستقیم به تقویم مطب می‌آیند.', route: null, markable: false, available: false },
+    // Built since decisions/0032 (the «ارتو» section); it was still listed as coming (owner's report 2026-12-17).
+    { key: 'ortho_ir', group: 'network', title: 'صفحهٔ شما در ارتو ایران', why: 'صفحهٔ عمومی، برنامهٔ مطب، نوبت‌ها و درخواست‌های بیماران ortho.ir از بخش «ارتو» همین‌جا.', route: 'ortho_ir.home', markable: false, available: true },
     { key: 'space', group: 'network', title: 'ارتو اسپیس', why: 'شبکهٔ حرفه‌ای ارتودنتیست‌ها با همان حساب ارتو.', route: null, markable: false, available: false },
 ] as const satisfies readonly StepDef[];
 
@@ -62,7 +63,7 @@ export const STEPS = [
 const FULL_CLINIC_STEPS: ReadonlySet<StepKey> = new Set<StepKey>(['schedule', 'types', 'services', 'payments', 'policies', 'tasks']);
 
 /** Steps that need a module: shown only while the clinic has it (the lab step needs the lab module). */
-const MODULE_STEPS: Partial<Record<StepKey, 'lab'>> = { lab: 'lab' };
+const MODULE_STEPS: Partial<Record<StepKey, 'lab' | 'ortho_ir'>> = { lab: 'lab', ortho_ir: 'ortho_ir' };
 
 /**
  * The few lines a lab doctor's free clinic opens with (owner's decision 2026-10-25, decisions/0035):
@@ -81,6 +82,8 @@ export interface SetupStep {
     route: string | null;
     markable: boolean;
     available: boolean;
+    /** Built, but its module is off for this clinic: «خاموش», turned on in «امکانات», not «به‌زودی». */
+    moduleOff: boolean;
     done: boolean;
     /** Done because a person ticked it (they may untick it), not because a record proves it. */
     marked: boolean;
@@ -121,6 +124,8 @@ async function provenSteps(clinicId: number): Promise<Set<StepKey>> {
     if (clinic.zarinpal_merchant || clinic.card_number) proven.add('payments');
     if (imported) proven.add('import');
     if (labLinked) proven.add('lab');
+    // With the module on the section is there; the doctor's page itself lives on Ortho.ir.
+    if ((await clinicModules(clinicId)).ortho_ir) proven.add('ortho_ir');
     if (series) proven.add('tasks');
     return proven;
 }
@@ -138,10 +143,11 @@ export async function setupState(clinicId: number): Promise<SetupState> {
     const steps = STEPS.filter((s) => modules.clinic || !FULL_CLINIC_STEPS.has(s.key))
         .map((s): SetupStep => {
             const needs = MODULE_STEPS[s.key];
-            const available = s.available && (!needs || modules[needs]);
+            const moduleOff = s.available && !!needs && !modules[needs];
+            const available = s.available && !moduleOff;
             const byRecord = available && proven.has(s.key);
             const byHand = available && s.markable && !byRecord && marked.has(s.key);
-            return { ...s, available, done: byRecord || byHand, marked: byHand };
+            return { ...s, available, moduleOff, done: byRecord || byHand, marked: byHand };
         })
         .sort((a, b) => (labClinic ? Number(b.group === 'lab') - Number(a.group === 'lab') : 0));
     const available = steps.filter((s) => s.available);

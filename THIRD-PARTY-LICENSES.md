@@ -68,7 +68,7 @@ Vazirmatn (SIL Open Font License 1.1). The odontogram is a copy of React Advance
 | detect-libc | 2.1.2 | Apache-2.0 |  |
 | dicom-parser | 1.8.21 | MIT | https://github.com/cornerstonejs/dicomParser |
 | dns-packet | 5.6.1 | MIT | https://github.com/mafintosh/dns-packet |
-| dompurify | 3.4.17 | (MPL-2.0 OR Apache-2.0) | https://github.com/cure53/DOMPurify |
+| dompurify | 3.5.1 | (MPL-2.0 OR Apache-2.0) | https://github.com/cure53/DOMPurify |
 | dunder-proto | 1.0.1 | MIT | https://github.com/es-shims/dunder-proto#readme |
 | ee-first | 1.1.1 | MIT |  |
 | encodeurl | 2.0.0 | MIT |  |
@@ -84,7 +84,7 @@ Vazirmatn (SIL Open Font License 1.1). The odontogram is a copy of React Advance
 | fast-deep-equal | 3.1.3 | MIT | https://github.com/epoberezkin/fast-deep-equal#readme |
 | fflate | 0.8.3 | MIT | https://101arrowz.github.io/fflate |
 | finalhandler | 2.1.1 | MIT |  |
-| follow-redirects | 1.16.1 | MIT | https://github.com/follow-redirects/follow-redirects |
+| follow-redirects | 1.16.3 | MIT | https://github.com/follow-redirects/follow-redirects |
 | form-data | 4.0.6 | MIT |  |
 | forwarded | 0.2.0 | MIT |  |
 | fresh | 2.0.0 | MIT |  |
@@ -128,7 +128,7 @@ Vazirmatn (SIL Open Font License 1.1). The odontogram is a copy of React Advance
 | nan | 2.30.0 | MIT |  |
 | negotiator | 1.1.0 | MIT |  |
 | node-fetch | 2.7.0 | MIT | https://github.com/bitinn/node-fetch |
-| node-forge | 1.4.0 | (BSD-3-Clause OR GPL-2.0) | https://github.com/digitalbazaar/forge |
+| node-forge | 1.4.5 | (BSD-3-Clause OR GPL-2.0) | https://github.com/digitalbazaar/forge |
 | object-inspect | 1.13.4 | MIT | https://github.com/inspect-js/object-inspect |
 | on-exit-leak-free | 2.1.2 | MIT | https://github.com/mcollina/on-exit-or-gc#readme |
 | on-finished | 2.4.1 | MIT |  |
@@ -158,7 +158,7 @@ Vazirmatn (SIL Open Font License 1.1). The odontogram is a copy of React Advance
 | safe-stable-stringify | 2.5.0 | MIT | https://github.com/BridgeAR/safe-stable-stringify#readme |
 | safer-buffer | 2.1.2 | MIT |  |
 | scheduler | 0.28.0 | MIT | https://react.dev/ |
-| semver | 7.8.5 | ISC |  |
+| semver | 7.8.6 | ISC |  |
 | send | 1.2.1 | MIT |  |
 | serve-static | 2.2.1 | MIT |  |
 | setprototypeof | 1.2.0 | ISC | https://github.com/wesleytodd/setprototypeof |

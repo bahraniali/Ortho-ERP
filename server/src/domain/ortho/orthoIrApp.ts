@@ -400,6 +400,9 @@ export interface OrthoIrLead {
     message: string | null;
     source: string | null;
     status: string;
+    /** The Ortho.ir doctor and clinic the patient chose; no clinic: the doctor's own office (decisions/0393). */
+    doctorId?: string | null;
+    clinicId?: string | null;
     createdAt: string;
     updatedAt: string;
 }

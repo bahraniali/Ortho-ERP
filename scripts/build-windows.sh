@@ -89,7 +89,8 @@ node -e '
   require("fs").writeFileSync(process.argv[1], JSON.stringify(p, null, 2) + "\n");
 ' "$S/app/server/package.json" "$VERSION"
 cp -R client/dist "$S/app/client/"
-(cd "$S/app/server" && npm install --omit=dev --no-audit --no-fund --ignore-scripts --no-package-lock --loglevel=error --os=win32 --cpu=x64)
+# The lockfile's versions with win32-x64's optional native packages (security review 2026-12-18).
+scripts/locked-server-deps.sh "$S/app/server/node_modules" --os=win32 --cpu=x64
 find "$S/app/server/node_modules" -type f \( -name '*.md' -o -name '*.map' -o -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' \) -delete
 # As build-release.sh (decisions/0221): the browser builds of tesseract.js-core and sharp's wasm fallback are
 # never loaded by Node on a platform with a native sharp.

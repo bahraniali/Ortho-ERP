@@ -4,8 +4,8 @@
  * Rules live in domain/scheduling/waitlist.ts.
  */
 import type { Request, Response } from 'express';
-import { PRIORITIES, acceptOffer, addToWaitlist, declineOffer, markWaitlistBooked, offerClinicId, offerView, removeFromWaitlist, waitlistEntries } from '../../domain/scheduling/waitlist.js';
-import { appLinkUrl, linksInApp } from '../../domain/portal/patientLinks.js';
+import { PRIORITIES, acceptOffer, addToWaitlist, declineOffer, markWaitlistBooked, offerClinicId, removeFromWaitlist, waitlistEntries } from '../../domain/scheduling/waitlist.js';
+import { appLinkUrl } from '../../domain/portal/patientLinks.js';
 import { policy } from '../../domain/policies/policies.js';
 import { POLICIES } from '../../domain/policies/registry.js';
 import { db } from '../../db/index.js';
@@ -52,13 +52,11 @@ export async function booked(req: Request, res: Response) {
 }
 
 /**
- * GET /w/:token — the offered time and «قبول» / «نمی‌خواهم» while it stands. 404 for a bad link.
- * With PATIENT_LINKS_IN_APP on, a genuine link is sent on to the same token in the patient app
- * (decisions/0033).
+ * GET /w/:token — a genuine link is sent on to the same token in the patient app, where the patient sees the
+ * offered time with «قبول» / «نمی‌خواهم» (decisions/0033, always since decisions/0391); 404 for a bad link.
  */
 export async function offer(req: Request, res: Response) {
-    if (linksInApp()) return away(req, res, appLinkUrl('w', await offerClinicId(tokenOf(req)), tokenOf(req)));
-    await render(req, res, 'WaitlistOffer', { token: tokenOf(req), ...(await offerView(tokenOf(req))) });
+    away(req, res, appLinkUrl('w', await offerClinicId(tokenOf(req)), tokenOf(req)));
 }
 
 /** POST /w/:token/accept — book (or move the held visit to) the offered time. 422 when it is gone. Audited. */

@@ -25,6 +25,20 @@ export interface BackupDestination {
     check(): Promise<void>;
 }
 
+/**
+ * Which networks an S3 or SFTP destination may reach (security review 2026-12-18). Cloud and multi-clinic servers:
+ * public addresses only, checked after DNS (lib/publicAddress.ts), and S3 over https only, so a clinic's manager can
+ * never point the server at itself, its private network or the metadata service. The desktop edition allows the
+ * clinic's own LAN (a NAS is the usual SFTP target there). `resolve` is for tests, which never reach a real DNS.
+ */
+export interface NetworkPolicy {
+    privateAllowed: boolean;
+    resolve?: (host: string) => Promise<string[]>;
+}
+
+/** The safe default: public addresses only. */
+export const PUBLIC_ONLY: NetworkPolicy = { privateAllowed: false };
+
 /** A destination's settings as the clinic saves them (sealed in backup_destinations.sealed_config). */
 export type DestinationConfig =
     | { kind: 'core' }

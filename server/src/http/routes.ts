@@ -98,7 +98,7 @@ import { registerActivateCloudRoutes } from './routes/desktop/activateCloud.js';
 import { registerCloudToDesktopRoutes } from './routes/desktop/cloudToDesktop.js';
 import { registerWindowsBackupRoutes } from './routes/desktop/windowsBackup.js';
 import * as knowledge from './controllers/knowledge.js';
-import { auth as signedIn, guest, needsAnyModule, needsBranch, needsModule, permission, portalAuth, portalGuest, routes, throttle, upload, uploadArchive } from './router.js';
+import { auth as signedIn, guest, needsAnyModule, needsBranch, needsModule, permission, routes, throttle, upload, uploadArchive } from './router.js';
 
 /** Every route: path, name (for route() on both sides), middleware and handler. */
 export function registerRoutes(router: Router): void {
@@ -164,34 +164,17 @@ export function registerRoutes(router: Router): void {
     r.post('/w/:token/accept', 'offer.accept', throttle(20, 10), waitlist.accept);
     r.post('/w/:token/decline', 'offer.decline', throttle(20, 10), waitlist.decline);
 
-    // Patient portal: patients and guardians sign in with the mobile the clinic has on file.
-    r.get('/portal', 'portal', portal.movedToApp, portalAuth, portal.home);
+    // The patient portal is closed (decisions/0391, owner's decision 2026-12-18): every page shows the way to the
+    // patient app, every former write answers 410; only the gateway's return stays (app, payment links, deposits).
+    r.get('/portal', 'portal', portal.moved);
     r.group({ prefix: '/portal', name: 'portal.' }, (p) => {
-        p.group({ middleware: [portalGuest] }, (g) => {
-            g.get('/login', 'login', portal.movedToApp, portal.loginShow);
-            g.post('/login/code', 'login.code', throttle(6, 10), portal.sendCode);
-            g.post('/login', 'login.verify', throttle(20, 10), portal.verify);
-        });
+        p.get('/login', 'login', portal.moved);
         p.post('/logout', 'logout', portal.logout);
-        p.get('/clinics', 'clinics', portal.movedToApp, portal.clinics);
-        p.post('/clinics', 'clinics.choose', portal.chooseClinic);
         // The gateway brings the patient back here; it needs no session.
         p.get('/pay/callback', 'pay.callback', portal.payCallback);
-        p.group({ middleware: [portalAuth] }, (a) => {
-            a.get('/slots', 'slots', portal.slots);
-            a.post('/appointments', 'book', needsModule('clinic'), throttle(20, 10), portal.book);
-            a.post('/appointments/:appointment/cancel', 'cancel', portal.cancel);
-            a.get('/appointments/:appointment/slots', 'move.slots', portal.moveSlots);
-            a.post('/appointments/:appointment/move', 'move', needsModule('clinic'), portal.move);
-            a.get('/appointments/:appointment/pay', 'pay', portal.pay);
-            a.post('/appointments/:appointment/pay/online', 'pay.online', throttle(10, 10), portal.payOnline);
-            a.post('/appointments/:appointment/pay/card', 'pay.card', throttle(10, 10), portal.payCard);
-            a.post('/payments/:payment/receipt', 'pay.receipt', upload, portal.receipt);
-            a.post('/patients/:patient/documents', 'documents.store', throttle(30, 10), upload, portal.documentStore);
-            a.get('/documents/:document', 'documents.show', portal.documentShow);
-            a.post('/waitlist', 'waitlist.join', needsModule('clinic'), throttle(20, 10), portal.waitlistJoin);
-            a.delete('/waitlist/:entry', 'waitlist.leave', needsModule('clinic'), portal.waitlistLeave);
-        });
+        p.get('/*rest', null, portal.moved);
+        p.post('/*rest', null, throttle(20, 10), portal.closed);
+        p.delete('/*rest', null, throttle(20, 10), portal.closed);
     });
 
     r.group({ middleware: [signedIn] }, (a) => {
@@ -208,6 +191,7 @@ export function registerRoutes(router: Router): void {
         a.get('/account', 'account', auth.account);
         a.put('/account/password', 'account.password', throttle(10, 10), auth.accountPassword);
         a.delete('/account/space', 'account.space.unlink', auth.accountSpaceUnlink);
+        a.put('/account/main-office', 'account.main_office', auth.accountMainOffice);
 
         // The patient app (data lives in ORTHO Lab): chat, emergencies, photo review and the live event feed.
         // `app.messages` (decisions/0046): patients' chat and photos are for those the clinic chose.
@@ -244,6 +228,9 @@ export function registerRoutes(router: Router): void {
         a.get('/patients/:patient', 'patients.show', permission('patients.view'), patients.show);
         a.get('/patients/:patient/edit', 'patients.edit', permission('patients.manage'), patients.edit);
         a.put('/patients/:patient', 'patients.update', permission('patients.manage'), patients.update);
+        // «شماره عوض شد» (decisions/0392): a code to the new number, then the change.
+        a.post('/patients/:patient/mobile/code', 'patients.mobile.code', permission('patients.manage'), throttle(6, 10), patients.mobileCode);
+        a.post('/patients/:patient/mobile', 'patients.mobile.change', permission('patients.manage'), throttle(20, 10), patients.mobileChange);
         a.put('/patients/:patient/medical', 'patients.medical.update', permission('patients.manage'), patients.medicalUpdate);
         a.post('/patients/:patient/medical/review', 'patients.medical.review', permission('patients.view'), patients.medicalReview);
         a.put('/patients/:patient/instructions', 'patients.instructions.update', permission('patients.manage', 'stages.work'), instructions.patientUpdate);

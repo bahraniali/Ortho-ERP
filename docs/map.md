@@ -42,8 +42,8 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 - [domain/medical](map/domain.md#domainmedical) (1): medical
 - [domain/messaging](map/domain.md#domainmessaging) (5): core, coreOutbox, notices, reminders, visitText
 - [domain/notifications](map/domain.md#domainnotifications) (4): delivery, events, notify, watch
-- [domain/ortho](map/domain.md#domainortho) (5): orthoIr, orthoIrApp, orthoIrBusy, orthoIrLeads, orthoIrWeek
-- [domain/patients](map/domain.md#domainpatients) (28): consulteeDocs, contractClauses, corrections, coverSheets, documentCatalogue, documentKinds, documentRequests, documentSlots, documentTexts, documentValidity, documents, followUp, generated, import, inbox, inboxOcr, intake, kindGuess, list, nextAction, openWork, patients, quickAccess, scanNotes, signatures, status, tags, timeline
+- [domain/ortho](map/domain.md#domainortho) (6): mainOffice, orthoIr, orthoIrApp, orthoIrBusy, orthoIrLeads, orthoIrWeek
+- [domain/patients](map/domain.md#domainpatients) (29): consulteeDocs, contractClauses, corrections, coverSheets, documentCatalogue, documentKinds, documentRequests, documentSlots, documentTexts, documentValidity, documents, followUp, generated, import, inbox, inboxOcr, intake, kindGuess, list, mobileChange, nextAction, openWork, patients, quickAccess, scanNotes, signatures, status, tags, timeline
 - [domain/payments](map/domain.md#domainpayments) (36): accountingExport, advances, bankAccounts, bookingLock, chequeNotices, cheques, claims, consultDeposit, contractCharge, coverage, doctorContracts, doctorTerms, earnings, extraCharges, gate, incentives, installmentNotices, insurance, insuranceChoice, insurerReport, invoices, issuedCheques, ledger, levelTariffs, money, patientCover, payLinks, payments, plans, receipts, receive, settlement, till, treatmentFees, treatmentProfit, zarinpal
 - [domain/payroll](map/domain.md#domainpayroll) (2): calc, payroll
 - [domain/policies](map/domain.md#domainpolicies) (2): policies, registry
@@ -66,12 +66,12 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 ## Server http, lib and entry points — [map/http.md](map/http.md)
 
 - [controllers](map/http.md#controllers-routes-and-pages) (91): app, appInbox, appIncidents, appPackages, appPhotos, appSettings, appSupport, appTodo, appearance, attendance, auth, autoWork, automation, backup, calendar, capture, catalog, cheques, clinicalPreferences, club, colleagues, completion, consultationReport, consultations, dashboard, activateCloud, cloudToDesktop, edition, windowsBackup, windowsRuntime, devices, doctorContracts, doctorDay, doctors, documentKinds, earnings, export, exports, followUp, forms, generated, imports, inbox, incentives, instructions, insurance, intake, inventory, knowledge, kpis, labDesk, labOrders, labWork, leads, legal, letterLink, letters, modules, notifications, offers, offline, orthoIr, orthoIrApp, packages, patients, payLinks, payments, payroll, plans, portal, prescriptions, reminders, reports, retention, search, sessions, settings, setup, smile, staffReport, surveys, tasks, teeth, telephony, till, timings, treatmentAdvice, treatmentFees, treatmentPath, visits, waitlist
-- [router, middleware and signed APIs](map/http.md#router-middleware-and-signed-apis) (33): app, appApi, appBridge, appLinks, compress, desktopApi, deviceApi, handoverGuard, inertia, labEventsApi, mirrorGuard, needsInternet, requestClinic, routeTable, router, routes, routes/desktop/activateCloud, routes/desktop/cloudToDesktop, routes/desktop/edition, routes/desktop/windowsBackup, routes/desktop/windowsRuntime, sessionStore, smileApi, spaceApi, support, sync/changes, sync/commands, sync/files, sync/snapshot, sync/support, syncApi, timing, types
-- [lib, db and entry points](map/http.md#lib-db-and-entry-points) (37): cli, config, connector/index, connector/open, db/additiveRule, db/index, db/json, db/migrator, db/mirrorWrites, db/schema, lib/background, lib/context, lib/crypto, lib/errors, lib/hash, lib/logger, lib/objectKeys, lib/sheet, lib/svg, lib/text, lib/time, lib/uiFont, lib/unzip, lib/validate, lib/xlsx, main, multiClinic/api, multiClinic/index, multiClinic/on, multiClinic/open, plugins/api, plugins/forecast/controller, plugins/forecast/forecast, plugins/forecast/index, plugins/host, plugins/menus, plugins/registry
+- [router, middleware and signed APIs](map/http.md#router-middleware-and-signed-apis) (34): app, appApi, appBridge, appLinks, clinicTab, compress, desktopApi, deviceApi, handoverGuard, inertia, labEventsApi, mirrorGuard, needsInternet, requestClinic, routeTable, router, routes, routes/desktop/activateCloud, routes/desktop/cloudToDesktop, routes/desktop/edition, routes/desktop/windowsBackup, routes/desktop/windowsRuntime, sessionStore, smileApi, spaceApi, support, sync/changes, sync/commands, sync/files, sync/snapshot, sync/support, syncApi, timing, types
+- [lib, db and entry points](map/http.md#lib-db-and-entry-points) (39): cli, config, connector/index, connector/open, db/additiveRule, db/index, db/json, db/migrator, db/mirrorWrites, db/schema, lib/background, lib/context, lib/crypto, lib/errors, lib/hash, lib/logger, lib/objectKeys, lib/publicAddress, lib/sheet, lib/svg, lib/text, lib/time, lib/uiFont, lib/uiTheme, lib/unzip, lib/validate, lib/xlsx, main, multiClinic/api, multiClinic/index, multiClinic/on, multiClinic/open, plugins/api, plugins/forecast/controller, plugins/forecast/forecast, plugins/forecast/index, plugins/host, plugins/menus, plugins/registry
 
 ## Client and shared — [map/client.md](map/client.md)
 
-- [Pages](map/client.md#pages) (21): Account, Calendar, Completion, Dashboard, DoctorDay, Earnings, Error, Exceptions, Incentives, Install, Legal, LetterPublic, OfflineToday, Payments, Prep, Reminder, Setup, Today, TreatmentProfit, Waitlist, WaitlistOffer
+- [Pages](map/client.md#pages) (19): Account, Calendar, Completion, Dashboard, DoctorDay, Earnings, Error, Exceptions, Incentives, Install, Legal, LetterPublic, OfflineToday, Payments, Prep, Setup, Today, TreatmentProfit, Waitlist
 - [Pages/App](map/client.md#pages) (6): Inbox, Incidents, Packages, Patients, Photos, Todo
 - [Pages/Attendance](map/client.md#pages) (2): Index, Mine
 - [Pages/Auth](map/client.md#pages) (1): Login
@@ -93,7 +93,7 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 - [Pages/Payments](map/client.md#pages) (5): AdvanceReceipt, Cheques, Claims, IssuedCheques, Till
 - [Pages/Payroll](map/client.md#pages) (3): Index, Mine, Slip
 - [Pages/Plans](map/client.md#pages) (1): Show
-- [Pages/Portal](map/client.md#pages) (10): Clinics, Deposit, Home, Intake, Login, PatientForm, Pay, PayLink, Referral, Survey
+- [Pages/Portal](map/client.md#pages) (7): Deposit, Intake, Moved, PatientForm, PayLink, Referral, Survey
 - [Pages/Processes](map/client.md#pages) (3): Automation, Edit, Index
 - [Pages/Reports](map/client.md#pages) (6): Builder, Consultations, Index, Kpis, Show, Staff
 - [Pages/Services](map/client.md#pages) (2): Edit, Index
@@ -101,7 +101,7 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 - [Pages/Settings](map/client.md#pages) (39): Appearance, AppointmentTypes, Attendance, Backup, Clinic, Cloud, Club, DentalLabs, DesktopBackup, Devices, Doctors, DocumentKinds, DocumentTexts, Drugs, Export, Forms, Import, Index, Insurers, LeadReasons, LeadSetup, LetterTemplates, Medical, Messaging, Modules, Notifications, OrthoIr, Packages, PatientApp, Payroll, PlanTemplates, Policies, Reminders, Schedule, Server, Smile, Staff, Telephony, TreatmentConditions
 - [Pages/Surveys](map/client.md#pages) (1): Index
 - [Pages/Tasks](map/client.md#pages) (6): DataHealth, FollowUps, Index, Recurring, Show, Team
-- [Components](map/client.md#components-layouts-and-lib) (50): AdvanceModal, AppPatientCard, AppPatientPlan, BookingModal, BranchPicker, CallButton, CallerId, CheckInButton, CoreCacheNote, DictateButton, DocumentUpload, Documents, ErrorBoundary, ExportButton, ExtraCharges, GapMarkModal, GlobalSearch, ImageViewer, JalaliDateInput, KindSelect, LabDesk, LabOrders, LabWork, MedicalHistory, MoneyInput, NextActionLine, OpenWorkBar, OrthoIrShell, PatientDocuments, PatientInstructions, PatientLedger, PatientPicker, PayLinks, PaymentPlans, PeriodPicker, PhotoSeries, PlanTerms, ReceiveFields, ReceiveModal, ServiceForm, SettingsTabs, SetupSteps, SlotPicker, StageCard, TimeInput, Timeline, ToBookList, WalletCard, WorkspaceTabs, ui
+- [Components](map/client.md#components-layouts-and-lib) (49): AdvanceModal, AppPatientCard, AppPatientPlan, BookingModal, BranchPicker, CallButton, CallerId, CheckInButton, ClinicSwitcher, CoreCacheNote, DictateButton, DocumentUpload, ErrorBoundary, ExportButton, ExtraCharges, GapMarkModal, GlobalSearch, ImageViewer, JalaliDateInput, KindSelect, LabDesk, LabOrders, LabWork, MedicalHistory, MoneyInput, NextActionLine, OpenWorkBar, OrthoIrShell, PatientDocuments, PatientInstructions, PatientLedger, PatientPicker, PayLinks, PaymentPlans, PeriodPicker, PhotoSeries, PlanTerms, ReceiveFields, ReceiveModal, ServiceForm, SettingsTabs, SetupSteps, StageCard, TimeInput, Timeline, ToBookList, WalletCard, WorkspaceTabs, ui
 - [Components/advice](map/client.md#components-layouts-and-lib) (3): SessionAdvice, TreatmentAdvice, smsParts
 - [Components/app](map/client.md#components-layouts-and-lib) (1): CapacityBanner
 - [Components/attendance](map/client.md#components-layouts-and-lib) (1): month
@@ -117,14 +117,14 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 - [Components/labwork](map/client.md#components-layouts-and-lib) (7): JobBilling, JobPlan, JobSteps, LabInvoices, LabJobsCard, LabOrderCard, types
 - [Components/letters](map/client.md#components-layouts-and-lib) (7): LetterChart, LetterReplyShown, NewLetter, ReadBackForm, RecipientPicker, ReplyForm, WorkPicker
 - [Components/odontogram](map/client.md#components-layouts-and-lib) (4): ChartPicture, OdontogramEditor, engine, picture
-- [Components/patient](map/client.md#components-layouts-and-lib) (6): BundleCards, CareTeam, GuardiansEditor, PathChange, PatientGlance, PatientTags
+- [Components/patient](map/client.md#components-layouts-and-lib) (7): BundleCards, CareTeam, GuardiansEditor, MobileChange, PathChange, PatientGlance, PatientTags
 - [Components/plans](map/client.md#components-layouts-and-lib) (6): DiscountWait, InstalmentPolicyEditor, PaymentChoice, PeriodicLines, ProposalCard, RowOptions
 - [Components/process](map/client.md#components-layouts-and-lib) (14): BlockPicker, Editors, FlowView, InsertMenu, PublishModal, Recipes, Sentences, StagePanel, TrialRun, blocks, flow, phrases, types, useGraphHistory
 - [Components/rare](map/client.md#components-layouts-and-lib) (46): BackupWarning, BarcodeCamera, CallResultForm, CallSheet, ClubCard, ConsultBox, ConsultationTrail, FormsCard, GeneratedDocument, Huddle, InsuranceCard, IntakeCard, LabStepLine, LaterWidgets, LeadBoard, LeadCallsCard, LeadConvertModal, LeadFollowCard, LeadForm, LeadList, LeadOutcomeModal, ManualCallSheet, MirrorBanner, MoreMenu, NewConsultationModal, NextStepCard, OffersCard, PenNoteCard, PosSend, PrescriptionCard, PublicUpdateNotice, RemindersLink, RetentionCard, ScanViewer, SensorCapture, StartTreatment, TabletSign, TaskActions, TaskDone, TaskForm, Toast, ToothChart, dicomImage, labSteps, reportView, reports
 - [Components/services](map/client.md#components-layouts-and-lib) (24): AllowedDoctors, CategoryPopups, CategorySelect, ConditionList, ConsultationSettings, ContractLayerEditor, FeeRules, LabWorks, LayerSource, MaterialDefaults, OwnActions, PlanOrder, PriceItems, ReadinessTable, SaveMode, SessionList, StartQuestions, TeamEditor, TreatmentPath, TypeEditor, UsageRules, UsedIn, draftAutosave, treatmentLinks
-- [Layouts](map/client.md#components-layouts-and-lib) (4): AppLayout, GuestLayout, PortalLayout, SignInLayout
+- [Layouts](map/client.md#components-layouts-and-lib) (3): AppLayout, GuestLayout, SignInLayout
 - [src](map/client.md#components-layouts-and-lib) (1): app
-- [lib](map/client.md#components-layouts-and-lib) (28): appointments, branches, busy, chartPatient, chartView, chunks, confirm, flip, format, guessKind, http, icons, inbox, jalali, keepPlace, live, offlineWipe, pluginIcons, pointerDrag, prefetch, priceUnits, readQr, route, settingsMenu, setup, stampReload, theme, timing
+- [lib](map/client.md#components-layouts-and-lib) (29): appointments, branches, busy, chartPatient, chartView, chunks, clinicTab, confirm, flip, format, guessKind, http, icons, inbox, jalali, keepPlace, live, offlineWipe, pluginIcons, pointerDrag, prefetch, priceUnits, readQr, route, settingsMenu, setup, stampReload, theme, timing
 - [lib/offline](map/client.md#components-layouts-and-lib) (3): boot, today, vault
 - [plugins/forecast/Pages](map/client.md#components-layouts-and-lib) (1): Forecast
 - [types](map/client.md#components-layouts-and-lib) (1): index
@@ -133,13 +133,13 @@ change follows are in DEVELOPING.md, the narrative guide in README.md, the curre
 ## Deploy, scripts and browser scenarios — [map/ops.md](map/ops.md)
 
 - [deploy/](map/ops.md#deploy) (27): install-clinic.sh, mirror/new-mirror.sh, mirror/ortho-clinic-mirror@.service, ortho-clinic-backup.sh, ortho-clinic-bluegreen.sh, ortho-clinic-git-update.sh, ortho-clinic-restore-drill.sh, ortho-clinic-update.sh, ortho-health-watch.sh, release-keys.pem, systemd/ortho-clinic-backup.service, systemd/ortho-clinic-backup.timer, systemd/ortho-clinic-update.path, systemd/ortho-clinic-update.service, systemd/ortho-clinic.service, systemd/ortho-clinic@.service, systemd/ortho-health-watch.service, systemd/ortho-health-watch.timer, windows/common.ps1, windows/install-client.ps1, windows/install-server.ps1, windows/installer.nsi, windows/launcher.nsi, windows/trust-server.ps1, windows/uninstall.ps1, windows/update.ps1, windows/verify-release.mjs
-- [scripts/](map/ops.md#scripts) (15): backup-decrypt.mjs, build-installer.sh, build-release.sh, build-windows.sh, check-bundle-size.mjs, check-ocr.mjs, check-open-build.mjs, deps-layer.mjs, map.mjs, precompress.mjs, private-parts.d.mts, private-parts.mjs, publish-release.sh, release-requires.mjs, smoke-start.sh
+- [scripts/](map/ops.md#scripts) (16): backup-decrypt.mjs, build-installer.sh, build-release.sh, build-windows.sh, check-bundle-size.mjs, check-ocr.mjs, check-open-build.mjs, deps-layer.mjs, locked-server-deps.sh, map.mjs, precompress.mjs, private-parts.d.mts, private-parts.mjs, publish-release.sh, release-requires.mjs, smoke-start.sh
 - [e2e/](map/ops.md#e2e) (32): flows/booking, flows/consultation, flows/documents, flows/medical, flows/patients, flows/plan, flows/treatmentSettings, flows/treatments, flows/visits, playwright.config, run.mjs, seed.mts, serve.mts, support/baseline, support/fixtures, support/harness, support/metrics, support/people, support/ui, tests/1-restorative.spec, tests/10-payroll.spec, tests/11-doctor-contract.spec, tests/2-ortho-fixed.spec, tests/3-combined.spec, tests/4-minor-guardian.spec, tests/5-treatment-settings.spec, tests/6-cheques.spec, tests/7-clinic-forms.spec, tests/7b-tablet-signature.spec, tests/8-patient-club.spec, tests/9-attendance.spec, tests/9-knowledge.spec
 
 ## Schema and decisions — [map/history.md](map/history.md)
 
-- [Migrations](map/history.md#migrations) (203, server/migrations): number and first comment line; newest 0318.
-- [Decisions](map/history.md#decisions) (336, docs/decisions): number and title; newest 0384.
+- [Migrations](map/history.md#migrations) (206, server/migrations): number and first comment line; newest 0321.
+- [Decisions](map/history.md#decisions) (346, docs/decisions): number and title; newest 0394.
 
 ## Missing headers (0 modules without a header block; server/test/map.test.ts fails while any is listed)
 

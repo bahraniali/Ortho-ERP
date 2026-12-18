@@ -87,7 +87,7 @@ describe('sign-in with a password', () => {
         expect([302, 303]).toContain((await login('09120000002', 'reception-pass-9')).res.status);
     });
 
-    it('works with SMS turned off; codes are refused for staff and patients', async () => {
+    it('works with SMS turned off; codes are refused for staff', async () => {
         const before = config.smsDriver;
         (config as { smsDriver: string }).smsDriver = 'off';
         try {
@@ -96,8 +96,6 @@ describe('sign-in with a password', () => {
             expect(page.body.props.sms).toBe(false);
             const code = await agent.post('/login/code').set('X-XSRF-TOKEN', xsrf(agent)).set('Accept', 'application/json').send({ mobile: '09120000002' });
             expect(code.status).toBe(422);
-            const portal = await agent.post('/portal/login/code').set('X-XSRF-TOKEN', xsrf(agent)).set('Accept', 'application/json').send({ mobile: '09350000000' });
-            expect(portal.status).toBe(422);
             expect([302, 303]).toContain((await login('09120000002', 'reception-pass-9')).res.status);
         } finally {
             (config as { smsDriver: string }).smsDriver = before;

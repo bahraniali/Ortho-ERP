@@ -7,7 +7,9 @@ import type { Request, Response } from 'express';
 import { db } from '../../db/index.js';
 import { clinicAppearance, clinicImage, IMAGE_PURPOSES, layoutSchema, MAX_IMAGE_BYTES, printFrame, removeClinicImage, saveClinicImage, savePrintLayout, saveTheme, type ImagePurpose } from '../../domain/clinic/appearance.js';
 import { renderLetter, sampleLetter } from '../../domain/letters/render.js';
+import { config } from '../../config.js';
 import { HttpError } from '../../lib/errors.js';
+import { uiThemeMain } from '../../lib/uiTheme.js';
 import { parse } from '../../lib/validate.js';
 import { back, flash, render } from '../inertia.js';
 import { idParam, param } from '../router.js';
@@ -22,11 +24,14 @@ function purposeParam(req: Request): ImagePurpose {
     return p as ImagePurpose;
 }
 
-/** GET /settings/appearance: the current logo, stamps and layout, and the clinic's doctors. */
+/**
+ * GET /settings/appearance: the current logo, stamps and layout, the clinic's doctors, and the app's own main colour
+ * (`appPrimary`, Ortho Core's palette, decisions/0385) that «رنگ خود برنامه» stands for.
+ */
 export async function show(req: Request, res: Response) {
     const clinicId = clinicOf(req);
     const [appearance, doctors] = await Promise.all([clinicAppearance(clinicId), doctorsOf(clinicId)]);
-    await render(req, res, 'Settings/Appearance', { appearance, doctors, maxImageKb: MAX_IMAGE_BYTES / 1024 });
+    await render(req, res, 'Settings/Appearance', { appearance, doctors, maxImageKb: MAX_IMAGE_BYTES / 1024, appPrimary: uiThemeMain(config.uiTheme) });
 }
 
 /** PUT /settings/appearance/print: save the print layout. Errors: ValidationError per field. Audited `clinic.print_layout`. */

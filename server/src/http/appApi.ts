@@ -75,7 +75,8 @@ const perAccount = (req: Request) => `app${(req as AppRequest).appAccount.id}`;
 
 /**
  * Check the token and find the patient behind the app account; runs the rest in that clinic's audit
- * context. `X-Clinic-Patient` picks another person from GET /people (a guardian's child); without it
+ * context. The account's patient is the one record holding it (and, when the token names `clinic_patient_id`,
+ * that record). `X-Clinic-Patient` picks another person from GET /people (a guardian's child); without it
  * the account acts for its attached patient. 401 for a bad or link-scoped token, 404 `not_attached`
  * for an account with no patient here, 404 for a person the account may not act for.
  */
@@ -83,12 +84,16 @@ async function authenticate(req: Request, res: Response, next: NextFunction) {
     try {
         const c = verifyAppToken(bearerOf(req), config.lab.secret);
         if (!c || c.scope) return void res.status(401).json({ message: 'Unauthenticated.' });
+        // One record holds an account (unique key, decisions/0389): never "the first row" of several. A link the
+        // migration found shared (`app_link_conflict`) signs no one in until staff detach it.
         const p = await db()
             .selectFrom('patients as p')
             .innerJoin('clinics as c', 'c.id', 'p.clinic_id')
             .select(['p.id'])
             .where('p.clinic_id', '=', c.clinic_id)
             .where('p.app_account_id', '=', c.account_id)
+            .where('p.app_link_conflict', '=', 0)
+            .$if(c.clinic_patient_id !== undefined, (q) => q.where('p.id', '=', c.clinic_patient_id!))
             .where('c.is_active', '=', 1)
             .executeTakeFirst();
         if (!p) return void res.status(404).json({ message: 'not_attached' });

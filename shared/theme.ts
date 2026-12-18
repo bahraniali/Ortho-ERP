@@ -22,7 +22,7 @@ export interface ClinicTheme {
 
 export const NO_THEME: ClinicTheme = { primary: null, sidebar: null, primary_dark: null, sidebar_dark: null };
 
-/** The app's own main colour and the night page it sits on (client/src/app.css). */
+/** The app's own main colour with the default palette (teal) and the night page it sits on (client/src/app.css). */
 export const APP_PRIMARY = '#0f766e';
 const NIGHT_SURFACE = '#151d1a';
 
@@ -74,8 +74,11 @@ export function contrast(a: string, b: string): number {
 /** A colour is dark when white text reads better on it than black text. */
 export const isDark = (hex: string) => contrast(hex, WHITE) >= contrast(hex, BLACK);
 
-/** `base` moved toward `to` in small steps until it reads at `ratio` on `page` (or as far as it goes). */
-function readable(base: string, to: string, page: string, ratio = 4.5): string {
+/**
+ * `base` moved toward `to` in small steps until it reads at `ratio` on `page` (or as far as it goes). Also used by
+ * server/src/lib/uiTheme.ts to darken a custom colour from Ortho Core until white words read on it (decisions/0394).
+ */
+export function readable(base: string, to: string, page: string, ratio = 4.5): string {
     for (let t = 0; t <= 1; t += 0.05) {
         const c = mix(base, to, t);
         if (contrast(c, page) >= ratio) return c;
@@ -142,8 +145,12 @@ const logoFor = (menu: string) => (isDark(menu) ? ';--logo-day:none;--logo-night
 /**
  * The CSS a clinic's choice adds to every page: the main colour's shades for day (`:root`) and night
  * (`html:root[data-theme=dark]`), and the menu's own tokens on `[data-sidebar]`. Empty for a clinic that chose nothing.
+ * `base` is the app's own main colour under the clinic's: Ortho Core's palette (`UI_THEME`, decisions/0385), so a clinic
+ * that picks only a menu colour gets the selected item tinted like the rest of the page.
+ * Every selector here outranks app.css's palette blocks (`data-palette`, weight `:where()` or `:root[data-theme]`), so a
+ * clinic's own colour always wins over the palette.
  */
-export function themeCss(t: ClinicTheme): string {
+export function themeCss(t: ClinicTheme, base = APP_PRIMARY): string {
     const day = t.primary;
     const night = t.primary_dark ?? t.primary;
     const out: string[] = [];
@@ -153,11 +160,11 @@ export function themeCss(t: ClinicTheme): string {
     // A clinic with its own main colour but no menu colour still gets the default menu, drawn here so the menu's
     // selected item takes the clinic's colour rather than app.css's teal.
     const menu = t.sidebar ?? (day ? DEFAULT_MENU : null);
-    if (menu) out.push(block('[data-sidebar]', menuTokens(menu, day ?? APP_PRIMARY), logoFor(menu)));
+    if (menu) out.push(block('[data-sidebar]', menuTokens(menu, day ?? base), logoFor(menu)));
     // At night a light menu colour would glare: the menu takes the default night menu unless it has its own night
     // colour or is dark already.
     const nightMenu = t.sidebar_dark ?? (t.sidebar && isDark(t.sidebar) ? t.sidebar : t.sidebar || night ? DEFAULT_NIGHT_MENU : null);
-    if (nightMenu) out.push(block(':root[data-theme=dark] [data-sidebar]', menuTokens(nightMenu, night ?? APP_PRIMARY), logoFor(nightMenu)));
+    if (nightMenu) out.push(block(':root[data-theme=dark] [data-sidebar]', menuTokens(nightMenu, night ?? base), logoFor(nightMenu)));
     return out.join('\n');
 }
 

@@ -55,6 +55,17 @@ describe('reading sheets', () => {
         expect((e as ValidationError).errors).toEqual({ file: 'فایل اکسل بیش از حد بزرگ است.' });
     });
 
+    it('reads a workbook whose sheet id holds pattern characters as plain text, never as a pattern', async () => {
+        const id = '(a+)+$[';
+        const odd = Buffer.from(zipSync({
+            'xl/workbook.xml': strToU8(`<workbook xmlns:r="r"><sheets><sheet name="s" sheetId="1" r:id="${id}"/></sheets></workbook>`),
+            'xl/_rels/workbook.xml.rels': strToU8(`<Relationships><Relationship Id="other" Target="worksheets/sheet2.xml"/><Relationship Id="${id}" Target="worksheets/sheet1.xml"/></Relationships>`),
+            'xl/worksheets/sheet1.xml': strToU8('<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>نام</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>سارا</t></is></c></row></sheetData></worksheet>'),
+            'xl/worksheets/sheet2.xml': strToU8('<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>wrong</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>sheet</t></is></c></row></sheetData></worksheet>'),
+        }));
+        expect(await readSheet(odd)).toEqual([['نام'], ['سارا']]);
+    });
+
     it('refuses an xlsx whose sheet unpacks past its declared size as unreadable', async () => {
         const liar = xlsx([['نام'], ['سارا']]);
         const sheet = liar.indexOf(Buffer.from('xl/worksheets/sheet1.xml'), liar.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02])));

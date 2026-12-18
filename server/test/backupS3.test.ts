@@ -9,6 +9,9 @@ import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { s3Destination, s3RequestTarget, signV4 } from '../src/domain/backup/destinations/s3.js';
 
+/** The fake S3 listens on 127.0.0.1: allowed only as the desktop edition allows its LAN (security review 2026-12-18). */
+const LAN = { privateAllowed: true };
+
 const EMPTY = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 
 describe('signV4', () => {
@@ -128,7 +131,7 @@ describe('s3Destination against a fake S3', () => {
     const destination = (overrides: Record<string, unknown> = {}) => s3Destination({
         kind: 's3', endpoint, region: 'ir-thr-at1', bucket: 'backups', accessKey: ACCESS, secretKey: SECRET,
         prefix: '/ortho/', pathStyle: true, ...overrides,
-    });
+    }, LAN);
 
     it('puts, reads, finds, lists page by page and removes objects under the prefix', async () => {
         const store = destination();
@@ -179,5 +182,20 @@ describe('s3Destination against a fake S3', () => {
     it('reports an unreachable endpoint in Persian', async () => {
         const store = destination({ endpoint: 'http://127.0.0.1:1' });
         await expect(store.has('a')).rejects.toThrow('اتصال به فضای ابری');
+    });
+});
+
+describe('s3Destination off the desktop edition (security review 2026-12-18)', () => {
+    const config = { kind: 's3' as const, region: 'ir', bucket: 'backups', accessKey: 'AK', secretKey: 'SK' };
+    it('refuses http', () => {
+        expect(() => s3Destination({ ...config, endpoint: 'http://s3.example.com' })).toThrow('https://');
+    });
+
+    it('refuses a name that resolves to the server itself, a private network or the metadata service, before any request', async () => {
+        for (const address of ['127.0.0.1', '10.1.2.3', '169.254.169.254', '::1', '::ffff:192.168.1.5']) {
+            const store = s3Destination({ ...config, endpoint: 'https://s3.example.com' }, { privateAllowed: false, resolve: async () => ['8.8.8.8', address] });
+            await expect(store.has('x')).rejects.toThrow('شبکهٔ داخلی');
+        }
+        await expect(s3Destination({ ...config, endpoint: 'https://127.0.0.1:9000', pathStyle: true }).has('x')).rejects.toThrow('شبکهٔ داخلی');
     });
 });

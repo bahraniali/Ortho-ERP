@@ -16,6 +16,7 @@ import { quietHourOf, restoreTestRunning, restoreTestStatus, runRestoreTest } fr
 import { recentRuns, startBackup } from '../../domain/backup/runs.js';
 import { deleteFilter, FILTER_SCHEDULES, listSavedFilters, saveFilter, startFilteredBackup } from '../../domain/backup/savedFilters.js';
 import { datasetOf } from '../../domain/datasets/registry.js';
+import { isDesktop } from '../../domain/edition/edition.js';
 import { db } from '../../db/index.js';
 import { logger } from '../../lib/logger.js';
 import { backupSettings, checkDestination, listDestinations, revealBackupKey, saveBackupSettings, saveDestination } from '../../domain/backup/settings.js';
@@ -46,6 +47,8 @@ export async function show(req: Request, res: Response) {
         filters: await listSavedFilters(clinicId),
         filterOptions: await filterOptions(clinicId),
         restoreTest: { ...(await restoreTestStatus(clinicId)), hour: quietHourOf(settings.hour) },
+        // A folder on the server is offered only on the desktop edition (security review 2026-12-18).
+        folderAllowed: isDesktop(),
     });
 }
 

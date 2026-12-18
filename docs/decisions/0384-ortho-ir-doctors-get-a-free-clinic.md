@@ -27,4 +27,7 @@ used to hold.
 - Migration 0318 adds `clinics.ortho_ir_free_at`, `ortho_ir_doctor_id`.
 - Not covered yet: an Ortho.ir doctor who already has a clinic here (for example a lab doctor's free clinic) still
   needs the `ortho_ir` module from Core; Ortho.ir's secretaries and clinic managers take «ساخت مطب».
+- «راه‌اندازی» (onboarding.ts) listed the Ortho.ir step as «به‌زودی» although the section exists since 0032 (owner's
+  report 2026-12-17): it now opens «ارتو», is done while the `ortho_ir` module is on, and a built step whose module is
+  off reads «خاموش» with where to turn it on («امکانات»), not «به‌زودی».
 - Tests: server/test/orthoIrArrival.test.ts.

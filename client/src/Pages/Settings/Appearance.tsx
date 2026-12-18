@@ -6,7 +6,7 @@ import { isAbort, JsonError, postJson, uploadFile } from '@/lib/http';
 import { AlertTriangle, Save, Trash2, Upload } from '@/lib/icons';
 import { setClinicColours } from '@/lib/theme';
 import type { SharedProps } from '@/types';
-import { APP_PRIMARY, buttonReadable, DEFAULT_MENU, type ClinicTheme, themeCss } from '../../../../shared/theme';
+import { buttonReadable, DEFAULT_MENU, type ClinicTheme, themeCss } from '../../../../shared/theme';
 import { toLatinDigits, toPersianDigits } from '@/lib/format';
 
 /**
@@ -43,12 +43,16 @@ const MAIN_COLOURS = ['#1d4ed8', '#0e7490', '#6d28d9', '#be185d', '#b91c1c', '#b
 /** Ready menu colours: three dark (the logo for dark backgrounds shows on them) and three light tints. */
 const MENU_COLOURS = ['#0f233a', '#134e4a', '#2e1065', '#f0fdfa', '#eff6ff', '#fdf2f8'];
 
-export default function AppearanceSettings({ appearance, doctors, maxImageKb }: { appearance: Appearance; doctors: Doctor[]; maxImageKb: number }) {
+/**
+ * `appPrimary` is the app's own main colour under the clinic's (Ortho Core's palette, decisions/0385): the «رنگ خود
+ * برنامه» swatch and the base of the live preview.
+ */
+export default function AppearanceSettings({ appearance, doctors, maxImageKb, appPrimary }: { appearance: Appearance; doctors: Doctor[]; maxImageKb: number; appPrimary: string }) {
     return (
         <AppLayout title="ظاهر و سربرگ">
             <PageHeader title="ظاهر و سربرگ" subtitle="لوگو، مهر پزشکان و شکل برگه‌هایی که مطب چاپ می‌کند: نامه‌ها، رضایت‌نامه‌ها و قراردادها" />
             <div className="grid gap-5">
-                <Colours initial={appearance.theme} />
+                <Colours initial={appearance.theme} appPrimary={appPrimary} />
                 <Card title="لوگوی مطب">
                     <div className="grid gap-4 sm:grid-cols-2">
                         <ImagePicker label="لوگو" hint="بالای منو و سربرگ برگه‌ها" purpose="logo" current={appearance.logo_id} maxKb={maxImageKb} maxSide={800} />
@@ -74,13 +78,13 @@ export default function AppearanceSettings({ appearance, doctors, maxImageKb }: 
  * (the same shared/theme.ts the server uses), so the page itself is the preview; leaving without saving puts the
  * saved colours back.
  */
-function Colours({ initial }: { initial: ClinicTheme }) {
+function Colours({ initial, appPrimary }: { initial: ClinicTheme; appPrimary: string }) {
     const saved = usePage<SharedProps>().props.brand?.css ?? '';
     const form = useForm<ClinicTheme>(initial);
     const t = form.data;
     const set = (k: keyof ClinicTheme, v: string | null) => form.setData((prev) => ({ ...prev, [k]: v }));
     const key = JSON.stringify(t);
-    useEffect(() => setClinicColours(themeCss(t)), [key]);
+    useEffect(() => setClinicColours(themeCss(t, appPrimary)), [key, appPrimary]);
     useEffect(() => () => setClinicColours(saved), [saved]);
     const save = (e: React.FormEvent) => {
         e.preventDefault();
@@ -96,7 +100,7 @@ function Colours({ initial }: { initial: ClinicTheme }) {
                         label="رنگ اصلی"
                         hint="دکمه‌ها، پیوندها و گزینهٔ انتخاب‌شدهٔ منو"
                         none="رنگ خود برنامه"
-                        noneSwatch={APP_PRIMARY}
+                        noneSwatch={appPrimary}
                         presets={MAIN_COLOURS}
                         value={t.primary}
                         onChange={(v) => set('primary', v)}

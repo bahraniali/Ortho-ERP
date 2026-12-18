@@ -16,7 +16,8 @@ import { posix } from 'node:path';
 import ssh2 from 'ssh2';
 import type { ConnectConfig, SFTPWrapper, Stats } from 'ssh2';
 import { assertSafeKey, assertSafePrefix, isPartialUpload, prefixFolder } from '../../../lib/objectKeys.js';
-import type { BackupDestination, DestinationConfig } from './types.js';
+import { publicAddressOf } from '../../../lib/publicAddress.js';
+import { type BackupDestination, type DestinationConfig, type NetworkPolicy, PUBLIC_ONLY } from './types.js';
 
 type SftpConfig = Extract<DestinationConfig, { kind: 'sftp' }>;
 
@@ -56,10 +57,10 @@ export const fingerprintOf = (key: Buffer) => createHash('sha256').update(key).d
  * The SFTP destination for `config`.
  * @throws Error (Persian) at once when the host, user, credentials, path or pinned fingerprint are malformed.
  */
-export function sftpDestination(config: SftpConfig, hooks: SftpHooks = {}): BackupDestination {
+export function sftpDestination(config: SftpConfig, hooks: SftpHooks = {}, network: NetworkPolicy = PUBLIC_ONLY): BackupDestination {
     validate(config);
     const root = config.path.replace(/\/+$/, '') || '/';
-    const connection = connectionKeeper(config, hooks);
+    const connection = connectionKeeper(config, hooks, network);
     const remoteOf = (key: string) => {
         assertSafeKey(key);
         return posix.join(root, key);
@@ -123,7 +124,7 @@ export function sftpDestination(config: SftpConfig, hooks: SftpHooks = {}): Back
 }
 
 /** One shared SSH connection, opened on first use and closed after IDLE_CLOSE_MS without work or when it drops. */
-function connectionKeeper(config: SftpConfig, hooks: SftpHooks) {
+function connectionKeeper(config: SftpConfig, hooks: SftpHooks, network: NetworkPolicy) {
     let session: Promise<Session> | null = null;
     let busy = 0;
     let idleTimer: NodeJS.Timeout | undefined;
@@ -140,7 +141,7 @@ function connectionKeeper(config: SftpConfig, hooks: SftpHooks) {
             busy++;
             try {
                 if (!session) {
-                    const opening: Promise<Session> = openSession(config, hooks, () => {
+                    const opening: Promise<Session> = openSession(config, hooks, network, () => {
                         if (session === opening) session = null;
                     });
                     session = opening;
@@ -161,7 +162,9 @@ function connectionKeeper(config: SftpConfig, hooks: SftpHooks) {
     };
 }
 
-function openSession(config: SftpConfig, hooks: SftpHooks, onClosed: () => void): Promise<Session> {
+async function openSession(config: SftpConfig, hooks: SftpHooks, network: NetworkPolicy, onClosed: () => void): Promise<Session> {
+    // Connect to the very address that was checked, so a name cannot resolve elsewhere between check and connect.
+    const host = network.privateAllowed ? config.host : await publicAddressOf(config.host, network.resolve);
     return new Promise((resolve, reject) => {
         const client = new ssh2.Client();
         let ready = false;
@@ -187,7 +190,7 @@ function openSession(config: SftpConfig, hooks: SftpHooks, onClosed: () => void)
         });
         client.on('close', onClosed);
         const options: ConnectConfig = {
-            host: config.host,
+            host,
             port: config.port ?? 22,
             username: config.username,
             readyTimeout: CONNECT_TIMEOUT_MS,

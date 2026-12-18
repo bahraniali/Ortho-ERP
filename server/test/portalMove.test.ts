@@ -126,20 +126,8 @@ describe('signed links through the lab', () => {
     });
 });
 
-describe('PATIENT_LINKS_IN_APP', () => {
-    it('leaves links and pages as they were while off', async () => {
-        const p = await patient('سحر', '09121230020');
-        const id = await visit(p, nextWeekday(1, 7), '09:30');
-        const starts = await startsOf(id);
-        expect(reminderLink(w.clinicId, id, starts)).toBe(`${config.appUrl}/r/${reminderToken(id, starts)}`);
-        expect(offerLink(w.clinicId, 5)).toBe(`${config.appUrl}/w/${offerToken(5)}`);
-        const page = await request(w.app).get(`/r/${reminderToken(id, starts)}`).set('X-Inertia', 'true').set('X-Inertia-Version', assetVersion());
-        expect(page.body.component).toBe('Reminder');
-        expect((await request(w.app).get('/portal')).headers.location).toBe('/portal/login');
-    });
-
-    it('when on, points new links into the app with the clinic named, and redirects old links and the portal there', async () => {
-        await applyCoreSettings({ PATIENT_LINKS_IN_APP: true }, 1);
+describe('patient links always in the app (decisions/0391)', () => {
+    it('points new links into the app with the clinic named, and sends old links and the portal there', async () => {
         const p = await patient('ترانه', '09121230021');
         const id = await visit(p, nextWeekday(2, 7), '09:30');
         const token = reminderToken(id, await startsOf(id));
@@ -160,11 +148,11 @@ describe('PATIENT_LINKS_IN_APP', () => {
         expect((await request(w.app).get(`/r/${id}.1.${'A'.repeat(22)}`)).status).toBe(404);
         expect((await request(w.app).get(`/w/5.${'A'.repeat(22)}`)).status).toBe(404);
         for (const page of ['/portal', '/portal/login', '/portal/clinics']) {
-            const r = await request(w.app).get(page);
-            expect([page, r.status, r.headers.location]).toEqual([page, 302, 'https://my.ortho.ir/']);
+            const r = await request(w.app).get(page).set('X-Inertia', 'true').set('X-Inertia-Version', assetVersion());
+            expect([page, r.status, r.body.component, r.body.props.app_url]).toEqual([page, 200, 'Portal/Moved', 'https://my.ortho.ir/']);
         }
 
-        // A page left open during the switch still submits.
+        // The signed link itself is still the permission for its one visit.
         const agent = request.agent(w.app);
         await agent.get('/login');
         const posted = await agent.post(`/r/${token}/confirm`).set('X-XSRF-TOKEN', xsrf(agent)).set('Accept', 'application/json');
@@ -172,15 +160,14 @@ describe('PATIENT_LINKS_IN_APP', () => {
         expect((await db().selectFrom('appointments').select('patient_confirmed_at').where('id', '=', id).executeTakeFirstOrThrow()).patient_confirmed_at).not.toBeNull();
     });
 
-    it('takes the switch and the app\'s address from Core, refusing an empty or bad address', async () => {
-        await applyCoreSettings({ PATIENT_LINKS_IN_APP: true, PATIENT_APP_URL: 'https://app.example.ir/' }, 2);
-        expect(config.patientApp).toEqual({ linksInApp: true, url: 'https://app.example.ir' });
+    it("takes the app's address from Core, refusing an empty or bad one, and ignores the retired switch", async () => {
+        await applyCoreSettings({ PATIENT_LINKS_IN_APP: false, PATIENT_APP_URL: 'https://app.example.ir/' }, 2);
+        expect(config.patientApp).toEqual({ url: 'https://app.example.ir' });
         expect(offerLink(3, 7)).toBe(`https://app.example.ir/w/3.${offerToken(7)}`);
         await expect(applyCoreSettings({ PATIENT_APP_URL: '' }, 3)).rejects.toBeInstanceOf(CoreSettingsError);
-        await expect(applyCoreSettings({ PATIENT_LINKS_IN_APP: 'yes' }, 3)).rejects.toBeInstanceOf(CoreSettingsError);
         expect(config.patientApp.url).toBe('https://app.example.ir');
         resetCoreSettings();
-        expect(config.patientApp).toEqual({ linksInApp: false, url: 'https://my.ortho.ir' });
+        expect(config.patientApp).toEqual({ url: 'https://my.ortho.ir' });
     });
 });
 

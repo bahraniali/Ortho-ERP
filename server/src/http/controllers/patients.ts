@@ -17,7 +17,8 @@ import { db } from '../../db/index.js';
 import { requestModules } from '../requestClinic.js';
 import { instructionsOf } from '../../domain/app/instructions.js';
 import { adviceChoicesOfPatient, appTypeOfPatient } from '../../domain/services/treatmentAdvice.js';
-import { attachPatient, TREATMENT_LABELS } from '../../domain/app/patients.js';
+import { appSiblingsOnMobile, attachPatient, TREATMENT_LABELS } from '../../domain/app/patients.js';
+import { changePatientMobile, mobileChangeByCode, sendMobileChangeCode, type AppOutcome } from '../../domain/patients/mobileChange.js';
 import { forPatient as labOrdersOf } from '../../domain/lab/orders.js';
 import { labServices } from '../../domain/lab/work.js';
 import { completeStage } from '../../domain/bpms/engine.js';
@@ -244,6 +245,10 @@ export async function show(req: Request, res: Response) {
         // connected to, the default of «فعال کردن اپلیکیشن».
         instruction_templates: () => adviceChoicesOfPatient(clinicId, patientId),
         app_default_type: () => appTypeOfPatient(clinicId, patientId),
+        // «این شماره برای … هم اپ دارد» before linking (decisions/0389): this clinic's other records on the same mobile.
+        // «شماره عوض شد» (decisions/0392): by a code to the new number, or in person where this server sends no SMS.
+        mobile_change: () => (user.can('patients.manage') ? { by_code: mobileChangeByCode() } : null),
+        app_siblings: async () => (user.can('patients.manage') ? appSiblingsOnMobile(clinicId, patientId) : []),
         // The same rights as the sections it reads (decisions/0068).
         timeline: async () => patientTimeline(clinicId, patientId, { payments: user.can('payments.record'), lab: (await modules()).lab, sessionLinks: user.can('clinical.draft'), letters: user.can('clinical.draft'), tasks: user.can('tasks.view'), offers: user.can('offers.manage') || user.can('payments.record') }),
         // «اقدام بعدی» (decisions/0273): the one task this viewer should do next here; null without `tasks.view`.
@@ -305,6 +310,34 @@ export async function update(req: Request, res: Response) {
     await updatePatient(req.user(), id, body(req));
     flash(req, { success: 'پرونده ذخیره شد.' });
     redirect(req, res, route('patients.show', id));
+}
+
+/**
+ * POST /patients/:patient/mobile/code `{ mobile }` — «شماره عوض شد», step one: an SMS code to the new number
+ * (decisions/0392). Flash `otp_sent` with the number and the code's life. Errors: 404, 422 on `mobile`.
+ */
+export async function mobileCode(req: Request, res: Response) {
+    const sent = await sendMobileChangeCode(req.user(), idParam(req, 'patient'), body(req), req.ip ?? null);
+    flash(req, { otp_sent: sent });
+    back(req, res);
+}
+
+const APP_OUTCOME: Record<AppOutcome, string> = {
+    none: '',
+    moved: ' اپ بیمار هم به شمارهٔ تازه رفت و دستگاه‌های قبلی خارج شدند.',
+    unlinked: ' سرور اپلیکیشن در دسترس نبود؛ اتصال اپ قطع شد تا شمارهٔ قبلی به پرونده راه نداشته باشد. بعداً اپ را دوباره فعال کنید.',
+};
+
+/**
+ * POST /patients/:patient/mobile `{ mobile, code }` (or `{ mobile, in_person: true }` where SMS is off) — «شماره عوض
+ * شد», step two (decisions/0392). Errors: 404, 422 on `mobile`, `code` or `in_person`. Side effects: those of
+ * `changePatientMobile` (the lab told, payment links cancelled, audit `patient.mobile_changed`).
+ */
+export async function mobileChange(req: Request, res: Response) {
+    const b = body(req);
+    const done = await changePatientMobile(req.user(), idParam(req, 'patient'), { mobile: b.mobile, code: b.code, in_person: b.in_person === true });
+    flash(req, { success: `شمارهٔ بیمار عوض شد.${APP_OUTCOME[done.app]}${done.pay_links_cancelled ? ' لینک پرداختی که به شمارهٔ قبلی رفته بود لغو شد.' : ''}` });
+    back(req, res);
 }
 
 export async function guardianStore(req: Request, res: Response) {

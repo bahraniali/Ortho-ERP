@@ -1,7 +1,9 @@
 /**
- * The patient portal. A person signs in with the mobile on a patient's record (the patient) or
- * on a guardian's (a parent); they see and book for those patients only. A visit a patient
- * books online is a treatment stage the clinic opened, of a type marked self-bookable.
+ * What a patient does for themselves, now only through the patient app's bridge (http/appApi.ts): the web portal
+ * that first used these functions is closed (decisions/0391), the names stay. The lab vouches for the account's
+ * mobile; the person acts for the attached patient and, as a guardian, for the patients whose guardian row or
+ * record carries that mobile, with those rights only. A visit a patient books online is a treatment stage the
+ * clinic opened, of a type marked self-bookable.
  */
 import { db, type Tx } from '../../db/index.js';
 import { HttpError, ValidationError } from '../../lib/errors.js';
@@ -39,19 +41,6 @@ export interface PortalPerson {
     relation: string;
     can_book: boolean;
     can_pay: boolean;
-}
-
-/** Active clinics where this mobile belongs to a patient or a guardian. */
-export async function portalClinics(mobile: string): Promise<Array<{ id: number; name: string }>> {
-    const viaPatient = db().selectFrom('patients').select('clinic_id').where('mobile', '=', mobile);
-    const viaGuardian = db().selectFrom('guardians').select('clinic_id').where('mobile', '=', mobile);
-    return db()
-        .selectFrom('clinics')
-        .select(['id', 'name'])
-        .where('is_active', '=', 1)
-        .where((eb) => eb.or([eb('id', 'in', viaPatient), eb('id', 'in', viaGuardian)]))
-        .orderBy('name')
-        .execute();
 }
 
 /**

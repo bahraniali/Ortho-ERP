@@ -58,7 +58,7 @@ describe('the HTTP guard', () => {
     it('allows sign-in, sign-out and the sync API by name or prefix, nothing else', () => {
         expect(MIRROR_WRITE_ALLOW.routeNames.has('login.password')).toBe(true);
         expect(mirrorWriteAllowed('/login/password')).toBe(true);
-        expect(mirrorWriteAllowed('/portal/login/code')).toBe(true);
+        expect(mirrorWriteAllowed('/portal/login/code')).toBe(false);
         expect(mirrorWriteAllowed('/logout')).toBe(true);
         expect(mirrorWriteAllowed('/api/sync/v1/changes')).toBe(true);
         expect(mirrorWriteAllowed('/patients')).toBe(false);
@@ -66,9 +66,9 @@ describe('the HTTP guard', () => {
     });
 
     it("lets the commands stream's entry points through", () => {
-        expect(mirrorWriteAllowed('/portal/appointments')).toBe(true);
-        expect(mirrorWriteAllowed('/portal/appointments/7/pay/online')).toBe(true);
-        expect(mirrorWriteAllowed('/portal/appointments/7/cancel')).toBe(false);
+        // The web portal is closed (decisions/0391): its former writes are no entry point any more.
+        expect(mirrorWriteAllowed('/portal/appointments')).toBe(false);
+        expect(mirrorWriteAllowed('/portal/appointments/7/pay/online')).toBe(false);
         expect(mirrorWriteAllowed('/appointments')).toBe(false);
     });
 

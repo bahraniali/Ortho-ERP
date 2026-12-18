@@ -50,19 +50,63 @@ export function coreConnected(): boolean {
     return !!(c.url && c.clientId && c.clientSecret);
 }
 
-/** Whether staff sign in through Core (CORE_SIGN_IN on and Core connected), else locally as before. */
+/**
+ * Whether staff sign in through Core: CORE_SIGN_IN on, or locked on because a password already lives only in Core
+ * (coreSignInLocked), and Core connected; else locally as before.
+ */
 export function coreSignInEnabled(): boolean {
-    return config.core.signIn && coreConnected();
+    return (config.core.signIn || movedToCore) && coreConnected();
+}
+
+// ---- The lock (owner's decision D7, 2026-12-18; decisions/0386) ----
+
+/**
+ * True once any user's password has moved to Core (`core_linked_at` set and no local hash): switching CORE_SIGN_IN
+ * off again would leave those people with no password the clinic can check, so sign-in stays on Core. Kept in
+ * memory so coreSignInEnabled stays synchronous (every page reads it); refreshCoreSignInLock reads the truth.
+ */
+let movedToCore = false;
+let warnedLocked = false;
+
+/** Whether shared sign-in is locked on by people whose passwords are in Core only (as last read or noted). */
+export function coreSignInLocked(): boolean {
+    return movedToCore;
+}
+
+/**
+ * Reads from the database whether any password lives only in Core, and logs one warning while CORE_SIGN_IN is off
+ * but the lock keeps it on. Called at start, before each sign-in, by /health and by the heartbeat. Result: the lock.
+ */
+export async function refreshCoreSignInLock(): Promise<boolean> {
+    const moved = await db()
+        .selectFrom('users')
+        .select('id')
+        .where('core_linked_at', 'is not', null)
+        .where((eb) => eb.or([eb('password_hash', 'is', null), eb('password_hash', '=', '')]))
+        .limit(1)
+        .executeTakeFirst();
+    movedToCore = !!moved;
+    if (movedToCore && !config.core.signIn && !warnedLocked) {
+        warnedLocked = true;
+        logger.warn('CORE_SIGN_IN is off, but staff passwords already live in Ortho Core: sign-in stays on Core (decisions/0386)');
+    }
+    if (config.core.signIn) warnedLocked = false;
+    return movedToCore;
+}
+
+/** A password just moved to Core here: the lock holds from now on, without waiting for the next read. */
+function noteMovedToCore(): void {
+    movedToCore = true;
 }
 
 /**
  * Shared sign-in as the heartbeat reports it (`core_sign_in`, decisions/0382), so Core's panel shows
  * an app where it is off or broken instead of the owner finding out at a refused password
- * (owner's report 2026-12-16). `off`: CORE_SIGN_IN off; `bad`: on but the client id or secret is
+ * (owner's report 2026-12-16). `off`: CORE_SIGN_IN off and not locked on (coreSignInLocked); `bad`: on but the client id or secret is
  * missing, or Core's last answer refused the clinic itself; else `ok`.
  */
 export function coreSignInCheck(): CheckState {
-    if (!config.core.signIn) return 'off';
+    if (!config.core.signIn && !movedToCore) return 'off';
     return coreConnected() && !refusedByCore ? 'ok' : 'bad';
 }
 
@@ -142,6 +186,7 @@ async function linkedUser(person: CorePerson, how: LinkHow): Promise<{ id: numbe
         if (!linked.is_active) throw new CoreLinkError('refused', SIGN_IN_MESSAGES.inactive, person);
         if (provesPassword && isWriter() && (linked.password_hash || !linked.core_linked_at)) {
             await db().updateTable('users').set({ password_hash: null, core_linked_at: linked.core_linked_at ?? new Date() }).where('id', '=', linked.id).execute();
+            noteMovedToCore();
         }
         return { id: linked.id, mobile: linked.mobile };
     }
@@ -172,6 +217,7 @@ async function linkByNumber(person: CorePerson, how: LinkHow): Promise<{ id: num
             .executeTakeFirst();
         if (Number(r.numUpdatedRows) !== 1) throw new CoreLinkError('refused', SIGN_IN_MESSAGES.retry, person);
         await audit(how === 'migrated' ? 'user.core_migrated' : 'user.core_linked', { type: 'user', id: user.id }, { how }, tx);
+        if (provesPassword) noteMovedToCore();
         return { id: user.id, mobile: user.mobile };
     });
 }

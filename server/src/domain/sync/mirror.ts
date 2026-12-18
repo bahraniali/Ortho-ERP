@@ -35,7 +35,7 @@ export { MIRROR_BANNER, MirrorWriteRefused, asReplication } from '../../db/mirro
  * The payment callback is a GET, which the guard never stops.
  */
 export const MIRROR_WRITE_ALLOW: { routeNames: Set<string>; pathPrefixes: string[] } = {
-    routeNames: new Set(['login.code', 'login.verify', 'login.password', 'logout', 'portal.login.code', 'portal.login.verify', 'portal.logout', 'portal.clinics.choose']),
+    routeNames: new Set(['login.code', 'login.verify', 'login.password', 'logout', 'portal.logout']),
     pathPrefixes: ['/api/sync/v1/'],
 };
 

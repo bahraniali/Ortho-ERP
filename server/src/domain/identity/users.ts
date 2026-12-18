@@ -51,7 +51,9 @@ export async function loadAuthUser(userId: number, clinicId?: number | null): Pr
         .orderBy('c.name')
         .execute();
     const memberships: Membership[] = rows.map((r) => ({ staffId: r.id, clinicId: r.clinic_id, clinicName: r.name, role: r.role as Role, isClinician: !!r.is_clinician && DOCTOR_ROLES.includes(r.role as Role), isProvider: !!r.is_clinician }));
-    const clinic = memberships.find((m) => m.clinicId === clinicId) ?? memberships[0] ?? null;
+    // The session's clinic, else the one the person worked in last, else the first by name (decisions/0388: a fresh
+    // sign-in used to land on the alphabetically first clinic whatever the person had been doing).
+    const clinic = memberships.find((m) => m.clinicId === clinicId) ?? memberships.find((m) => m.clinicId === u.last_clinic_id) ?? memberships[0] ?? null;
     // The clinic's own version of the role plus this person's exceptions (decisions/0045).
     const permissions = clinic ? await staffPermissions(clinic.clinicId, clinic.staffId, clinic.role) : new Set<Permission>();
     return {

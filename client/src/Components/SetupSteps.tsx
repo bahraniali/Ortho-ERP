@@ -17,8 +17,9 @@ export default function SetupSteps({ steps }: { steps: SetupStep[] }) {
                         {s.done && <CheckCircle2 size={18} />}
                     </span>
                     <div className="min-w-0 flex-1">
-                        <p className="font-medium">{s.title}{!s.available && <span className="ms-2"><Badge>به‌زودی</Badge></span>}</p>
+                        <p className="font-medium">{s.title}{!s.available && <span className="ms-2"><Badge>{s.moduleOff ? 'خاموش' : 'به‌زودی'}</Badge></span>}</p>
                         <p className="text-[12px] text-muted">{s.why}</p>
+                        {s.moduleOff && <p className="mt-1 text-[12px] text-muted">این بخش ساخته شده و برای این مطب خاموش است؛ از «تنظیمات ← امکانات» روشن می‌شود.</p>}
                         {s.key === 'ortho_account' && !s.done && <p className="mt-1 text-[12px] text-muted">کیف پول مطب را در «پیام‌رسانی و کیف پول» وصل کنید یا یک بار با رمز عبور وارد شوید؛ حساب شما خودکار به ارتو وصل می‌شود.</p>}
                     </div>
                     {s.available && (

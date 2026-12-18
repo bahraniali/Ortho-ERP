@@ -1,0 +1,10 @@
+# Nightly backup of Ortho Clinic: database, encrypted patient files and the settings with APP_KEY.
+[Unit]
+Description=Ortho Clinic backup
+After=mariadb.service mysql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ortho-clinic-backup
+Nice=10
+IOSchedulingClass=idle
